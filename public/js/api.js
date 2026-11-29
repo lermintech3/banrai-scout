@@ -1,0 +1,48 @@
+// การเชื่อมต่อข้อมูล: ใช้ /api (Cloudflare D1) · เปิดไฟล์ในเครื่อง (file://) หรือต่อท้าย ?demo จะเป็นโหมดทดลอง (เก็บในเบราว์เซอร์)
+let D=null,MODE='api',ROLE='admin',PW='',MD='',WHO='';
+try{PW=sessionStorage.getItem('pw')||'';MD=sessionStorage.getItem('md')||'';WHO=localStorage.getItem('who')||''}catch(e){}
+const KS=['un','mb','ss','ev','aw','ac'];
+const EMPTY=()=>({cfg:DEFCFG(),un:[],mb:[],ss:[],ev:[],aw:[],ac:[]});
+const DEMO=location.protocol=='file:'||/[?&]demo\b/.test(location.search);
+const HD=()=>({'Content-Type':'application/json','x-app-password':PW,'x-mode':MD,'x-who':encodeURIComponent(WHO)});
+function fix(x){const c=DEFCFG(),g=x.cfg||{};D={...x,cfg:{...c,...g,rank:{...c.rank,...(g.rank||{})},badge:{...c.badge,...(g.badge||{})}}};KS.forEach(k=>D[k]=D[k]||[]);
+  D.ss.forEach(s=>s.marks=s.marks||{});D.ac.forEach(a=>a.mids=a.mids||[])}
+async function load(){
+  if(MODE=='local'){let x=null;try{x=JSON.parse(localStorage.getItem('brscout'))}catch(e){}fix(x||demoData());ROLE='admin';return true}
+  let r;try{r=await fetch('/api/all',{headers:HD()})}catch(e){r=null}
+  if(r&&r.status==401)return false;
+  if(!r||!r.ok||!(r.headers.get('content-type')||'').includes('json')){
+    if(DEMO){MODE='local';return load()}
+    let why='เชื่อมต่อฐานข้อมูลไม่ได้';try{const j=await r.json();if(j.error)why=j.error}catch(e){}throw new Error(why)}
+  MODE='api';const j=await r.json();ROLE=j.role;fix(j);return true}
+const saveLocal=()=>{try{localStorage.setItem('brscout',JSON.stringify(D))}catch(e){}};
+// ส่งการเปลี่ยนแปลงทีละรายการ (ไม่ทับข้อมูลที่ครูคนอื่นบันทึก)
+async function call(m,p,b){
+  if(MODE=='local'){saveLocal();return true}
+  try{const r=await fetch('/api/'+p,{method:m,headers:HD(),body:b?JSON.stringify(b):undefined});if(!r.ok)throw 0;return true}
+  catch(e){toast('บันทึกไม่สำเร็จ หรือไม่มีสิทธิ์ทำรายการนี้');return false}}
+// เพิ่ม/แก้ในข้อมูลที่โหลดไว้ แล้วส่งขึ้นเซิร์ฟเวอร์
+async function put(k,L){L=Array.isArray(L)?L:[L];L.forEach(x=>{if(k!='un'&&k!='mb'&&!x.who)x.who=WHO||(ROLE=='admin'?'ผู้ดูแล':'');const i=D[k].findIndex(y=>y.id==x.id);i<0?D[k].push(x):D[k][i]=x});return call('POST',k,L)}
+async function del(k,id){D[k]=D[k].filter(x=>x.id!=id);if(k=='mb'){D.ev=D.ev.filter(x=>x.mid!=id);D.aw=D.aw.filter(x=>x.mid!=id)}if(k=='un')D.mb.forEach(x=>{if(x.unit==id)x.unit=''});return call('DELETE',k+'/'+encodeURIComponent(id))}
+function loginUI(msg,adm){document.body.classList.add('lg');M(`<div class="card login"><img class="lgi" src="assets/logo.png" alt=""><div class="lgbadge">⚜️ ลูกเสือ</div><h1>ระบบกิจกรรมลูกเสือ</h1><p class="sub">${esc(D?D.cfg.school:'โรงเรียนบ้านไร่')}</p>
+${adm?`<input type="password" id="pw" placeholder="รหัสผ่านผู้ดูแล" onkeydown="if(event.key=='Enter')doLogin('admin')"><p class="err">${msg||''}</p><button class="btn" style="width:100%" onclick="doLogin('admin')">เข้าสู่ระบบผู้ดูแล</button><p><button class="btn ghost" style="width:100%" onclick="loginUI()">ย้อนกลับ</button></p>`
+:`<input id="who" placeholder="ชื่อครูผู้กำกับ (ใช้ลงชื่อผู้บันทึก)" value="${esc(WHO)}"><input type="password" id="pw" placeholder="รหัสครู (ถ้าโรงเรียนตั้งไว้)" style="margin-top:8px" onkeydown="if(event.key=='Enter')doLogin('teacher')"><p class="err">${msg||''}</p><button class="btn" style="width:100%;margin-bottom:10px" onclick="doLogin('teacher')">🧑‍🏫 เข้าสู่ระบบครูผู้กำกับ</button><button class="btn ghost" style="width:100%" onclick="loginUI('',1)">🔑 เข้าสู่ระบบผู้ดูแล</button>`}</div>`);
+  setTimeout(()=>{const e=$(adm?'#pw':'#who');e&&e.focus()},50)}
+function errUI(m){document.body.classList.add('lg');M(`<div class="card login"><img class="lgi" src="assets/logo.png" alt=""><h1>เชื่อมต่อฐานข้อมูลไม่ได้</h1><p class="err">${esc(m)}</p><p class="sub">ตรวจสอบอินเทอร์เน็ต หรือการผูกฐานข้อมูล D1 (ตัวแปร DB) ใน Cloudflare Pages แล้วลองใหม่</p><button class="btn" onclick="boot()">ลองใหม่</button></div>`)}
+async function doLogin(mode){
+  if(mode=='teacher'){WHO=($('#who').value||'').trim();if(!WHO)return loginUI('กรุณาใส่ชื่อครูผู้กำกับ');try{localStorage.setItem('who',WHO)}catch(e){}}
+  MD=mode;PW=$('#pw').value||'';let ok;try{ok=await load()}catch(e){return errUI(e.message)}
+  if(ok){try{sessionStorage.setItem('pw',PW);sessionStorage.setItem('md',MD)}catch(e){}go('dash',1)}else loginUI('รหัสผ่านไม่ถูกต้อง',mode=='admin')}
+function logout(){try{sessionStorage.removeItem('pw');sessionStorage.removeItem('md')}catch(e){}PW='';MD='';loginUI()}
+async function boot(){
+  if(DEMO){let ok=false;try{ok=await load()}catch(e){}if(MODE=='local'||ok)return go('dash',1)}
+  if(!MD)return loginUI();let ok;try{ok=await load()}catch(e){return errUI(e.message)}
+  ok?go('dash',1):loginUI('',MD=='admin')}
+// ข้อมูลตัวอย่างสำหรับโหมดทดลอง
+function demoData(){const x=EMPTY(),fn=['ด.ช.ภูมิ','ด.ญ.ใบเตย','ด.ช.ธนกร','ด.ญ.ปุณณดา','ด.ช.กันต์','ด.ญ.มินตรา','ด.ช.ณัฐวุฒิ','ด.ญ.พิมพ์ชนก','ด.ช.อาทิตย์','ด.ญ.ขวัญข้าว'],ln=['ใจดี','สุขสวัสดิ์','แก้วมณี','ทองคำ','ศรีสุข','บุญมา'];
+  ['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6'].forEach((c,i)=>{const ty=i<3?'c':'s',u={id:'u'+(i+1),name:`กองลูกเสือ${TY[ty].replace('ลูกเสือ','')}ที่ ${i<3?i+1:i-2} (${c})`,ty,cls:c,leader:'',ord:i+1};x.un.push(u);
+    for(let k=0;k<8;k++){const m={id:'m'+(i+1)+k,code:String(1000+i*20+k),name:fn[(k+i)%10]+' '+ln[(k*3+i)%6],cls:c,sex:fn[(k+i)%10].startsWith('ด.ญ')?'ญ':'ช',unit:u.id,patrol:PATROLS[ty][k%2],role:k%4==0?'นายหมู่':k%4==1?'รองนายหมู่':'ลูกหมู่'};x.mb.push(m)}
+    for(let w=0;w<6;w++){const d=new Date(2026,10,6+w*7-21),mk={};x.mb.filter(m=>m.unit==u.id).forEach((m,k)=>mk[m.id]=(k+w)%11==0?'a':(k+w)%13==0?'e':(k*w)%17==3?'l':'p');
+      x.ss.push({id:'s'+u.id+w,unit:u.id,term:x.cfg.term,d:d.toISOString().slice(0,10),topic:['คำปฏิญาณและกฎ','การทำความเคารพ','เงื่อนเชือก','ระเบียบแถว','การปฐมพยาบาล','การเดินทางไกล'][w],hrs:1,marks:mk,who:'ครูตัวอย่าง'})}});
+  x.ac.push({id:'a1',title:'เข้าค่ายพักแรมลูกเสือสามัญ',kind:'เข้าค่ายพักแรม',d1:'2026-11-20',d2:'2026-11-21',place:'โรงเรียนบ้านไร่',mids:x.mb.filter(m=>m.cls=='ป.6').map(m=>m.id),note:'',link:'',who:'ครูตัวอย่าง'});
+  return x}
