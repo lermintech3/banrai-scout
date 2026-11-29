@@ -7,8 +7,9 @@ function menu(o){$('#side').classList.toggle('open',!!o)}
 async function go(v,nl,arg){
   if(!nl){try{if(!await load())return loginUI('',MD=='admin')}catch(e){return toast('โหลดข้อมูลไม่สำเร็จ: '+e.message)}}
   document.body.classList.remove('lg');pfClose();V=v;menu(0);
-  $('#fm').innerHTML=(MODE=='api'?'ข้อมูลเก็บบน Cloudflare D1':'โหมดทดลอง: เก็บในเบราว์เซอร์')+'<br>'+(ADM()?'สิทธิ์ผู้ดูแล':'ครูผู้กำกับ: '+esc(WHO))+` · ภาคเรียน ${esc(D.cfg.term)}`;
-  if(MODE=='api'&&!$('#lo')){const b=document.createElement('button');b.id='lo';b.className='btn ghost';b.style.cssText='display:block;margin-top:8px;width:100%';b.textContent='ออกจากระบบ';b.onclick=logout;$('#fm').after(b)}
+  $('#fm').innerHTML=(MODE=='api'?'ข้อมูลเก็บบน Cloudflare D1':'โหมดทดลอง: เก็บในเบราว์เซอร์')+'<br>'+(ADM()?'สิทธิ์ผู้ดูแล':`ผู้บันทึก: <a href="#" onclick="setWho();return false">${esc(WHO)||'ตั้งชื่อ'}</a>`)+` · ภาคเรียน ${esc(D.cfg.term)}`;
+  const lo=$('#lo')||(()=>{const b=document.createElement('button');b.id='lo';b.className='btn ghost';b.style.cssText='display:block;margin-top:8px;width:100%';$('#fm').after(b);return b})();
+  lo.style.display=MODE=='api'?'block':'none';lo.innerHTML=ADM()?`${ic('out','sm')} ออกจากโหมดผู้ดูแล`:`${ic('key','sm')} เข้าสู่ระบบผู้ดูแล`;lo.onclick=ADM()?logout:()=>{menu(0);loginUI('',1)};
   $('#nav').innerHTML=NAV.filter(n=>ADM()||n[0]!='set').map(n=>`<button class="${n[0]==v?'on':''}" onclick="go('${n[0]}')"><span>${ic(n[1])}</span>${n[2]}</button>`).join('');
   $('#tt').textContent=NAV.find(n=>n[0]==v)[2];$('#bs').textContent=D.cfg.school;
   ({dash,att,ev,aw,ac,mb,un,imp,rep,set})[v](arg);scrollTo(0,0)}
