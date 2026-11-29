@@ -118,3 +118,22 @@ input.mini,select.mini{padding:6px 9px;border-radius:9px;font-size:14px;min-widt
 @media(max-width:700px){.grid{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px 12px 12px 12px}.kpi::before{position:static;display:grid;width:38px;height:38px;margin-bottom:6px}.kpi b{font-size:24px}
 .ut thead{display:none}.ut,.ut tbody{display:block}.ut tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--bd)}.ut td{border:0;padding:0;font-size:13px}.ut td:first-child{flex:1 1 100%;font-size:15px}
 .ut td[data-l]::before{content:attr(data-l) ": ";color:var(--mu)}.ut td:last-child{flex:1 1 100%}.ut td:last-child .btn{width:100%}.hero .fleur{font-size:90px}}
+/* ระเบียนรายบุคคล (หน้าต่าง) */
+.mdl{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.mdc{width:100%;max-width:760px;margin:0}.mdc h3{margin:18px 0 8px}
+.pfi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}.pfi div{background:var(--mub);border-radius:12px;padding:8px 12px}.pfi small{display:block;color:var(--mu);font-size:12px}
+.pfb{display:flex;flex-wrap:wrap;gap:6px}.nmk{color:inherit;text-decoration:none}.nmk:hover b{color:var(--pri);text-decoration:underline}
+.promo{border:1px dashed #f59e0b;background:#fffbeb}.note.warn{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
+.paper .inf th{width:22%;font-weight:700}
+/* เกียรติบัตร A4 แนวนอน */
+.paper.cp{width:auto;min-height:0;padding:0;background:none;box-shadow:none}@media screen{.paper.cp{zoom:var(--cz,1)}}.cmsg{background:#fff;padding:20px;border-radius:12px;font-family:Sarabun,sans-serif;font-size:15px}
+.cert{width:297mm;height:210mm;box-sizing:border-box;padding:9mm;background:#fff;margin:0 auto 16px;box-shadow:0 8px 30px rgba(20,40,25,.18);font-family:'TH Sarabun New','TH SarabunPSK','Sarabun',sans-serif;color:#1a2e1f;overflow:hidden}
+.cin{position:relative;height:100%;box-sizing:border-box;border:2.2mm double #b8860b;outline:1px solid #14532d;outline-offset:-4.5mm;padding:9mm 22mm 8mm;text-align:center;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(circle at 50% 42%,rgba(245,179,1,.07),transparent 60%)}
+.cco{position:absolute;font-size:24pt;color:#b8860b;line-height:1}.c1{left:7mm;top:5mm}.c2{right:7mm;top:5mm}.c3{left:7mm;bottom:5mm}.c4{right:7mm;bottom:5mm}
+.cno{position:absolute;right:16mm;top:9mm;font-size:15pt}
+.clg{width:25mm;height:25mm;object-fit:contain}.csc{font-size:22pt;font-weight:700;margin-top:1mm}
+.cti{font-size:50pt;font-weight:700;color:#14532d;line-height:1.05;margin:1mm 0 2mm;letter-spacing:1px}
+.ctx{font-size:20pt;line-height:1.3}.cnm{font-size:36pt;font-weight:700;color:#7c4a03;line-height:1.2;margin:1mm 0;border-bottom:1px dotted #b8860b;padding:0 12mm}
+.cwh{max-width:230mm;margin:1mm 0}
+.csg{display:flex;justify-content:space-around;width:100%;margin-top:auto;font-size:17pt;line-height:1.3}.csg>div{flex:1}.cdl{display:inline-block;width:62mm;border-bottom:1px dotted #000;height:9mm}

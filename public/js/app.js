@@ -5,7 +5,7 @@ const M=h=>$('#m').innerHTML=h,head=(t,s)=>`<h1>${t}</h1><p class="sub noprint">
 function menu(o){$('#side').classList.toggle('open',!!o)}
 async function go(v,nl,arg){
   if(!nl){try{if(!await load())return loginUI('',MD=='admin')}catch(e){return toast('โหลดข้อมูลไม่สำเร็จ: '+e.message)}}
-  document.body.classList.remove('lg');V=v;menu(0);
+  document.body.classList.remove('lg');pfClose();V=v;menu(0);
   $('#fm').innerHTML=(MODE=='api'?'ข้อมูลเก็บบน Cloudflare D1':'โหมดทดลอง: เก็บในเบราว์เซอร์')+'<br>'+(ADM()?'สิทธิ์ผู้ดูแล':'ครูผู้กำกับ: '+esc(WHO))+` · ภาคเรียน ${esc(D.cfg.term)}`;
   if(MODE=='api'&&!$('#lo')){const b=document.createElement('button');b.id='lo';b.className='btn ghost';b.style.cssText='display:block;margin-top:8px;width:100%';b.textContent='ออกจากระบบ';b.onclick=logout;$('#fm').after(b)}
   $('#nav').innerHTML=NAV.filter(n=>ADM()||n[0]!='set').map(n=>`<button class="${n[0]==v?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}</button>`).join('');
@@ -20,8 +20,18 @@ const pOrd=(ty,p)=>{const i=(PATROLS[ty]||[]).indexOf(p);return i<0?99:i};
 const mbOf=uid=>{const u=uOf(uid)||{};return D.mb.filter(m=>m.unit==uid).sort((a,b)=>pOrd(u.ty,a.patrol)-pOrd(u.ty,b.patrol)||byTh(a.patrol,b.patrol)||((RO[a.role]??2)-(RO[b.role]??2))||byTh(a.code,b.code)||byTh(a.name,b.name))};
 const ssOf=(uid,term)=>D.ss.filter(s=>s.unit==uid&&s.term==(term||D.cfg.term)).sort((a,b)=>a.d.localeCompare(b.d));
 const evId=(mid,term)=>mid+'|'+(term||D.cfg.term);
+// ศิษย์เก่า: ชั้นขึ้นต้นด้วย "จบ" (ตั้งให้อัตโนมัติตอนเลื่อนชั้น ป.6)
+const isG=m=>/^จบ/.test(String(m.cls||''));
+const actv=()=>D.mb.filter(m=>!isG(m));
+const tKey=x=>{const[a,b]=String(x).split('/');return (b||'0')+(a||'0')};
+const clsL=c=>String(c||'').replace(/^ป\.?\s*(\d)/,'ประถมศึกษาปีที่ $1');
+// ประวัติรายภาคของลูกเสือ 1 คน (เรียงจากภาคแรก)
+function mHist(m){const T=[...new Set([...D.ss.filter(s=>s.marks[m.id]).map(s=>s.term),...D.ev.filter(e=>e.mid==m.id).map(e=>e.term)])].filter(Boolean).sort((a,b)=>tKey(a).localeCompare(tKey(b)));
+  return T.map(t=>{const S=D.ss.filter(s=>s.term==t&&s.marks[m.id]),c={};S.forEach(s=>c[s.unit]=(c[s.unit]||0)+1);const uk=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return{t,u:uOf(uk)||null,...res1(m,t)}})}
+const mAw=m=>D.aw.filter(a=>a.mid==m.id).sort((a,b)=>a.kind.localeCompare(b.kind)||String(a.d).localeCompare(String(b.d)));
+const mAc=m=>D.ac.filter(a=>a.mids.includes(m.id)).sort((a,b)=>String(a.d1).localeCompare(String(b.d1)));
 // สรุปเวลาเรียนของลูกเสือ 1 คนในภาคเรียน (นับเฉพาะคาบที่มีการเช็กชื่อคนนี้) · สายนับเป็นมาเรียน
-function att1(m,term){const o={n:0,p:0,l:0,e:0,a:0,h:0,hn:0};ssOf(m.unit,term).forEach(s=>{const k=s.marks[m.id];if(!k)return;o.n++;o[k]++;const h=+s.hrs||1;o.hn+=h;if(k=='p'||k=='l')o.h+=h});o.pct=o.hn?Math.round(o.h/o.hn*100):null;return o}
+function att1(m,term){const o={n:0,p:0,l:0,e:0,a:0,h:0,hn:0},T=term||D.cfg.term;D.ss.filter(s=>s.term==T&&s.marks[m.id]).forEach(s=>{const k=s.marks[m.id];o.n++;o[k]++;const h=+s.hrs||1;o.hn+=h;if(k=='p'||k=='l')o.h+=h});o.pct=o.hn?Math.round(o.h/o.hn*100):null;return o}
 function res1(m,term){const a=att1(m,term),e=D.ev.find(x=>x.id==evId(m.id,term))||{},ok=a.pct!=null&&a.pct>=(+D.cfg.passPct||80);
   const r=!e.perf?(a.pct!=null&&!ok?'ไม่ผ่าน':'รอประเมิน'):(e.perf=='p'&&ok?'ผ่าน':'ไม่ผ่าน');return{...a,perf:e.perf||'',note:e.note||'',r}}
 const rPill=r=>`<span class="bd ${r=='ผ่าน'?'ok':r=='ไม่ผ่าน'?'bad':'mu'}">${r}</span>`;
@@ -35,7 +45,7 @@ const noUnit=()=>`<div class="card empty"><div class="em">⛺</div><h3>ยัง
 function dash(){const U=units(),T=D.cfg.term,pp=+D.cfg.passPct||80,R=D.mb.filter(m=>m.unit).map(m=>({m,...res1(m,T)})),has=R.filter(x=>x.pct!=null);
   const avg=has.length?Math.round(has.reduce((a,x)=>a+x.pct,0)/has.length):0,low=has.filter(x=>x.pct<pp).sort((a,b)=>a.pct-b.pct),sN=D.ss.filter(s=>s.term==T).length;
   const nTy=t=>D.mb.filter(m=>(uOf(m.unit)||{}).ty==t).length,last=D.ss.filter(s=>s.term==T).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
-  M(head('ภาพรวม',`${esc(D.cfg.school)} · ภาคเรียนที่ ${esc(T)}`)+`<div class="hero"><div class="hl"><small>ลูกเสือทั้งหมด</small><div class="big">${D.mb.length}<span> คน</span></div><small>${TYI.c} สำรอง ${nTy('c')} คน · ${TYI.s} สามัญ ${nTy('s')} คน · ${U.length} กอง</small></div><div class="hb"><button class="btn gold" onclick="go('att')">✅ เช็กชื่อวันนี้</button> <button class="btn ghost" onclick="go('rep')">🖨️ รายงาน</button></div><div class="fleur">⚜️</div></div>
+  M(head('ภาพรวม',`${esc(D.cfg.school)} · ภาคเรียนที่ ${esc(T)}`)+`<div class="hero"><div class="hl"><small>ลูกเสือทั้งหมด</small><div class="big">${actv().length}<span> คน</span></div><small>${TYI.c} สำรอง ${nTy('c')} คน · ${TYI.s} สามัญ ${nTy('s')} คน · ${U.length} กอง</small></div><div class="hb"><button class="btn gold" onclick="go('att')">✅ เช็กชื่อวันนี้</button> <button class="btn ghost" onclick="go('rep')">🖨️ รายงาน</button></div><div class="fleur">⚜️</div></div>
   ${U.length?'':noUnit()}
   <div class="grid"><div class="kpi k1"><small>คาบที่เช็กชื่อภาคนี้</small><b>${sN}</b>คาบ</div><div class="kpi k2"><small>เวลาเรียนเฉลี่ย</small><b>${has.length?avg+'%':'-'}</b>เกณฑ์ ${pp}%</div><div class="kpi k3"><small>ต่ำกว่าเกณฑ์ ${pp}%</small><b style="color:var(--bad)">${low.length}</b>คน</div><div class="kpi k4"><small>ผ่านการประเมินภาคนี้</small><b style="color:var(--ok)">${R.filter(x=>x.r=='ผ่าน').length}</b>จาก ${R.length} คน</div></div>
   ${U.length?`<div class="card"><h3>กองลูกเสือ</h3><div class="wrap"><table class="tb ut"><thead><tr><th>กอง</th><th>ผู้กำกับ</th><th class="c">ลูกเสือ</th><th class="c">คาบ</th><th>เวลาเรียนเฉลี่ย</th><th class="c">ต่ำกว่าเกณฑ์</th><th>เช็กชื่อล่าสุด</th><th></th></tr></thead><tbody>${U.map(u=>{const g=R.filter(x=>x.m.unit==u.id&&x.pct!=null),a=g.length?Math.round(g.reduce((t,x)=>t+x.pct,0)/g.length):null,ss=ssOf(u.id);
@@ -45,6 +55,7 @@ function dash(){const U=units(),T=D.cfg.term,pp=+D.cfg.passPct||80,R=D.mb.filter
 // ---------- กองลูกเสือ ----------
 function un(){const U=units();M(head('กองลูกเสือ','จัดกอง กำหนดชั้นเรียนและผู้กำกับของแต่ละกอง')+
   (ADM()?`<div class="card"><h3 id="uh">เพิ่มกองลูกเสือ</h3><div class="fm"><label>ชื่อกอง<input id="u1" placeholder="เช่น กองลูกเสือสำรองที่ 1"></label><label>ประเภท<select id="u2">${opts(Object.entries(TY))}</select></label><label>ชั้นเรียนในกอง<input id="u3" placeholder="เช่น ป.1 หรือ ป.4,ป.5"></label><label>ผู้กำกับลูกเสือ<input id="u4" placeholder="ชื่อครูผู้กำกับ"></label><label>ลำดับ<input id="u5" type="number" value="${U.length+1}"></label></div><input type="hidden" id="u0"><p><button class="btn" onclick="usv()">บันทึกกอง</button> <button class="btn ghost" onclick="un()">ล้างฟอร์ม</button>${U.length?'':` <button class="btn gold" onclick="uauto()">⚡ สร้างกองตามชั้น ป.1–ป.6</button>`}</p></div>`:'')+
+  (ADM()&&U.length?`<div class="card promo"><div class="ab"><div><h3 style="margin:0">🎓 เลื่อนชั้นขึ้นปีการศึกษาใหม่</h3><small class="mu-t">ใช้ครั้งเดียวตอนเปิดปีการศึกษาใหม่: ป.1→ป.2 … ป.5→ป.6 ย้ายเข้ากองของชั้นใหม่ให้อัตโนมัติ · ป.6 เป็นศิษย์เก่า${D.cfg.promoted?` · <b>เลื่อนชั้นล่าสุด: ปีการศึกษา ${esc(D.cfg.promoted)}</b>`:''}</small></div><button class="btn gold" onclick="promo()">เริ่มเลื่อนชั้น</button></div></div>`:'')+
   (U.length?`<div class="ucards">${U.map(u=>{const n=D.mb.filter(m=>m.unit==u.id),ps=[...new Set(n.map(m=>m.patrol).filter(Boolean))];return `<div class="card uc t-${u.ty}"><div class="uci">${TYI[u.ty]||'⛺'}</div><b>${esc(u.name)}</b><small>${TY[u.ty]||''} · ชั้น ${esc(u.cls)||'-'}</small><p>ผู้กำกับ: ${esc(u.leader)||'-'}<br>ลูกเสือ ${n.length} คน · ${ps.length} หมู่</p><div><button class="btn sm ghost" onclick="setU('${u.id}',()=>go('mb'))">รายชื่อ</button>${ADM()?` <button class="btn sm ghost" onclick="ued('${u.id}')">แก้ไข</button> <button class="btn sm red" onclick="udel('${u.id}')">ลบ</button>`:''}</div></div>`}).join('')}</div>`:noUnit()))}
 function ued(id){const u=uOf(id);$('#u0').value=id;$('#u1').value=u.name;$('#u2').value=u.ty;$('#u3').value=u.cls;$('#u4').value=u.leader;$('#u5').value=u.ord;$('#uh').textContent='แก้ไขกอง: '+u.name;scrollTo(0,0)}
 async function usv(){const n=$('#u1').value.trim();if(!n)return toast('กรุณาใส่ชื่อกอง');const u={id:$('#u0').value||uid(),name:n,ty:$('#u2').value,cls:$('#u3').value.replace(/\s*,\s*/g,',').trim(),leader:$('#u4').value.trim(),ord:+$('#u5').value||0};
@@ -53,10 +64,10 @@ async function uauto(){const L=['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6']
 async function udel(id){const u=uOf(id);if(!confirm(`ลบ "${u.name}"?\nรายชื่อลูกเสือในกองจะยังอยู่ แต่จะไม่มีกอง`))return;if(await del('un',id)){toast('ลบกองแล้ว');un()}}
 // ---------- ทะเบียนลูกเสือ ----------
 let MQ='';
-function mb(){if(!D.un.length&&!D.mb.length)return M(head('ทะเบียนลูกเสือ','')+noUnit());if(CU!='-'||!D.mb.some(m=>!uOf(m.unit)))curU();const u=uOf(CU);const L=CU=='-'?D.mb.filter(m=>!uOf(m.unit)):mbOf(CU);const ty=(u||{}).ty||'s';
-  M(head('ทะเบียนลูกเสือ','รายชื่อลูกเสือแยกตามกองและหมู่ · เปลี่ยนหมู่/ตำแหน่งได้ทันที')+`<div class="card noprint"><div class="row"><label>กองลูกเสือ<select id="us" onchange="setU(this.value)">${opts(units().map(u=>[u.id,`${TYI[u.ty]} ${u.name} (${D.mb.filter(m=>m.unit==u.id).length})`]),CU)}${D.mb.some(m=>!uOf(m.unit))?`<option value="-"${CU=='-'?' selected':''}>⚠️ ยังไม่มีกอง (${D.mb.filter(m=>!uOf(m.unit)).length})</option>`:''}</select></label><label>ค้นหา<input id="mq" value="${esc(MQ)}" placeholder="ชื่อ/รหัส" oninput="MQ=this.value;mft()"></label></div></div>
+function mb(){if(!D.un.length&&!D.mb.length)return M(head('ทะเบียนลูกเสือ','')+noUnit());const noU=D.mb.filter(m=>!uOf(m.unit)&&!isG(m)),gr=D.mb.filter(isG).sort((a,b)=>byTh(b.cls,a.cls)||byTh(a.name,b.name));if(!(CU=='-'&&noU.length)&&!(CU=='@g'&&gr.length))curU();const u=uOf(CU);const L=CU=='-'?noU:CU=='@g'?gr:mbOf(CU);const ty=(u||{}).ty||'s';
+  M(head('ทะเบียนลูกเสือ','รายชื่อลูกเสือแยกตามกองและหมู่ · เปลี่ยนหมู่/ตำแหน่งได้ทันที · กดชื่อเพื่อดูระเบียนรายบุคคล')+`<div class="card noprint"><div class="row"><label>กองลูกเสือ<select id="us" onchange="setU(this.value)">${opts(units().map(u=>[u.id,`${TYI[u.ty]} ${u.name} (${D.mb.filter(m=>m.unit==u.id).length})`]),CU)}${noU.length?`<option value="-"${CU=='-'?' selected':''}>⚠️ ยังไม่มีกอง (${noU.length})</option>`:''}${gr.length?`<option value="@g"${CU=='@g'?' selected':''}>🎓 จบการศึกษาแล้ว (${gr.length})</option>`:''}</select></label><label>ค้นหา<input id="mq" value="${esc(MQ)}" placeholder="ชื่อ/รหัส" oninput="MQ=this.value;mft()"></label></div></div>
   <datalist id="pl">${opts(PATROLS[ty])}</datalist>
-  <div class="card"><h3>${u?esc(u.name):'ลูกเสือที่ยังไม่มีกอง'} · ${L.length} คน</h3><div class="wrap"><table class="tb" id="mt"><thead><tr><th class="c">ที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>หมู่</th><th>ตำแหน่ง</th><th>เครื่องหมาย</th><th></th></tr></thead><tbody>${L.map((m,i)=>`<tr data-q="${esc(m.name+' '+m.code)}"><td class="c">${i+1}</td><td>${esc(m.code)}</td><td><b>${esc(m.name)}</b></td><td>${esc(m.cls)}</td><td><input class="mini" list="pl" value="${esc(m.patrol)}" onchange="mup('${m.id}','patrol',this.value)"></td><td><select class="mini" onchange="mup('${m.id}','role',this.value)">${opts(ROLES,m.role||'ลูกหมู่')}</select></td><td>${D.aw.filter(a=>a.mid==m.id).map(a=>`<span class="bd ${a.kind=='r'?'gd':'mu'}">${esc(a.item)}</span>`).join(' ')||'<span class="mu-t">-</span>'}</td><td style="white-space:nowrap"><button class="btn sm ghost" onclick="med('${m.id}')">แก้ไข</button>${ADM()?` <button class="btn sm red" onclick="mdel('${m.id}')">ลบ</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="c mu-t">ยังไม่มีรายชื่อ — นำเข้าได้ด้านล่าง</td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3>${u?esc(u.name):CU=='@g'?'🎓 ลูกเสือที่จบการศึกษาแล้ว':'ลูกเสือที่ยังไม่มีกอง'} · ${L.length} คน</h3><div class="wrap"><table class="tb" id="mt"><thead><tr><th class="c">ที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>หมู่</th><th>ตำแหน่ง</th><th>เครื่องหมาย</th><th></th></tr></thead><tbody>${L.map((m,i)=>`<tr data-q="${esc(m.name+' '+m.code)}"><td class="c">${i+1}</td><td>${esc(m.code)}</td><td><a href="#" class="nmk" onclick="pf('${m.id}');return false" title="ดูระเบียนรายบุคคล"><b>${esc(m.name)}</b></a></td><td>${esc(m.cls)}</td><td><input class="mini" list="pl" value="${esc(m.patrol)}" onchange="mup('${m.id}','patrol',this.value)"></td><td><select class="mini" onchange="mup('${m.id}','role',this.value)">${opts(ROLES,m.role||'ลูกหมู่')}</select></td><td>${D.aw.filter(a=>a.mid==m.id).map(a=>`<span class="bd ${a.kind=='r'?'gd':'mu'}">${esc(a.item)}</span>`).join(' ')||'<span class="mu-t">-</span>'}</td><td style="white-space:nowrap"><button class="btn sm ghost" onclick="pf('${m.id}')">📇 ระเบียน</button> <button class="btn sm ghost" onclick="med('${m.id}')">แก้ไข</button>${ADM()?` <button class="btn sm red" onclick="mdel('${m.id}')">ลบ</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="c mu-t">ยังไม่มีรายชื่อ — นำเข้าได้ด้านล่าง</td></tr>'}</tbody></table></div></div>
   <div class="g2"><div class="card" id="mfc"><h3 id="mh">เพิ่มลูกเสือทีละคน</h3><div class="fm"><label>รหัสนักเรียน<input id="m1"></label><label>ชื่อ-สกุล<input id="m2" placeholder="ด.ช./ด.ญ. ..."></label><label>ชั้น<input id="m3" placeholder="ป.4"></label><label>เพศ<select id="m4">${opts([['ช','ชาย'],['ญ','หญิง']])}</select></label><label>กอง<select id="m5">${opts(units().map(u=>[u.id,u.name]),CU)}</select></label><label>หมู่<input id="m6" list="pl"></label></div><input type="hidden" id="m0"><p><button class="btn" onclick="msv()">บันทึก</button> <button class="btn ghost" onclick="mb()">ล้าง</button></p></div>
   <div class="card"><h3>📋 นำเข้ารายชื่อจาก Excel</h3><p class="sub">คัดลอกคอลัมน์จาก Excel มาวาง: <b>รหัส · ชื่อ-สกุล · ชั้น</b> (เพศ · หมู่ ใส่หรือไม่ก็ได้) บรรทัดละ 1 คน · ถ้ารหัสซ้ำจะอัปเดตข้อมูลเดิม</p><textarea id="mi" rows="6" placeholder="12345	ด.ช.ภูมิ ใจดี	ป.4	ช	หมู่เสือ"></textarea><div class="row" style="margin-top:10px"><label>จัดเข้ากอง<select id="mu"><option value="auto">อัตโนมัติตามชั้นของกอง</option>${opts(units().map(u=>[u.id,u.name]))}</select></label></div><p><button class="btn" onclick="mimp()">นำเข้า</button> <button class="btn ghost" onclick="mcsv()">⬇ ส่งออก CSV</button></p></div></div>`)}
 function mft(){const q=MQ.trim().toLowerCase();$$('#mt tbody tr[data-q]').forEach(r=>r.style.display=!q||r.dataset.q.toLowerCase().includes(q)?'':'none')}
@@ -65,7 +76,7 @@ function med(id){const m=D.mb.find(x=>x.id==id);$('#m0').value=id;$('#m1').value
 async function msv(){const n=$('#m2').value.trim();if(!n)return toast('กรุณาใส่ชื่อ');const id=$('#m0').value,o=id?D.mb.find(x=>x.id==id):{role:'ลูกหมู่'};
   const m={...o,id:id||uid(),code:$('#m1').value.trim(),name:n,cls:$('#m3').value.trim(),sex:$('#m4').value,unit:$('#m5').value,patrol:$('#m6').value.trim()};if(await put('mb',m)){toast('บันทึกแล้ว');mb()}}
 async function mdel(id){const m=mOf(id);if(!confirm(`ลบ ${m.name}?\nประวัติการประเมินและเครื่องหมายของคนนี้จะถูกลบด้วย`))return;if(await del('mb',id)){toast('ลบแล้ว');mb()}}
-const autoU=cls=>{const c=String(cls).replace(/\s/g,'');const u=units().find(u=>String(u.cls).split(',').map(x=>x.replace(/\s/g,'')).includes(c));return u?u.id:''};
+const autoU=cls=>{const c=String(cls).replace(/\s/g,''),f=x=>units().find(u=>String(u.cls).split(',').map(y=>y.replace(/\s/g,'')).includes(x)),u=f(c)||f(c.split('/')[0]);return u?u.id:''};
 async function mimp(){const sel=$('#mu').value,out=[];let miss=0;
   $('#mi').value.split('\n').map(l=>l.split(/\t|,/).map(x=>x.trim())).filter(r=>r.length>=2&&r[1]).forEach(r=>{let[code,name,cls,sex,patrol]=r;
     const ex=code&&D.mb.find(m=>m.code==code),unit=sel=='auto'?autoU(cls):sel;if(!unit)miss++;
@@ -73,3 +84,48 @@ async function mimp(){const sel=$('#mu').value,out=[];let miss=0;
     out.push({...(ex||{role:'ลูกหมู่'}),id:ex?ex.id:uid(),code:code||'',name,cls:cls||'',sex,unit:unit||(ex&&ex.unit)||'',patrol:patrol||(ex&&ex.patrol)||''})});
   if(!out.length)return toast('ไม่พบข้อมูล ตรวจรูปแบบ: รหัส ชื่อ ชั้น');if(await put('mb',out)){toast(`นำเข้า ${out.length} คน`+(miss?` · ${miss} คนยังไม่มีกอง (ไม่พบกองของชั้นนั้น)`:''));mb()}}
 function mcsv(){const r=[['รหัส','ชื่อ-สกุล','ชั้น','เพศ','กอง','หมู่','ตำแหน่ง']].concat(D.mb.map(m=>[m.code,m.name,m.cls,m.sex,(uOf(m.unit)||{}).name||'',m.patrol,m.role]));dl('ทะเบียนลูกเสือ.csv','﻿'+r.map(x=>x.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv')}
+
+// ---------- ระเบียนรายบุคคล (หน้าต่างดูข้อมูล) ----------
+function pfClose(){const e=$('#pfm');if(e)e.remove()}
+function pf(id){const m=D.mb.find(x=>x.id==id);if(!m)return;pfClose();const u=uOf(m.unit),H=mHist(m),A=mAw(m),C=mAc(m);
+  const inf=[['รหัส',m.code],['ชั้น',m.cls],['เพศ',m.sex=='ญ'?'หญิง':'ชาย'],['กอง',u?u.name:isG(m)?'จบการศึกษาแล้ว':'-'],['หมู่',m.patrol],['ตำแหน่ง',m.role||'ลูกหมู่']];
+  const v=document.createElement('div');v.id='pfm';v.className='mdl';v.onclick=e=>{if(e.target==v)pfClose()};
+  v.innerHTML=`<div class="card mdc"><div class="ab"><div><h2 style="margin:0">${u?TYI[u.ty]+' ':''}${esc(m.name)}</h2><small class="mu-t">${u?TY[u.ty]:''}</small></div><button class="btn sm ghost" onclick="pfClose()">✕ ปิด</button></div>
+  <div class="pfi">${inf.map(([k,x])=>`<div><small>${k}</small><b>${esc(x)||'-'}</b></div>`).join('')}</div>
+  <h3>📅 เวลาเรียนและผลการประเมินรายภาค</h3>${H.length?`<div class="wrap"><table class="tb"><thead><tr><th>ภาคเรียน</th><th>กอง</th><th>เวลาเรียน</th><th class="c">ขาด/ลา</th><th>ผล</th></tr></thead><tbody>${H.map(x=>`<tr><td>${esc(x.t)}</td><td><small>${esc(x.u?x.u.name:'-')}</small></td><td style="min-width:120px">${pctB(x.pct)}<small class="mu-t">${x.p+x.l}/${x.n} คาบ</small></td><td class="c">${x.a}/${x.e}</td><td>${rPill(x.r)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">ยังไม่มีข้อมูลการเช็กชื่อ</p>'}
+  <h3>🏅 เครื่องหมายที่ได้รับ · ${A.length}</h3>${A.length?`<div class="pfb">${A.map(a=>`<span class="bd ${a.kind=='r'?'gd':'mu'}">${esc(a.item)} · ${fmt(a.d)}</span>`).join(' ')}</div>`:'<p class="sub">ยังไม่มี</p>'}
+  <h3>🏕️ กิจกรรม/ค่ายที่เข้าร่วม · ${C.length}</h3>${C.length?`<table class="tb">${C.map(a=>`<tr><td style="width:90px">${fmt(a.d1)}</td><td><b>${esc(a.title)}</b><br><small class="mu-t">${esc(a.kind)}${a.place?' · '+esc(a.place):''}</small></td></tr>`).join('')}</table>`:'<p class="sub">ยังไม่มี</p>'}
+  <p style="margin-top:14px"><button class="btn gold" onclick="pfClose();go('rep',0,{t:'card',id:'${m.id}'})">🖨️ พิมพ์ระเบียน A4</button></p></div>`;
+  document.body.appendChild(v)}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')pfClose()});
+
+// ---------- เลื่อนชั้นขึ้นปีการศึกษาใหม่ (ผู้ดูแล) ----------
+const nextT=t=>{const y=+String(t).split('/')[1];return y?'1/'+(y+1):''};
+// ป.n → ป.n+1 (คงห้องไว้ เช่น ป.4/1 → ป.5/1) · ป.6 → จบการศึกษา · ชั้นอื่นไม่เปลี่ยน
+const upCls=c=>{const x=String(c||'').replace(/\s/g,'').match(/^ป\.?(\d)(.*)$/);if(!x)return null;const n=+x[1];return n>=6?'@g':n<1?null:'ป.'+(n+1)+x[2]};
+function pPlan(clr,yr){const out=[],g={};
+  actv().forEach(m=>{const nc=upCls(m.cls),k=m.cls||'(ไม่ระบุชั้น)',r=g[k]=g[k]||{c:k,n:0,to:'',u:''};r.n++;
+    if(!nc){r.to='—';r.u='ไม่เปลี่ยน (ไม่ใช่ชั้น ป.1–ป.6)';return}
+    if(nc=='@g'){r.to='🎓 จบการศึกษา';r.u='ศิษย์เก่า';out.push({...m,cls:`จบ ${m.cls} (ปีการศึกษา ${yr})`,unit:'',patrol:'',role:''});return}
+    const nu=autoU(nc),ou=uOf(m.unit),tu=uOf(nu),chg=clr||!ou||!tu||ou.ty!=tu.ty;r.to=nc;r.u=tu?TYI[tu.ty]+' '+tu.name:'⚠️ ไม่พบกองของชั้นนี้ (จะอยู่ใน “ยังไม่มีกอง”)';
+    out.push({...m,cls:nc,unit:nu,patrol:chg?'':m.patrol,role:chg?'ลูกหมู่':m.role})});
+  return{out,rows:Object.values(g).sort((a,b)=>byTh(a.c,b.c))}}
+function promo(){if(!ADM())return;const nt=nextT(D.cfg.term)||'',yr=nt.split('/')[1]||'';
+  M(head('เลื่อนชั้นขึ้นปีการศึกษาใหม่','ตรวจตารางด้านล่างก่อนกดยืนยัน · ประวัติเช็กชื่อ ผลประเมิน เครื่องหมาย และกิจกรรมของปีเก่ายังอยู่ครบ')+`<div class="card"><div class="row"><label>ภาคเรียนใหม่<input id="pnt" value="${esc(nt)}" placeholder="1/2570" oninput="ppv()"></label>
+  <label style="flex:2"><span><input type="checkbox" id="pcl" style="width:auto" onchange="ppv()"> ล้างหมู่และตำแหน่งของทุกคน (จะจัดหมู่ใหม่)</span><small>ถ้าไม่ติ๊ก: คงหมู่/ตำแหน่งเดิมไว้ ยกเว้นคนที่ย้ายจากสำรองไปสามัญ (ป.3→ป.4) จะล้างให้</small></label>
+  <label style="flex:1"><span><input type="checkbox" id="pbk" style="width:auto" checked> ดาวน์โหลดไฟล์สำรองก่อน</span></label></div>
+  <div id="pwn"></div></div><div class="card"><h3>สรุปการเลื่อนชั้น</h3><div id="ppt"></div>
+  <p class="note">หลังเลื่อนชั้น: นำเข้ารายชื่อนักเรียน ป.1 ใหม่ได้ที่เมนู ทะเบียนลูกเสือ · แก้ชื่อผู้กำกับของแต่ละกองได้ที่ปุ่ม แก้ไข · ศิษย์เก่าดูได้ที่ ทะเบียนลูกเสือ → “🎓 จบการศึกษาแล้ว”</p>
+  <p><button class="btn gold big" onclick="prun()">🎓 ยืนยันเลื่อนชั้น</button> <button class="btn ghost" onclick="un()">ยกเลิก</button></p></div>`);ppv()}
+function ppv(){const nt=$('#pnt').value.trim(),yr=nt.split('/')[1]||'',P=pPlan($('#pcl').checked,yr),w=[];
+  if(!/^[12]\/\d{4}$/.test(nt))w.push('รูปแบบภาคเรียนไม่ถูกต้อง ใช้แบบ 1/2570');
+  if(yr&&D.cfg.promoted==yr)w.push(`ปีการศึกษา ${esc(yr)} เลื่อนชั้นไปแล้ว — ถ้ากดอีกครั้ง ทุกคนจะถูกเลื่อนขึ้นอีก 1 ชั้น`);
+  if(P.rows.some(r=>r.u.startsWith('⚠️')))w.push('บางชั้นยังไม่มีกองรองรับ — สร้าง/แก้ชั้นของกองที่เมนู กองลูกเสือ ก่อน หรือจัดเข้ากองภายหลัง');
+  $('#pwn').innerHTML=w.map(x=>`<p class="note warn">⚠️ ${x}</p>`).join('');
+  $('#ppt').innerHTML=P.rows.length?`<div class="wrap"><table class="tb"><thead><tr><th>ชั้นเดิม</th><th class="c">จำนวน</th><th>ชั้นใหม่</th><th>เข้ากอง</th></tr></thead><tbody>${P.rows.map(r=>`<tr><td><b>${esc(r.c)}</b></td><td class="c">${r.n}</td><td>${esc(r.to)}</td><td>${esc(r.u)}</td></tr>`).join('')}</tbody></table></div><p class="sub">รวมเลื่อนชั้น ${P.out.length} คน</p>`:'<p class="sub">ยังไม่มีลูกเสือในระบบ</p>'}
+async function prun(){const nt=$('#pnt').value.trim(),yr=nt.split('/')[1]||'';if(!/^[12]\/\d{4}$/.test(nt))return toast('รูปแบบภาคเรียนไม่ถูกต้อง ใช้แบบ 1/2570');
+  const P=pPlan($('#pcl').checked,yr);if(!P.out.length)return toast('ไม่มีลูกเสือที่ต้องเลื่อนชั้น');
+  if(!confirm(`เลื่อนชั้นลูกเสือ ${P.out.length} คน และเปลี่ยนภาคเรียนปัจจุบันเป็น ${nt}?\nย้อนกลับเองไม่ได้ (กู้คืนได้จากไฟล์สำรอง)`))return;
+  if($('#pbk').checked)bk();
+  if(!await put('mb',P.out))return;
+  const c={...D.cfg,term:nt,promoted:yr};D.cfg=c;if(await call('PUT','cfg',c)){toast(`เลื่อนชั้นแล้ว ${P.out.length} คน · ภาคเรียนปัจจุบัน ${nt} 🎓`);go('un',1)}}

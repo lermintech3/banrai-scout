@@ -14,3 +14,8 @@
   .pt thead{display:table-header-group}.pt tr{page-break-inside:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+@media print{
+  .paper.cp{padding:0!important}
+  .cert{margin:0!important;height:209mm!important;box-shadow:none!important;page-break-after:always;break-after:page}.cert:last-child{page-break-after:auto;break-after:auto}
+  .mdl{display:none!important}
+}

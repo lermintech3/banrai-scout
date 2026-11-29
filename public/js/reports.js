@@ -3,24 +3,36 @@ const DOT='..................................................';
 const frame=h=>`<table class="frame"><thead><tr><td><div class="sp1"></div></td></tr></thead><tbody><tr><td>${h}</td></tr></tbody><tfoot><tr><td><div class="sp2"></div></td></tr></tfoot></table>`;
 const sg=l=>`<div class="sg">${l.map(x=>`<div>ลงชื่อ ${DOT.slice(0,30)}<br>( ${esc(x[1]||DOT.slice(0,30))} )<br>${x[0]}</div>`).join('')}</div>`;
 const ph=(t,s)=>`<div class="ph"><img class="pl" src="assets/logo.png" alt=""><br><b>${esc(D.cfg.school)}</b><br>${esc(D.cfg.area)}<h2>${t}</h2>${s||''}</div>`;
-const RT=[['roll','ทะเบียนกองลูกเสือ'],['att','บัญชีเวลาเรียนลูกเสือ'],['blank','แบบเช็กชื่อ (ว่าง สำหรับพิมพ์ไปกรอก)'],['ev','สรุปผลการประเมินกิจกรรมลูกเสือ (รายกอง)'],['evall','สรุปผลการประเมินระดับโรงเรียน'],['aw','ทะเบียนผู้ได้รับเครื่องหมาย'],['act','รายงานการจัดกิจกรรม/เข้าค่าย']];
-function rep(o){o=o||{};if(!D.un.length)return M(head('รายงาน','')+noUnit());
+const RT=[['roll','ทะเบียนกองลูกเสือ'],['att','บัญชีเวลาเรียนลูกเสือ'],['blank','แบบเช็กชื่อ (ว่าง สำหรับพิมพ์ไปกรอก)'],['ev','สรุปผลการประเมินกิจกรรมลูกเสือ (รายกอง)'],['evall','สรุปผลการประเมินระดับโรงเรียน'],['aw','ทะเบียนผู้ได้รับเครื่องหมาย'],['act','รายงานการจัดกิจกรรม/เข้าค่าย'],['card','ระเบียนลูกเสือรายบุคคล'],['cert','เกียรติบัตร (A4 แนวนอน)']];
+const mOpt=v=>{const G=units().map(u=>[u.name,mbOf(u.id)]),nu=D.mb.filter(m=>!uOf(m.unit)&&!isG(m)),gr=D.mb.filter(isG);if(nu.length)G.push(['ยังไม่มีกอง',nu]);if(gr.length)G.push(['จบการศึกษาแล้ว',gr]);
+  return G.filter(g=>g[1].length).map(([n,L])=>`<optgroup label="${esc(n)}">${L.map(m=>`<option value="${m.id}"${m.id==v?' selected':''}>${esc(m.name)}${m.code?' ('+esc(m.code)+')':''}</option>`).join('')}</optgroup>`).join('')};
+const awItems=()=>{const c={};[...D.aw].sort((a,b)=>String(b.d).localeCompare(String(a.d))).forEach(a=>c[a.item]=1);return Object.keys(c)};
+function rep(o){o=o||{};if(!D.un.length)return M(head('รายงาน','')+noUnit());const ck=o.ck||'act';
   M(head('รายงาน','เลือกรายงาน ตรวจตัวอย่าง แล้วพิมพ์หรือบันทึกเป็น PDF')+`<div class="card noprint"><div class="row"><label>รายงาน<select id="rt" onchange="ru()">${opts(RT,o.t||'roll')}</select></label>
-  <label class="f-roll f-att f-blank f-ev f-aw">กองลูกเสือ<select id="rU" onchange="gen()">${opts(units().map(u=>[u.id,u.name]),curU())}</select></label>
-  <label class="f-att f-ev f-evall">ภาคเรียน<select id="rr" onchange="gen()">${opts(terms(),D.cfg.term)}</select></label>
-  <label class="f-act">กิจกรรม<select id="ra" onchange="gen()">${opts([...D.ac].sort((a,b)=>String(b.d1).localeCompare(String(a.d1))).map(a=>[a.id,`${fmt(a.d1)} · ${a.title}`]),o.id)}</select></label>
+  <label class="f-cert">แบบเกียรติบัตร<select id="rc" onchange="ru()">${opts([['act','เข้าร่วมกิจกรรม/เข้าค่าย'],['aw','ได้รับเครื่องหมาย'],['ev','ผ่านการประเมินกิจกรรมลูกเสือ']],ck)}</select></label>
+  <label class="f-card">ลูกเสือ<select id="rM" onchange="gen()">${mOpt(o.t=='card'?o.id:'')}</select></label>
+  <label class="f-roll f-att f-blank f-ev f-aw f-cert-aw f-cert-ev">กองลูกเสือ<select id="rU" onchange="gen()">${opts(units().map(u=>[u.id,u.name]),curU())}</select></label>
+  <label class="f-att f-ev f-evall f-cert-ev">ภาคเรียน<select id="rr" onchange="gen()">${opts(terms(),D.cfg.term)}</select></label>
+  <label class="f-act f-cert-act">กิจกรรม<select id="ra" onchange="gen()">${opts([...D.ac].sort((a,b)=>String(b.d1).localeCompare(String(a.d1))).map(a=>[a.id,`${fmt(a.d1)} · ${a.title}`]),o.id)}</select></label>
+  <label class="f-cert-aw">เครื่องหมาย<select id="rI" onchange="gen()">${opts(awItems())}</select></label>
+  <label class="f-cert">ข้อความเหตุผล (เว้นว่าง = อัตโนมัติ)<input id="rx" placeholder="เช่น ได้เข้าร่วมกิจกรรมวันคล้ายวันสถาปนาลูกเสือแห่งชาติ" onchange="gen()"></label>
+  <label class="f-cert" style="max-width:190px">เลขที่ (คำขึ้นต้น ถ้ามี)<input id="rn" placeholder="เช่น บร.ลส." onchange="gen()"></label>
   <label class="f-blank">จำนวนช่อง<select id="rb" onchange="gen()">${opts(['10','15','20'],'15')}</select></label>
   <label>ลงวันที่<input type="date" id="rd" value="${today()}" onchange="gen()"></label>
   <label style="flex:0;min-width:110px"><span><input type="checkbox" id="th" checked onchange="gen()" style="width:auto"> เลขไทย</span></label></div>
   <p style="margin-top:12px"><button class="btn gold" onclick="prt()">🖨️ พิมพ์</button> <button class="btn" onclick="pdf()">📄 PDF (ดูตัวอย่าง/ดาวน์โหลด)</button><br><small class="mu-t">ตอนพิมพ์: เลือกกระดาษ A4 และไม่ต้องติ๊ก “ส่วนหัวและส่วนท้าย”</small></p></div><div class="sheetwrap"><div class="paper" id="pp"></div></div>`);ru()}
-function ru(){const t=$('#rt').value;$$('.row label[class*="f-"]').forEach(e=>e.style.display=e.classList.contains('f-'+t)?'':'none');gen()}
-function prt(){const o=document.title;document.title=$('#rt').selectedOptions[0].text+'_'+today();window.onafterprint=()=>{document.title=o};window.print()}
+function ru(){const t=$('#rt').value,k=t=='cert'?'f-cert-'+$('#rc').value:'-';$$('.row label[class*="f-"]').forEach(e=>e.style.display=e.classList.contains('f-'+t)||e.classList.contains(k)?'':'none');gen()}
+function prt(){const o=document.title,cert=$('#rt').value=='cert';document.title=$('#rt').selectedOptions[0].text+'_'+today();let st=null;
+  if(cert){st=document.createElement('style');st.textContent='@page{size:A4 landscape;margin:0}';document.head.appendChild(st)}
+  window.onafterprint=()=>{document.title=o;if(st)st.remove()};window.print()}
 const sub=(u,T)=>`${esc(u.name)} (${TY[u.ty]||''})${T?` · ภาคเรียนที่ ${esc(T)}`:''}`;
 const lead=u=>[['ผู้กำกับลูกเสือ',u.leader]];
 function gen(){const t=$('#rt').value,u=uOf($("#rU").value)||units()[0],T=$('#rr').value,dt=$('#rd').value||today(),P=$('#pp');let h='';
   if(t=='roll')h=rRoll(u);else if(t=='att')h=rAtt(u,T);else if(t=='blank')h=rBlank(u,+$('#rb').value);else if(t=='ev')h=rEv(u,T,dt);else if(t=='evall')h=rAll(T,dt);else if(t=='aw')h=rAw(u);
+  else if(t=='card'){const m=D.mb.find(x=>x.id==$('#rM').value);h=m?rCard(m,dt):'<p>ยังไม่มีลูกเสือ</p>'}
+  else if(t=='cert'){P.className='paper cp';h=rCert($('#rc').value,u,T,dt);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h;cfit();return}
   else{const a=D.ac.find(x=>x.id==$('#ra').value);h=a?rAct(a,dt):'<p>ยังไม่มีกิจกรรม — บันทึกได้ที่เมนู กิจกรรม/เข้าค่าย</p>'}
-  h=frame(h);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h}
+  P.className='paper';h=frame(h);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h}
 function rRoll(u){const L=mbOf(u.id),g={};L.forEach(m=>(g[m.patrol||'ไม่ระบุหมู่']=g[m.patrol||'ไม่ระบุหมู่']||[]).push(m));let n=0;
   return ph('ทะเบียนกองลูกเสือ',sub(u)+`<br>ผู้กำกับลูกเสือ ${esc(u.leader)||DOT.slice(0,30)}`)+`<table class="pt"><thead><tr><th class="c">ที่</th><th class="c">เลขประจำตัว</th><th>ชื่อ-สกุล</th><th class="c">ชั้น</th><th>หมู่</th><th>ตำแหน่ง</th></tr></thead><tbody>${Object.entries(g).map(([p,G])=>G.map(m=>`<tr><td class="c">${++n}</td><td class="c">${esc(m.code)}</td><td>${esc(m.name)}</td><td class="c">${esc(m.cls)}</td><td>${esc(p)}</td><td>${esc(m.role||'ลูกหมู่')}</td></tr>`).join('')).join('')||'<tr><td colspan="6" class="c">ไม่มีรายชื่อ</td></tr>'}</tbody></table><p>รวม ${L.length} คน (ชาย ${L.filter(m=>m.sex!='ญ').length} คน หญิง ${L.filter(m=>m.sex=='ญ').length} คน) · ${Object.keys(g).length} หมู่</p>`+sg(lead(u))}
 function rAtt(u,T){const L=mbOf(u.id),S=ssOf(u.id,T),pp=+D.cfg.passPct||80;
@@ -38,3 +50,34 @@ function rAw(u){const L=mbOf(u.id);let n=0;const rows=L.flatMap(m=>D.aw.filter(a
 function rAct(a,dt){const L=a.mids.map(mOf).sort((x,y)=>byTh(x.cls,y.cls)||byTh(x.name,y.name));
   return ph('รายงานการจัดกิจกรรมลูกเสือ','')+`<p><b>ชื่อกิจกรรม</b> ${esc(a.title)}</p><p><b>ประเภท</b> ${esc(a.kind)}</p><p><b>วันที่</b> ${fmtL(a.d1)}${a.d2&&a.d2!=a.d1?' ถึง '+fmtL(a.d2):''}</p>${a.place?`<p><b>สถานที่</b> ${esc(a.place)}</p>`:''}<p><b>จำนวนผู้เข้าร่วม</b> ${L.length} คน</p>${a.note?`<p class="ti s6">${esc(a.note).replace(/\n/g,'<br>')}</p>`:''}
   <p class="s6"><b>รายชื่อผู้เข้าร่วมกิจกรรม</b></p><table class="pt"><thead><tr><th class="c">ที่</th><th>ชื่อ-สกุล</th><th class="c">ชั้น</th><th>กอง</th></tr></thead><tbody>${L.map((m,i)=>`<tr><td class="c">${i+1}</td><td>${esc(m.name)}</td><td class="c">${esc(m.cls)}</td><td>${esc((uOf(m.unit)||{}).name)}</td></tr>`).join('')||'<tr><td colspan="4" class="c">-</td></tr>'}</tbody></table><p style="font-size:13pt">รายงาน ณ วันที่ ${fmtL(dt)}</p>`+sg([['ผู้รายงาน',a.who],['หัวหน้ากิจกรรมพัฒนาผู้เรียน',D.cfg.head]])}
+
+// ---------- ระเบียนลูกเสือรายบุคคล ----------
+function rCard(m,dt){const u=uOf(m.unit),H=mHist(m),A=mAw(m),C=mAc(m),L=(u&&u.leader)||'';
+  const inf=[['เลขประจำตัว',m.code],['ชื่อ-สกุล',m.name],['เพศ',m.sex=='ญ'?'หญิง':'ชาย'],['ชั้น',m.cls],['ประเภท',u?TY[u.ty]:''],['กองลูกเสือ',u?u.name:isG(m)?'จบการศึกษาแล้ว':''],['หมู่',m.patrol],['ตำแหน่ง',m.role||'ลูกหมู่']];
+  return ph('ระเบียนสะสมกิจกรรมลูกเสือ','')+`<table class="pt inf"><tbody>${[0,2,4,6].map(i=>`<tr><th>${inf[i][0]}</th><td>${esc(inf[i][1])||'-'}</td><th>${inf[i+1][0]}</th><td>${esc(inf[i+1][1])||'-'}</td></tr>`).join('')}</tbody></table>
+  <p class="s6"><b>1. เวลาเรียนและผลการประเมินรายภาคเรียน</b></p><table class="pt"><thead><tr><th class="c">ภาคเรียน</th><th>กองลูกเสือ</th><th class="c">คาบ</th><th class="c">มา</th><th class="c">ลา</th><th class="c">ขาด</th><th class="c">ร้อยละ</th><th class="c">การปฏิบัติ</th><th class="c">ผล</th></tr></thead><tbody>${H.map(x=>`<tr><td class="c">${esc(x.t)}</td><td>${esc(x.u?x.u.name:'-')}</td><td class="c">${x.n}</td><td class="c">${x.p+x.l}</td><td class="c">${x.e}</td><td class="c">${x.a}</td><td class="c">${x.pct==null?'-':x.pct}</td><td class="c">${x.perf=='p'?'ผ่าน':x.perf=='f'?'ไม่ผ่าน':'-'}</td><td class="c"><b>${x.r=='รอประเมิน'?'-':x.r}</b></td></tr>`).join('')||'<tr><td colspan="9" class="c">ยังไม่มีข้อมูล</td></tr>'}</tbody></table>
+  <p class="s6"><b>2. เครื่องหมายลูกเสือที่ได้รับ</b></p><table class="pt"><thead><tr><th class="c">ที่</th><th>ประเภท</th><th>เครื่องหมาย</th><th class="c">วันที่</th><th>หมายเหตุ</th></tr></thead><tbody>${A.map((a,i)=>`<tr><td class="c">${i+1}</td><td>${a.kind=='r'?'เครื่องหมายชั้น':'วิชาพิเศษ'}</td><td>${esc(a.item)}</td><td class="c">${fmt(a.d)}</td><td>${esc(a.note)}</td></tr>`).join('')||'<tr><td colspan="5" class="c">-</td></tr>'}</tbody></table>
+  <p class="s6"><b>3. กิจกรรม/ค่ายที่เข้าร่วม</b></p><table class="pt"><thead><tr><th class="c">ที่</th><th>กิจกรรม</th><th>ประเภท</th><th class="c">วันที่</th><th>สถานที่</th></tr></thead><tbody>${C.map((a,i)=>`<tr><td class="c">${i+1}</td><td>${esc(a.title)}</td><td>${esc(a.kind)}</td><td class="c">${fmt(a.d1)}${a.d2&&a.d2!=a.d1?'–'+fmt(a.d2):''}</td><td>${esc(a.place)}</td></tr>`).join('')||'<tr><td colspan="5" class="c">-</td></tr>'}</tbody></table>
+  <p style="font-size:13pt">ข้อมูล ณ วันที่ ${fmtL(dt)}</p>`+sg([['ผู้กำกับลูกเสือ',L],['หัวหน้ากิจกรรมพัฒนาผู้เรียน',D.cfg.head]])}
+// ---------- เกียรติบัตร (A4 แนวนอน 1 คน/หน้า) ----------
+const tTxt=T=>{const[a,b]=String(T).split('/');return b?`ภาคเรียนที่ ${a} ปีการศึกษา ${b}`:'ภาคเรียนที่ '+T};
+const dRange=(a,b)=>b&&b!=a?`ระหว่างวันที่ ${fmtL(a)} ถึงวันที่ ${fmtL(b)}`:`เมื่อวันที่ ${fmtL(a)}`;
+function rCert(k,u,T,dt){let L=[],why='',sgL=['ผู้กำกับลูกเสือ',(u&&u.leader)||''];
+  if(k=='act'){const a=D.ac.find(x=>x.id==$('#ra').value);if(!a)return '<p class="cmsg">ยังไม่มีกิจกรรม — บันทึกได้ที่เมนู กิจกรรม/เข้าค่าย</p>';
+    L=a.mids.map(id=>D.mb.find(m=>m.id==id)).filter(Boolean).sort((x,y)=>byTh(x.cls,y.cls)||byTh(x.name,y.name));why=`ได้เข้าร่วม${a.title} ${dRange(a.d1,a.d2)}${a.place?' ณ '+a.place:''}`;sgL=['ผู้กำกับกลุ่มลูกเสือ',D.cfg.group]}
+  else if(k=='aw'){const it=$('#rI').value;if(!it)return '<p class="cmsg">ยังไม่มีการมอบเครื่องหมาย — มอบได้ที่เมนู เครื่องหมาย</p>';const W=D.aw.filter(a=>a.item==it);
+    L=mbOf(u.id).filter(m=>W.some(a=>a.mid==m.id));const w=m=>W.find(a=>a.mid==m.id);
+    why=m=>{const a=w(m);return `${a.kind=='r'?'ผ่านการทดสอบและได้รับเครื่องหมาย':'ผ่านการทดสอบและได้รับเครื่องหมายวิชาพิเศษ'}${esc(it)}${a.d?' '+dRange(a.d):''}`}}
+  else{L=mbOf(u.id).filter(m=>res1(m,T).r=='ผ่าน');why=`ผ่านการประเมินกิจกรรม${u?TY[u.ty]:'ลูกเสือ'} ${tTxt(T)}`}
+  const cx=$('#rx').value.trim(),nb=$('#rn').value.trim(),yr=String(D.cfg.term).split('/')[1]||'';
+  if(!L.length)return '<p class="cmsg">ไม่มีรายชื่อสำหรับเกียรติบัตรนี้</p>';
+  const s2=(t,n)=>`<div><span class="cdl"></span><br>( ${esc(n)||'&nbsp;'.repeat(40)} )<br>${t}</div>`;
+  return L.map((m,i)=>{const mu=uOf(m.unit);return `<div class="cert"><div class="cin"><span class="cco c1">⚜</span><span class="cco c2">⚜</span><span class="cco c3">⚜</span><span class="cco c4">⚜</span>
+    ${nb?`<div class="cno">เลขที่ ${esc(nb)} ${i+1}/${esc(yr)}</div>`:''}<img class="clg" src="assets/logo.png" alt=""><div class="csc">${esc(D.cfg.school)}</div><div class="cti">เกียรติบัตร</div><div class="ctx">ขอมอบเกียรติบัตรฉบับนี้ไว้เพื่อแสดงว่า</div>
+    <div class="cnm">${esc(m.name)}</div><div class="ctx">${mu?TY[mu.ty]+' ':''}${isG(m)?'':'ชั้น'+esc(clsL(m.cls))}</div><div class="ctx cwh">${cx?esc(cx):typeof why=='function'?why(m):esc(why)}</div>
+    <div class="ctx">ขอให้เป็นลูกเสือที่ดี มีความเจริญก้าวหน้าตลอดไป</div><div class="ctx">ให้ไว้ ณ วันที่ ${fmtL(dt)}</div>
+    <div class="csg">${s2(sgL[0],sgL[1])}${s2('ผู้อำนวยการ'+esc(D.cfg.school),D.cfg.dir)}</div></div></div>`}).join('')}
+
+// ย่อตัวอย่างเกียรติบัตรให้พอดีจอ (ไม่มีผลตอนพิมพ์/PDF)
+function cfit(){const P=$('#pp'),w=P&&P.parentElement;if(P&&w)P.style.setProperty('--cz',Math.min(1,(w.clientWidth-8)/1123).toFixed(3))}
+addEventListener('resize',()=>{if($('#pp.cp'))cfit()});
