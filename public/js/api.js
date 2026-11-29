@@ -6,7 +6,7 @@ const EMPTY=()=>({cfg:DEFCFG(),un:[],mb:[],ss:[],ev:[],aw:[],ac:[]});
 const DEMO=location.protocol=='file:'||/[?&]demo\b/.test(location.search);
 const HD=()=>({'Content-Type':'application/json','x-app-password':PW,'x-mode':MD,'x-who':encodeURIComponent(WHO)});
 function fix(x){const c=DEFCFG(),g=x.cfg||{};D={...x,cfg:{...c,...g,rank:{...c.rank,...(g.rank||{})},badge:{...c.badge,...(g.badge||{})}}};KS.forEach(k=>D[k]=D[k]||[]);
-  D.ss.forEach(s=>s.marks=s.marks||{});D.ac.forEach(a=>a.mids=a.mids||[])}
+  D.ss.forEach(s=>s.marks=s.marks||{});D.ac.forEach(a=>{a.mids=a.mids||[];a.info=a.info&&typeof a.info=='object'?a.info:{}});D.ph=Array.isArray(x.ph)?x.ph:[]}
 async function load(){
   if(MODE=='local'){let x=null;try{x=JSON.parse(localStorage.getItem('brscout'))}catch(e){}fix(x||demoData());ROLE='admin';return true}
   let r;try{r=await fetch('/api/all',{headers:HD()})}catch(e){r=null}
@@ -24,11 +24,11 @@ async function call(m,p,b){
 // เพิ่ม/แก้ในข้อมูลที่โหลดไว้ แล้วส่งขึ้นเซิร์ฟเวอร์
 async function put(k,L){L=Array.isArray(L)?L:[L];L.forEach(x=>{if(k!='un'&&k!='mb'&&!x.who)x.who=WHO||(ROLE=='admin'?'ผู้ดูแล':'');const i=D[k].findIndex(y=>y.id==x.id);i<0?D[k].push(x):D[k][i]=x});return call('POST',k,L)}
 async function del(k,id){D[k]=D[k].filter(x=>x.id!=id);if(k=='mb'){D.ev=D.ev.filter(x=>x.mid!=id);D.aw=D.aw.filter(x=>x.mid!=id)}if(k=='un')D.mb.forEach(x=>{if(x.unit==id)x.unit=''});return call('DELETE',k+'/'+encodeURIComponent(id))}
-function loginUI(msg,adm){document.body.classList.add('lg');M(`<div class="card login"><img class="lgi" src="assets/logo.png" alt=""><div class="lgbadge">⚜️ ลูกเสือ</div><h1>ระบบกิจกรรมลูกเสือ</h1><p class="sub">${esc(D?D.cfg.school:'โรงเรียนบ้านไร่')}</p>
+function loginUI(msg,adm){document.body.classList.add('lg');M(`<div class="card login">${art('sdash',PC.dash,'จงเตรียมพร้อม')}<img class="lgi" src="assets/logo.png" alt=""><div class="lgbadge">${ic('scout','sm')} ลูกเสือ</div><h1>ระบบกิจกรรมลูกเสือ</h1><p class="sub">${esc(D?D.cfg.school:'โรงเรียนบ้านไร่')}</p>
 ${adm?`<input type="password" id="pw" placeholder="รหัสผ่านผู้ดูแล" onkeydown="if(event.key=='Enter')doLogin('admin')"><p class="err">${msg||''}</p><button class="btn" style="width:100%" onclick="doLogin('admin')">เข้าสู่ระบบผู้ดูแล</button><p><button class="btn ghost" style="width:100%" onclick="loginUI()">ย้อนกลับ</button></p>`
-:`<input id="who" placeholder="ชื่อครูผู้กำกับ (ใช้ลงชื่อผู้บันทึก)" value="${esc(WHO)}"><input type="password" id="pw" placeholder="รหัสครู (ถ้าโรงเรียนตั้งไว้)" style="margin-top:8px" onkeydown="if(event.key=='Enter')doLogin('teacher')"><p class="err">${msg||''}</p><button class="btn" style="width:100%;margin-bottom:10px" onclick="doLogin('teacher')">🧑‍🏫 เข้าสู่ระบบครูผู้กำกับ</button><button class="btn ghost" style="width:100%" onclick="loginUI('',1)">🔑 เข้าสู่ระบบผู้ดูแล</button>`}</div>`);
+:`<input id="who" placeholder="ชื่อครูผู้กำกับ (ใช้ลงชื่อผู้บันทึก)" value="${esc(WHO)}"><input type="password" id="pw" placeholder="รหัสครู (ถ้าโรงเรียนตั้งไว้)" style="margin-top:8px" onkeydown="if(event.key=='Enter')doLogin('teacher')"><p class="err">${msg||''}</p><button class="btn" style="width:100%;margin-bottom:10px" onclick="doLogin('teacher')">${ic('leader','sm')} เข้าสู่ระบบครูผู้กำกับ</button><button class="btn ghost" style="width:100%" onclick="loginUI('',1)">${ic('key','sm')} เข้าสู่ระบบผู้ดูแล</button>`}</div>`);
   setTimeout(()=>{const e=$(adm?'#pw':'#who');e&&e.focus()},50)}
-function errUI(m){document.body.classList.add('lg');M(`<div class="card login"><img class="lgi" src="assets/logo.png" alt=""><h1>เชื่อมต่อฐานข้อมูลไม่ได้</h1><p class="err">${esc(m)}</p><p class="sub">ตรวจสอบอินเทอร์เน็ต หรือการผูกฐานข้อมูล D1 (ตัวแปร DB) ใน Cloudflare Pages แล้วลองใหม่</p><button class="btn" onclick="boot()">ลองใหม่</button></div>`)}
+function errUI(m){document.body.classList.add('lg');M(`<div class="card login">${art('sset',PC.set,'ขอโทษนะ')}<h1>เชื่อมต่อฐานข้อมูลไม่ได้</h1><p class="err">${esc(m)}</p><p class="sub">ตรวจสอบอินเทอร์เน็ต หรือการผูกฐานข้อมูล D1 (ตัวแปร DB) ใน Cloudflare Pages แล้วลองใหม่</p><button class="btn" onclick="boot()">ลองใหม่</button></div>`)}
 async function doLogin(mode){
   if(mode=='teacher'){WHO=($('#who').value||'').trim();if(!WHO)return loginUI('กรุณาใส่ชื่อครูผู้กำกับ');try{localStorage.setItem('who',WHO)}catch(e){}}
   MD=mode;PW=$('#pw').value||'';let ok;try{ok=await load()}catch(e){return errUI(e.message)}
@@ -46,3 +46,18 @@ function demoData(){const x=EMPTY(),fn=['ด.ช.ภูมิ','ด.ญ.ใบ�
       x.ss.push({id:'s'+u.id+w,unit:u.id,term:x.cfg.term,d:d.toISOString().slice(0,10),topic:['คำปฏิญาณและกฎ','การทำความเคารพ','เงื่อนเชือก','ระเบียบแถว','การปฐมพยาบาล','การเดินทางไกล'][w],hrs:1,marks:mk,who:'ครูตัวอย่าง'})}});
   x.ac.push({id:'a1',title:'เข้าค่ายพักแรมลูกเสือสามัญ',kind:'เข้าค่ายพักแรม',d1:'2026-11-20',d2:'2026-11-21',place:'โรงเรียนบ้านไร่',mids:x.mb.filter(m=>m.cls=='ป.6').map(m=>m.id),note:'',link:'',who:'ครูตัวอย่าง'});
   return x}
+// ---------- ภาพกิจกรรม (ข้อมูลภาพโหลดแยก ไม่รวมใน /api/all) ----------
+const PHL=()=>{try{return JSON.parse(localStorage.getItem('brscout_ph'))||{}}catch(e){return{}}};
+async function phApi(m,q,b){const r=await fetch('/api/photos'+q,{method:m,headers:HD(),body:b?JSON.stringify(b):undefined});if(!r.ok){let e='';try{e=(await r.json()).error}catch(x){}throw new Error(e||'บันทึกภาพไม่สำเร็จ')}return r.json()}
+async function phList(act,full){const M=D.ph.filter(p=>p.act==act).sort((a,b)=>a.ord-b.ord);
+  if(MODE=='local'){const S=PHL();return M.map(p=>({...p,th:(S[p.id]||{}).th||'',data:full?(S[p.id]||{}).data||'':undefined}))}
+  return phApi('GET','?act='+encodeURIComponent(act)+(full?'&full=1':''))}
+async function phCovers(){if(MODE=='local'){const S=PHL(),o={};[...D.ph].sort((a,b)=>b.ord-a.ord).forEach(p=>{if(S[p.id])o[p.act]=S[p.id].th});return o}
+  const o={};(await phApi('GET','?covers=1')).forEach(x=>o[x.act]=x.th);return o}
+async function phAdd(p){if(MODE=='local'){const S=PHL();S[p.id]={data:p.data,th:p.th};try{localStorage.setItem('brscout_ph',JSON.stringify(S))}catch(e){throw new Error('พื้นที่ในเบราว์เซอร์เต็ม (โหมดทดลอง)')}}
+  else await phApi('POST','',p);D.ph=D.ph.filter(x=>x.id!=p.id);D.ph.push({id:p.id,act:p.act,cap:p.cap,ord:p.ord});saveLocal()}
+async function phUpd(id,cap,ord){const x=D.ph.find(p=>p.id==id);if(x){x.cap=cap;x.ord=ord}if(MODE!='local')await phApi('PUT','/'+encodeURIComponent(id),{cap,ord});saveLocal()}
+async function phDel(id){if(MODE=='local'){const S=PHL();delete S[id];try{localStorage.setItem('brscout_ph',JSON.stringify(S))}catch(e){}}else await phApi('DELETE','/'+encodeURIComponent(id));D.ph=D.ph.filter(x=>x.id!=id);saveLocal()}
+// ย่อภาพในเครื่องก่อนส่ง: ภาพหลัก ≤1280px · ภาพย่อ 320px
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);const out=(mx,q)=>{const k=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+  let d=out(1280,.72);if(d.length>650000)d=out(1024,.62);ok({data:d,th:out(320,.6)})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('ไฟล์ภาพไม่ถูกต้อง'))};im.src=u})}

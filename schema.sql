@@ -13,5 +13,9 @@ CREATE TABLE IF NOT EXISTS evals(id TEXT PRIMARY KEY,mid TEXT,term TEXT,perf TEX
 -- เครื่องหมาย: kind = r (เครื่องหมายชั้น) / b (วิชาพิเศษ)
 CREATE TABLE IF NOT EXISTS awards(id TEXT PRIMARY KEY,mid TEXT,kind TEXT,item TEXT,d TEXT,note TEXT,who TEXT);
 CREATE INDEX IF NOT EXISTS ix_aw_mid ON awards(mid);
--- กิจกรรม/เข้าค่าย: mids = JSON รายชื่อผู้เข้าร่วม
-CREATE TABLE IF NOT EXISTS acts(id TEXT PRIMARY KEY,title TEXT,kind TEXT,d1 TEXT,d2 TEXT,place TEXT,mids TEXT,note TEXT,link TEXT,who TEXT);
+-- กิจกรรม/เข้าค่าย: mids = JSON รายชื่อผู้เข้าร่วม · info = JSON รายละเอียด (วัตถุประสงค์ วิธีดำเนินการ ผล งบประมาณ ฯลฯ)
+-- ฐานข้อมูลเดิมที่ยังไม่มีคอลัมน์ info ระบบจะเพิ่มให้เองอัตโนมัติ
+CREATE TABLE IF NOT EXISTS acts(id TEXT PRIMARY KEY,title TEXT,kind TEXT,d1 TEXT,d2 TEXT,place TEXT,mids TEXT,note TEXT,link TEXT,info TEXT,who TEXT);
+-- ภาพกิจกรรม (ย่อขนาดจากเครื่องก่อนส่ง เก็บเป็น data URL) — ระบบสร้างตารางนี้ให้อัตโนมัติถ้ายังไม่มี
+CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTEGER DEFAULT 0,data TEXT,th TEXT,who TEXT,created TEXT DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act);

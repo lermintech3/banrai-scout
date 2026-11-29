@@ -8,7 +8,7 @@ async function pdfLibs(){if(!window.html2canvas)await loadJs(PDFL[0]);if(!window
 function pdfShow(doc,imgs,w){const blob=doc.output('blob'),url=URL.createObjectURL(blob),name=(($('#rt')&&$('#rt').selectedOptions[0].text)||D.cfg.school)+'_'+today()+'.pdf';
   pdfClose();const v=document.createElement('div');v.id='pv';v.dataset.u=url;
   v.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.9);display:flex;flex-direction:column';
-  v.innerHTML=`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0f172a;color:#fff"><b>ตัวอย่าง PDF · ${imgs.length} หน้า</b><span><a class="btn gold" id="pvd" href="${url}" download="${esc(name)}" style="text-decoration:none;display:inline-block">⬇ ดาวน์โหลด PDF</a> <button class="btn ghost" onclick="pdfClose()">ปิด</button></span></div><div style="overflow:auto;flex:1;padding:12px;-webkit-overflow-scrolling:touch">${imgs.map((u,i)=>`<img src="${u}" alt="หน้า ${i+1}" style="display:block;width:100%;max-width:${w||794}px;margin:0 auto 12px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4)">`).join('')}</div>`;
+  v.innerHTML=`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0f172a;color:#fff"><b>ตัวอย่าง PDF · ${imgs.length} หน้า</b><span><a class="btn gold" id="pvd" href="${url}" download="${esc(name)}" style="text-decoration:none;display:inline-block">${ic('dl','sm')} ดาวน์โหลด PDF</a> <button class="btn ghost" onclick="pdfClose()">ปิด</button></span></div><div style="overflow:auto;flex:1;padding:12px;-webkit-overflow-scrolling:touch">${imgs.map((u,i)=>`<img src="${u}" alt="หน้า ${i+1}" style="display:block;width:100%;max-width:${w||794}px;margin:0 auto 12px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4)">`).join('')}</div>`;
   document.body.appendChild(v);toast('สร้าง PDF เรียบร้อย')}
 // เกียรติบัตร: 1 หน้า/คน A4 แนวนอน
 async function certPdf(){const L=$$('#pp .cert');if(!L.length)return toast('ยังไม่มีเกียรติบัตรให้สร้าง');
@@ -33,8 +33,8 @@ async function pdf(){
     await Promise.all([...host.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
     const hr=host.getBoundingClientRect(),W=hr.width,H=host.scrollHeight,top=hr.top;
     // หาตำแหน่งตัดหน้า: ตัดตรงขอบล่างของบล็อก ไม่ตัดกลางบรรทัด/กลางกล่องลายเซ็น
-    const ys=[...host.querySelectorAll('p,tr,h1,h2,.sg,.box,.sgn,.mh,.mr,.ph,.lt,.hr')].map(e=>e.getBoundingClientRect().bottom-top).sort((a,b)=>a-b);
-    const av=[...host.querySelectorAll('.box,.sg,.sgn')].map(e=>{const r=e.getBoundingClientRect();return[r.top-top,r.bottom-top]});
+    const ys=[...host.querySelectorAll('p,tr,h1,h2,.sg,.box,.sgn,.mh,.mr,.ph,.lt,.hr,.phc')].map(e=>e.getBoundingClientRect().bottom-top).sort((a,b)=>a-b);
+    const av=[...host.querySelectorAll('.box,.sg,.sgn,.phc')].map(e=>{const r=e.getBoundingClientRect();return[r.top-top,r.bottom-top]});
     const okY=y=>!av.some(([a,b])=>a<y-1&&b>y+1),PH=W*(262/160),cut=[];let st=0;
     while(st<H-1){const lim=st+PH;if(lim>=H){cut.push([st,H]);break}
       const c=ys.filter(y=>y>st+4&&y<=lim&&okY(y)),en=c.length?c[c.length-1]:lim;cut.push([st,en]);st=en}

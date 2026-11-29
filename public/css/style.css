@@ -1,7 +1,8 @@
+@font-face{font-family:'Mali';src:url(../assets/fonts/Mali-Bold.woff) format('woff');font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:'TH Sarabun New';src:url(../assets/fonts/THSarabunNew.woff) format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'TH Sarabun New';src:url(../assets/fonts/THSarabunNew-Bold.woff) format('woff');font-weight:700;font-style:normal;font-display:swap}
 /* ธีมลูกเสือ: เขียวป่า + กากี + ทอง — แก้สีหลักที่ตัวแปรใน :root */
-:root{--bg:#f3f6ee;--card:#fff;--tx:#1a2e1f;--mu:#62715f;--bd:#e0e8d6;--pri:#15803d;--pri2:#0d9488;--vio:#a16207;--gold:#f5b301;--ok:#059669;--wn:#d97706;--bad:#e11d48;--okb:#d1fae5;--wnb:#fef3c7;--badb:#ffe4e6;--mub:#ecf2e4;color-scheme:light;
+:root{--bg:#F4F2FF;--card:#fff;--tx:#2B2F4A;--mu:#6B7090;--bd:#E7E8F6;--pri:#5B5FEF;--pri2:#8B5CF6;--vio:#8B5CF6;--gold:#FFC93C;--ok:#16A34A;--wn:#D97706;--bad:#E11D48;--okb:#DCFCE7;--wnb:#FEF3C7;--badb:#FFE4E6;--mub:#EEF0FF;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 'Sarabun','TH Sarabun New',sans-serif}
@@ -125,15 +126,111 @@ input.mini,select.mini{padding:6px 9px;border-radius:9px;font-size:14px;min-widt
 .pfb{display:flex;flex-wrap:wrap;gap:6px}.nmk{color:inherit;text-decoration:none}.nmk:hover b{color:var(--pri);text-decoration:underline}
 .promo{border:1px dashed #f59e0b;background:#fffbeb}.note.warn{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
 .paper .inf th{width:22%;font-weight:700}
-/* เกียรติบัตร A4 แนวนอน */
+/* เกียรติบัตร A4 แนวนอน — Flat illustration แบบพรีเมียม */
 .paper.cp{width:auto;min-height:0;padding:0;background:none;box-shadow:none}@media screen{.paper.cp{zoom:var(--cz,1)}}.cmsg{background:#fff;padding:20px;border-radius:12px;font-family:Sarabun,sans-serif;font-size:15px}
-.cert{width:297mm;height:210mm;box-sizing:border-box;padding:9mm;background:#fff;margin:0 auto 16px;box-shadow:0 8px 30px rgba(20,40,25,.18);font-family:'TH Sarabun New','TH SarabunPSK','Sarabun',sans-serif;color:#1a2e1f;overflow:hidden}
-.cin{position:relative;height:100%;box-sizing:border-box;border:2.2mm double #b8860b;outline:1px solid #14532d;outline-offset:-4.5mm;padding:9mm 22mm 8mm;text-align:center;display:flex;flex-direction:column;align-items:center;
-  background:radial-gradient(circle at 50% 42%,rgba(245,179,1,.07),transparent 60%)}
-.cco{position:absolute;font-size:24pt;color:#b8860b;line-height:1}.c1{left:7mm;top:5mm}.c2{right:7mm;top:5mm}.c3{left:7mm;bottom:5mm}.c4{right:7mm;bottom:5mm}
-.cno{position:absolute;right:16mm;top:9mm;font-size:15pt}
-.clg{width:25mm;height:25mm;object-fit:contain}.csc{font-size:22pt;font-weight:700;margin-top:1mm}
-.cti{font-size:50pt;font-weight:700;color:#14532d;line-height:1.05;margin:1mm 0 2mm;letter-spacing:1px}
-.ctx{font-size:20pt;line-height:1.3}.cnm{font-size:36pt;font-weight:700;color:#7c4a03;line-height:1.2;margin:1mm 0;border-bottom:1px dotted #b8860b;padding:0 12mm}
-.cwh{max-width:230mm;margin:1mm 0}
-.csg{display:flex;justify-content:space-around;width:100%;margin-top:auto;font-size:17pt;line-height:1.3}.csg>div{flex:1}.cdl{display:inline-block;width:62mm;border-bottom:1px dotted #000;height:9mm}
+.cert{--cd:#14532D;--ca:#2FBF6A;--cg:#E2A42B;--cgl:#F6CF5C;width:297mm;height:210mm;position:relative;box-sizing:border-box;background:#FFFDF7;margin:0 auto 16px;box-shadow:0 8px 30px rgba(20,24,40,.18);font-family:'TH Sarabun New','TH SarabunPSK','Sarabun',sans-serif;color:#2B2F4A;overflow:hidden}
+.cert.th-b{--cd:#1E2A78;--ca:#4D7CFE}.cert.th-r{--cd:#7A1F3D;--ca:#FF6B8B}
+.cert>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cbody{position:absolute;left:30mm;right:30mm;top:15mm;bottom:19mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.clg{width:22mm;height:22mm;object-fit:contain}.csc{font-family:'Mali',sans-serif;font-weight:700;font-size:19pt;color:var(--cd);height:9mm;line-height:9mm;margin-top:.5mm;white-space:nowrap}
+.crib{height:17mm;margin:5.5mm 0 1.5mm;display:flex;align-items:center;justify-content:center;font-family:'Mali',sans-serif;font-weight:700;font-size:31pt;color:#fff;letter-spacing:1px;min-width:120mm}
+.ctx{font-size:20pt;line-height:1.28}.cnm{font-size:38pt;font-weight:700;color:var(--cd);line-height:1.15;margin:.5mm 0 1mm;padding:0 14mm 1mm;border-bottom:.5mm solid var(--cg)}
+.cwh{max-width:236mm;margin:1mm 0}.cdt{font-size:18pt;margin-top:1mm}
+.csg{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:16.5pt;line-height:1.25}.csg>div{width:82mm;text-align:center}
+.cdl{display:block;width:62mm;margin:0 auto 1mm;border-bottom:.35mm dotted #2B2F4A;height:9mm}
+.cno{position:absolute;right:18mm;top:13mm;font-size:14pt;color:var(--cd)}
+
+/* ===================== ธีม Flat Illustration (สไตล์การ์ดภาพประกอบ Banrai-Hub) ===================== */
+body{background:linear-gradient(160deg,#ECEEFF 0%,#F6F2FF 45%,#FFF5EF 100%) fixed;color:var(--tx)}
+h1,h2,h3,.brand b,.hero .big,.art-tag,.kpi b,.nav button{font-family:'Mali','Sarabun',sans-serif;font-weight:700}
+h1{font-size:24px;color:#2B2F4A}h3{font-size:16px;color:#2B2F4A;display:flex;align-items:center;gap:8px}
+.ic{width:1.35em;height:1.35em;vertical-align:-.3em;flex-shrink:0;display:inline-block}.ic.sm{width:1.1em;height:1.1em;vertical-align:-.2em}.ic.lg{width:44px;height:44px}
+.btn .ic{margin-right:4px}
+/* แถบข้าง */
+.side{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);border-right:0;box-shadow:4px 0 24px -12px rgba(43,47,74,.18)}
+.logo{box-shadow:0 1px 2px rgba(20,24,40,.08),0 6px 14px -6px rgba(20,24,40,.22)}
+.nav button{font-size:14.5px;color:#4A4E6A;padding:9px 12px}
+.nav button span{width:38px;height:38px;border-radius:12px;background:#F3F4FF;font-size:0}.nav button span .ic{width:26px;height:26px;vertical-align:0}
+.nav button:hover{background:#F3F4FF}.nav button.on{background:#EEF0FF;color:#3D41C9;box-shadow:inset 3px 0 0 var(--pri)}.nav button.on span{background:#fff;box-shadow:0 2px 8px -2px rgba(91,95,239,.35)}
+.side .foot{background:#F3F4FF}
+.top{background:rgba(255,255,255,.92);border-bottom:0;box-shadow:0 4px 14px -8px rgba(43,47,74,.2)}.top button{background:#EEF0FF}
+.top b{font-family:'Mali','Sarabun',sans-serif}
+/* การ์ด: ขาว มุมมน ไม่มีขอบ แถบสีอ่อนด้านล่าง */
+.card{border:0;border-radius:18px;border-bottom:4px solid #E9EBFF;box-shadow:0 1px 2px rgba(20,24,40,.05),0 10px 24px -14px rgba(20,24,40,.22)}
+.kpi{border:0;border-radius:18px;border-bottom:4px solid #E9EBFF;padding:16px 16px 16px 78px;box-shadow:0 1px 2px rgba(20,24,40,.05),0 10px 24px -14px rgba(20,24,40,.22)}
+.kpi::before{content:none!important}.kpi>.ic{position:absolute;left:16px;top:16px;width:48px;height:48px;padding:7px;border-radius:15px;background:#F3F4FF}
+.kpi.k1{border-bottom-color:#DCF7E6}.kpi.k2{border-bottom-color:#FFF1C9}.kpi.k3{border-bottom-color:#FFE0E6}.kpi.k4{border-bottom-color:#DDE6FF}
+.kpi.k1>.ic{background:#E8FAF0}.kpi.k2>.ic{background:#FFF6DB}.kpi.k3>.ic{background:#FFECEF}.kpi.k4>.ic{background:#EAF0FF}
+@media(max-width:700px){.kpi{padding:12px}.kpi>.ic{position:static;width:40px;height:40px;padding:6px;margin-bottom:6px;display:block}}
+/* ปุ่ม */
+.btn{background:var(--pri);border-radius:12px;box-shadow:0 6px 14px -6px rgba(91,95,239,.6);transition:transform .15s}.btn:active{transform:scale(.97)}
+.btn.gold{background:#FFC93C;color:#4A3200;box-shadow:0 6px 14px -6px rgba(230,160,20,.7)}.btn.red{background:#FF6B8B;box-shadow:0 6px 14px -6px rgba(255,107,139,.6)}
+.btn.ghost{background:#EEF0FF;color:#3D41C9;box-shadow:none}.btn.ghost.red{background:#FFECEF;color:#C0244A}
+input,select,textarea{background:#FAFAFF;border:1.5px solid #E3E5F6}input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(91,95,239,.15)}
+.tb th{color:#7A7FA0}.tb td,.tb th{border-bottom-color:#EEEFF8}
+/* การ์ดภาพประกอบ (illus.js) */
+.art{position:relative;aspect-ratio:200/95;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(20,24,40,.08),0 6px 14px -6px rgba(20,24,40,.22),inset 0 0 0 1px rgba(255,255,255,.5)}
+.art .art-svg{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.art:hover .art-svg{transform:scale(1.05)}
+.art-tag{position:absolute;left:10px;top:9px;background:rgba(255,255,255,.94);border-radius:7px;padding:4px 10px;font-size:15px;line-height:1.25;box-shadow:0 2px 6px -2px rgba(20,24,40,.25);max-width:62%}
+.art-tag small{display:block;font-family:'Sarabun',sans-serif;font-weight:500;font-size:11.5px;opacity:.8}
+.phead{display:grid;grid-template-columns:1fr minmax(220px,300px);gap:18px;align-items:center;margin-bottom:16px}.phead h1{margin:0 0 4px}.phead .sub{margin:0}
+@media(max-width:700px){.phead{grid-template-columns:1fr;gap:10px}.phead .art{order:-1}}
+/* หน้าแรก */
+.hero2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:16px;margin-bottom:16px}
+.hero2 .art .art-tag{font-size:18px}.hstat{display:flex;flex-direction:column;justify-content:center;margin:0}
+.hstat .big{font-family:'Mali',sans-serif;font-size:48px;line-height:1.1;color:#2B2F4A}.hstat .big span{font-size:18px;color:var(--mu)}
+.hstat .tys{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.hstat .tys span{background:#F3F4FF;border-radius:99px;padding:4px 12px 4px 6px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.hstat .hb{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:800px){.hero2{grid-template-columns:1fr}}
+/* เข้าสู่ระบบ / ว่าง */
+.login .art{margin:-6px -6px 14px}.login .lgbadge{background:#EEF0FF;color:#3D41C9}
+.lg .main{max-width:440px;padding-top:6vh}
+.empty .art{max-width:320px;margin:0 auto 14px}
+/* กองลูกเสือ */
+.uc{border-top:0!important}.uc .uci{background:none!important;width:52px;height:52px}.uc .uci .ic{width:52px;height:52px}
+.uc.t-c{border-bottom-color:#FFE9A8}.uc.t-s{border-bottom-color:#C8F2D9}
+.ai .ad{background:#EEF0FF;color:#3D41C9}.ai .ad b{font-family:'Mali',sans-serif}
+.note{background:#FFF8E1;border:0;color:#7A5200;border-radius:12px}
+.toast{background:#2B2F4A;border-radius:14px}
+.pc em{background:#22C3A6}.pc.low em{background:#FF6B8B}
+.sg4 button.on.s-ok{background:#22C3A6}.sg4 button.on.s-bad{background:#FF6B8B}.sg4 button.on.s-wn{background:#FFB020}
+.seg2 button.on.ok{background:#22C3A6}.seg2 button.on.bad{background:#FF6B8B}
+.ck:has(input:checked){background:#EEF0FF;border-color:#B9BCFA}.ck{border-color:#E7E8F6}.ar{border-color:#ECEDF8}
+.promo{border:0;border-bottom:4px solid #FFE9A8;background:#FFFDF5}
+.mdc{border-bottom:0}
+.credit{color:#8A8FB0}
+/* นำเข้าข้อมูล + ผู้กำกับ */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.imk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.imk button{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;border:2px solid transparent;background:#F6F7FF;border-radius:16px;padding:12px 14px;font:inherit;cursor:pointer;color:var(--tx)}
+.imk button .ic{grid-row:1/3;width:52px;height:52px}.imk button b{font-family:'Mali',sans-serif}.imk button small{color:var(--mu)}
+.imk button.on{border-color:var(--pri);background:#EEF0FF}.imk button:disabled{opacity:.5;cursor:not-allowed}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 14px;border-radius:16px;background:#F6F7FF;border:2px dashed #C9CCF5;cursor:pointer;text-align:center;transition:background .15s}
+.drop.hv,.drop:hover{background:#EEF0FF;border-color:var(--pri)}.drop small{color:var(--mu)}
+.imtb{max-height:480px;overflow:auto}.imtb thead th{position:sticky;top:0;background:#fff;z-index:1}
+.ldg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.ldc{display:flex;gap:12px;align-items:flex-start;background:#F8F9FF;border-radius:16px;padding:12px;position:relative}.ldc>.ic{width:52px;height:52px;background:#fff;border-radius:14px;padding:4px}
+.ldc b{display:block}.ldc small{color:var(--mu);display:block;margin-bottom:6px}.ldc>div{flex:1;min-width:0}
+.ldb{display:flex;flex-direction:column;gap:4px}.ldb .btn{padding:6px 8px}.ldb .btn .ic{margin:0}
+.ldform{background:#F8F9FF;border-radius:16px;padding:14px;margin-bottom:12px}
+/* กิจกรรม */
+.sec{margin-top:18px;padding-top:14px;border-top:1px dashed #E3E5F6}.sec:first-of-type{border-top:0;padding-top:0;margin-top:6px}
+.sec h4{margin:0 0 10px;font-family:'Mali',sans-serif;font-size:15px;color:#3D41C9;display:flex;align-items:center;gap:8px}
+.fm label>span{display:flex;align-items:center;gap:6px}.row1{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);margin-top:10px}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.phi{background:#F6F7FF;border-radius:14px;padding:6px;position:relative}.phi img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.phi input{margin-top:6px;padding:6px 8px;font-size:13px;border-radius:9px}
+.pht{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between}.pht button{border:0;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);cursor:pointer;font-size:15px;color:#2B2F4A;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pht .x{background:#FF6B8B;color:#fff;margin-left:auto}.pht .cov{background:#FFC93C;color:#4A3200;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.drop.sm{padding:14px;flex-direction:row;justify-content:center;gap:12px;text-align:left}.drop.sm .ic{width:40px;height:40px}.drop.sm small{display:block}
+.acg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.acc{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(20,24,40,.06),0 8px 18px -10px rgba(20,24,40,.25);display:flex;flex-direction:column}
+.acv{position:relative;aspect-ratio:200/95;overflow:hidden;background:#EEF0FF}.acv img{width:100%;height:100%;object-fit:cover;display:block}.acv .art{border-radius:0;box-shadow:none;height:100%}
+.acd{position:absolute;left:10px;top:10px;background:#fff;border-radius:10px;padding:4px 10px;text-align:center;font-size:12px;line-height:1.1;box-shadow:0 2px 6px -2px rgba(0,0,0,.3)}.acd b{display:block;font-family:'Mali',sans-serif;font-size:18px}
+.acn{position:absolute;right:10px;bottom:10px;background:rgba(43,47,74,.78);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;display:flex;gap:4px;align-items:center}
+.acb{padding:12px 14px 6px;display:flex;flex-direction:column;gap:2px;flex:1}.acb b{font-size:15.5px}.acb small{color:var(--mu)}.acb a{color:var(--pri)}
+.acx{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 14px}
+/* รายงานกิจกรรม: ภาพ */
+.paper .phr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:6px 0 4px}.paper .phc{page-break-inside:avoid;break-inside:avoid;text-align:center;font-size:13pt;line-height:1.2}
+.paper .phc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border:1px solid #999}.paper .ti{text-indent:2.5cm}.paper .inf th{width:28%}
