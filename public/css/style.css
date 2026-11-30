@@ -358,3 +358,6 @@ img[data-fid]:not([src]){background:linear-gradient(90deg,#EEF0FF 25%,#F7F8FF 50
 .sni .snic{width:42px;height:42px;border-radius:12px;background:#F3F4FF;display:grid;place-items:center;flex-shrink:0}.sni .snic .ic{width:28px;height:28px;vertical-align:0}
 .sni.ok .snic{background:#E8FAF0}.sni.bad .snic{background:#FFECEF}.sni .snt{flex:1;min-width:0;display:flex;flex-direction:column}.sni .snt small{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sni .sna{color:var(--mu);font-size:11.5px;white-space:nowrap}.sni .stg{color:#B7791F;font-size:13px}
+/* แจ้งเตือนบนมือถือ */
+.spush{border-bottom-color:#DDE6FF;background:linear-gradient(180deg,#F2F5FF,#fff)}.sph1{display:flex;gap:12px;align-items:center}.sph1>.ic{width:48px;height:48px;flex-shrink:0}.sph1 b{display:block;font-size:16px}.sph1 small{color:var(--mu)}
+.psteps{margin:6px 0 0;padding-left:22px;line-height:1.7;font-size:14.5px}.pon{margin:-4px 0 14px;font-size:13.5px;color:var(--mu)}.pon a{color:var(--pri)}

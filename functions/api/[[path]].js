@@ -2,7 +2,7 @@
 // สิทธิ์: ผู้ดูแล = ADMIN_PASSWORD (หัว x-mode: admin) · ครูผู้กำกับ = TEACHER_PASSWORD (ถ้าไม่ตั้งไว้ ใช้รหัสเริ่มต้น 123456)
 // นักเรียน (ห้องลูกเสือ) = รหัสนักเรียน + PIN → token (หัว x-st-token) ใช้ได้เฉพาะ /api/st/* และ /api/img/* — ดู lib/room.js
 // ครูผู้กำกับ: เช็กชื่อ ประเมินผล มอบเครื่องหมาย บันทึกกิจกรรม แก้ข้อมูลลูกเสือ · ผู้ดูแล: ทำได้ทุกอย่าง (ตั้งค่า กองลูกเสือ ลบลูกเสือ กู้คืนข้อมูล)
-import{J,ROOM_SQL,seedRoom,stApi,twApi,imgApi,dropMember,roomAll}from'../../lib/room.js';
+import{J,ROOM_SQL,seedRoom,stApi,twApi,imgApi,dropMember,roomAll,actNews,flushPush}from'../../lib/room.js';
 const DEF_TEACHER_PW='123456';   // รหัสครูเริ่มต้น — เปลี่ยนได้โดยตั้งตัวแปร TEACHER_PASSWORD ใน Cloudflare
 const ch=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
 // ตาราง: [ชื่อตาราง, คอลัมน์, คอลัมน์ที่เก็บเป็น JSON, เฉพาะผู้ดูแลจึงเพิ่ม/แก้ได้, เฉพาะผู้ดูแลจึงลบได้]
@@ -21,7 +21,10 @@ async function migrate(db){if(MIG)return;
     "CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act)",...ROOM_SQL])try{await db.prepare(q).run()}catch(e){}
   try{await seedRoom(db)}catch(e){}
   MIG=true}
-export async function onRequest({request,env,params}){
+// หลังตอบกลับ: ส่งแจ้งเตือนที่ค้างในคิว (ทีละไม่เกิน 10)
+export async function onRequest(ctx){const res=await handle(ctx);
+  if(ctx.env.DB&&ctx.waitUntil&&MIG)ctx.waitUntil(flushPush(ctx.env.DB,new URL(ctx.request.url).origin,10).catch(()=>{}));return res}
+async function handle({request,env,params}){
   const db=env.DB;if(!db)return J({error:'ยังไม่ได้ผูกฐานข้อมูล D1 (ตัวแปร DB) ในโปรเจกต์ Cloudflare Pages'},500);
   const pw=request.headers.get('x-app-password')||'',mode=request.headers.get('x-mode')||'';
   let who='';try{who=decodeURIComponent(request.headers.get('x-who')||'').slice(0,100)}catch(e){}
@@ -67,7 +70,10 @@ export async function onRequest({request,env,params}){
     return J({error:'not found'},404)}
   const t=T[a];if(!t)return J({error:'not found'},404);
   if(m==='POST'){if(t[3]&&!adm)return J({error:'forbidden'},403);let L=await request.json();if(!Array.isArray(L))L=[L];
-    L=L.filter(x=>x&&x.id);for(const g of ch(L,50))await db.batch(g.map(x=>ins(a,x)));return J({ok:1})}
+    L=L.filter(x=>x&&x.id);const old=a==='ac'&&L.length<20?await Promise.all(L.map(x=>db.prepare('SELECT info FROM acts WHERE id=?').bind(String(x.id)).first())):null;
+    for(const g of ch(L,50))await db.batch(g.map(x=>ins(a,x)));
+    if(old)for(let i=0;i<L.length;i++)try{await actNews(db,L[i],old[i])}catch(e){}
+    return J({ok:1})}
   if(m==='DELETE'&&b){if(t[4]&&!adm)return J({error:'forbidden'},403);
     const q=[db.prepare(`DELETE FROM ${t[0]} WHERE id=?`).bind(b)];
     if(a==='mb'){q.push(db.prepare('DELETE FROM evals WHERE mid=?').bind(b),db.prepare('DELETE FROM awards WHERE mid=?').bind(b));await dropMember(db,env,b)}

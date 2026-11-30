@@ -32,6 +32,18 @@ async function bigJpeg(page,file){const b64=await page.evaluate(()=>{const W=300
   rope('#8a5a2b',90,[[300,1250],[1100,1000,1450,1150],[1800,1300,1550,1150],[1300,950,1550,900],[1900,850,2700,1100]]);rope('#c49a5c',60,[[300,1150],[1000,1350,1450,1150],[1800,950,1550,1150],[1300,1350,1600,1300],[2000,1250,2700,1000]]);
   x.fillStyle='rgba(255,255,255,.9)';x.font='bold 150px sans-serif';x.fillText('เงื่อนพิรอด',1050,560);return c.toDataURL('image/jpeg',.98).split(',')[1]});
   fs.writeFileSync(file,Buffer.from(b64,'base64'));return fs.statSync(file).size}
+// ---- แจ้งเตือน: เครื่องผู้รับจำลอง (สร้างกุญแจเหมือนเบราว์เซอร์) แล้วถอดรหัสข้อความที่เซิร์ฟเวอร์ส่งมา ----
+const{webcrypto:wc}=require('crypto'),te=new TextEncoder(),b64u=b=>Buffer.from(b).toString('base64url');
+async function fakeSub(){const k=await wc.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),pub=new Uint8Array(await wc.subtle.exportKey('raw',k.publicKey)),auth=wc.getRandomValues(new Uint8Array(16));
+  return{k,pub,auth,json:{endpoint:U+'/__push/'+Math.random().toString(36).slice(2),keys:{p256dh:b64u(pub),auth:b64u(auth)}}}}
+async function decrypt(sub,body){const H=async(salt,ikm,info,len)=>new Uint8Array(await wc.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},await wc.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']),len*8));
+  const salt=body.subarray(0,16),idl=body[20],asPub=body.subarray(21,21+idl),ct=body.subarray(21+idl);
+  const ecdh=new Uint8Array(await wc.subtle.deriveBits({name:'ECDH',public:await wc.subtle.importKey('raw',asPub,{name:'ECDH',namedCurve:'P-256'},false,[])},sub.k.privateKey,256));
+  const ikm=await H(sub.auth,ecdh,Buffer.concat([te.encode('WebPush: info\0'),sub.pub,asPub]),32),cek=await H(salt,ikm,te.encode('Content-Encoding: aes128gcm\0'),16),nonce=await H(salt,ikm,te.encode('Content-Encoding: nonce\0'),12);
+  const pt=new Uint8Array(await wc.subtle.decrypt({name:'AES-GCM',iv:nonce},await wc.subtle.importKey('raw',cek,'AES-GCM',false,['decrypt']),ct));assert.equal(pt[pt.length-1],2);return JSON.parse(Buffer.from(pt.subarray(0,-1)).toString())}
+async function jwtOK(h){const m=/^vapid t=([^,]+), k=(.+)$/.exec(h);const[a,b,sg]=m[1].split('.');const c=JSON.parse(Buffer.from(b,'base64url'));assert(c.aud&&c.exp>Date.now()/1e3&&c.sub);
+  return wc.subtle.verify({name:'ECDSA',hash:'SHA-256'},await wc.subtle.importKey('raw',Buffer.from(m[2],'base64url'),{name:'ECDSA',namedCurve:'P-256'},false,['verify']),Buffer.from(sg,'base64url'),te.encode(a+'.'+b))}
+async function pushesFor(sub,n,ms=8000){const t=Date.now();for(;;){await srv.settle();const L=srv.push.filter(x=>x.path==new URL(sub.json.endpoint).pathname);if(L.length>=n||Date.now()-t>ms)return Promise.all(L.map(async x=>{assert.equal(x.headers['content-encoding'],'aes128gcm');assert(await jwtOK(x.headers.authorization),'ลายเซ็น VAPID ต้องถูกต้อง');return decrypt(sub,x.body)}));await new Promise(r=>setTimeout(r,150))}}
 const shot=(p,n,full)=>p.screenshot({path:path.join(SHOTS,n+'.png'),fullPage:full??(p.viewportSize().width>500)});
 
 async function run(){
@@ -96,6 +108,10 @@ async function run(){
   assert.equal((await api('all',{h:{...T,'x-app-password':''}})).s,401);assert.equal((await api('all',{h:{...T,'x-app-password':'000000'}})).s,401);
   for(let i=0;i<5;i++)await api('st/login',{m:'POST',h:{'content-type':'application/json'},b:{code:'2002',pin:'0000'}});
   const lk=await api('st/login',{m:'POST',h:{'content-type':'application/json'},b:{code:'2002',pin:'7351'}});assert.equal(lk.s,423);
+  // แจ้งเตือนบนมือถือ: ลงทะเบียนเครื่องจำลองของ m1
+  const PS=await fakeSub();assert.equal((await api('st/push',{m:'POST',h:H,b:PS.json})).s,200);assert.equal((await api('st/push',{m:'POST',h:H,b:{endpoint:U+'/__push/x',keys:{p256dh:'bad',auth:'x'}}})).s,400);
+  const{okEndpoint}=await import('../lib/push.js');assert(okEndpoint('https://fcm.googleapis.com/fcm/send/abc')&&okEndpoint('https://web.push.apple.com/x')&&!okEndpoint('https://evil.example.com/x')&&!okEndpoint('http://fcm.googleapis.com/x'));
+  assert(await s.isVisible('#spush .spush button:has-text("เปิดแจ้งเตือน")')||(await s.evaluate(()=>sgo('me')),await s.waitForSelector('#spush .spush button:has-text("เปิดแจ้งเตือน")'),true));
   log('ความปลอดภัย: token นักเรียนเรียก API ครูไม่ได้ · ดูรูปคนอื่นไม่ได้ · ครูต้องใช้รหัส 123456 · PIN ผิด 5 ครั้งล็อก 10 นาที');
 
   // ---------- นักเรียนที่ยังไม่มีในทะเบียน: ลงทะเบียนเอง ----------
@@ -118,18 +134,25 @@ async function run(){
   const subCard=t.locator('.rvc[data-k="sub"]');await subCard.locator('button:has-text("ผ่าน")').click();await t.waitForSelector('.rvc[data-k="sub"]',{state:'detached'});
   const gCard=t.locator('.rvc[data-k="good"]');await gCard.locator('button:has-text("ส่งกลับแก้ไข")').click();await t.waitForSelector('.toast:has-text("เขียนความเห็น")');
   await gCard.locator('textarea').fill('ดีมากเลย แต่ช่วยเล่าเพิ่มว่าถือของอะไรให้คุณยายบ้างนะ');await gCard.locator('button:has-text("ส่งกลับแก้ไข")').click();await t.waitForSelector('.card.empty:has-text("ตรวจครบแล้ว")');
-  assert.equal(srv.db._db.prepare("SELECT SUM(n) t FROM stars WHERE mid='m1'").get().t,5);log('ตรวจงาน: “ผ่าน” ได้ 3 ดาว · “ส่งกลับแก้ไข” ต้องมีความเห็น');
+  assert.equal(srv.db._db.prepare("SELECT SUM(n) t FROM stars WHERE mid='m1'").get().t,5);
+  const P1=await pushesFor(PS,2);assert(P1.some(x=>x.title.includes('ภารกิจผ่านแล้ว +3 ดาว')&&x.body.includes('เงื่อนพิรอด')&&x.url=='/?go=mis'));assert(P1.some(x=>x.title.includes('ขอให้แก้บันทึกความดี')&&x.body.includes('ถือของอะไร')));
+  log('แจ้งเตือนบนมือถือ (Web Push): ผลตรวจถูกเข้ารหัส aes128gcm + ลายเซ็น VAPID ถูกต้อง ถอดรหัสได้ข้อความ “ภารกิจผ่านแล้ว +3 ดาว”');log('ตรวจงาน: “ผ่าน” ได้ 3 ดาว · “ส่งกลับแก้ไข” ต้องมีความเห็น');
   await t.click('.tabs button:has-text("ใบสมัคร")');await t.waitForSelector('.card:has-text("เข้าค่าย") button:has-text("ยืนยัน")');await shot(t,'d03_regs');
   await t.click('.card:has-text("เข้าค่าย") button:has-text("ยืนยัน")');await t.waitForSelector('.card:has-text("เข้าค่าย") .bd:has-text("ยืนยันแล้ว")');
-  assert.deepEqual(JSON.parse(srv.db._db.prepare("SELECT mids FROM acts WHERE id='ac1'").get().mids),['m1']);log('ยืนยันใบสมัคร → ชื่อเข้า acts.mids อัตโนมัติ');
+  assert.deepEqual(JSON.parse(srv.db._db.prepare("SELECT mids FROM acts WHERE id='ac1'").get().mids),['m1']);
+  assert((await pushesFor(PS,3)).some(x=>x.title.includes('ยืนยันชื่อเข้าร่วม')));log('ยืนยันใบสมัคร → ชื่อเข้า acts.mids อัตโนมัติ');
   await t.click('.tabs button:has-text("ลงทะเบียนใหม่")');await t.waitForSelector('.nwt tr.nwq');await shot(t,'d11_newreg');
   await t.selectOption('.nwt tr:has-text("ขวัญใจ") td[data-l="หมู่"] select','หมู่สิงห์');await t.waitForSelector('.nwt tr:not(.nwq):has-text("ขวัญใจ")');
   assert.equal(srv.db._db.prepare("SELECT patrol FROM members WHERE code='3001'").get().patrol,'หมู่สิงห์');assert(!(await t.isVisible('#nav button:has-text("งานนักเรียน") .nb')),'จัดหมู่แล้วตัวเลขต้องหายไป');log('ครูจัดหมู่ให้นักเรียนที่ลงทะเบียนเอง (ที่ งานนักเรียน → ลงทะเบียนใหม่)');
-  await t.click('.tabs button:has-text("ภารกิจ")');await t.waitForSelector('#msf');await t.click('.msc button:has-text("งานที่ส่ง")');await t.waitForSelector('.sbi');await shot(t,'d04_missions');
+  await t.click('.tabs button:has-text("ภารกิจ")');await t.waitForSelector('#msf');
+  await t.fill('#q1','เก็บขยะรอบโรงเรียน 10 ชิ้น');await t.fill('#q3','2');await t.click('button:has-text("บันทึกภารกิจ")');await t.waitForSelector('.msc:has-text("เก็บขยะ")');
+  assert((await pushesFor(PS,4)).some(x=>x.title=='🚩 ภารกิจใหม่ +2 ดาว'&&x.body=='เก็บขยะรอบโรงเรียน 10 ชิ้น'));log('ครูสร้างภารกิจใหม่ → แจ้งเตือนเด้งไปที่มือถือนักเรียน');await t.click('.msc button:has-text("งานที่ส่ง")');await t.waitForSelector('.sbi');await shot(t,'d04_missions');
   await t.click('.tabs button:has-text("แบบทดสอบ")');await t.waitForSelector('.smp');await shot(t,'d05_quizzes');
   await t.click('.msc:has-text("ลูกเสือสำรอง") button:has-text("แก้ไข")');await t.waitForSelector('#qe .qb');await t.click('text=เพิ่มข้อ');
   await t.fill('#qe .qb >> nth=5 >> textarea','ลูกเสือสำรองมีกี่หมู่ในหนึ่งกอง (ตัวอย่างคำถามใหม่)');for(let k=0;k<4;k++)await t.fill(`#qe .qb >> nth=5 >> .qc >> nth=${k}`,['2 – 3 หมู่','4 – 6 หมู่','10 หมู่','20 หมู่'][k]);
   await t.check('#qe .qb >> nth=5 >> input[type=radio] >> nth=1');await shot(t,'d06_quiz_editor');await t.click('text=บันทึกชุดข้อสอบ');await t.waitForSelector('.tabs');
+  await t.click('.tabs button:has-text("แบบทดสอบ")');await t.waitForSelector('.msc:has-text("ลูกเสือสำรอง") .tg');
+  const c1=await t.isChecked('.msc:has-text("ลูกเสือสำรอง") .tg input');if(c1){await t.click('.msc:has-text("ลูกเสือสำรอง") .tg span');await t.waitForSelector('.toast:has-text("ปิด")')}
   const qz=srv.db._db.prepare("SELECT * FROM quizzes WHERE id='sample-c1'").get();assert.equal(qz.sample,0);assert.equal(JSON.parse(qz.qs).length,6);assert.equal(JSON.parse(qz.qs)[5].a,1);log('แก้ไขชุดข้อสอบตัวอย่าง (ป้าย “ตัวอย่าง” หายเมื่อครูบันทึก)');
   await t.click('.tabs button:has-text("กระดานดาว")');await t.waitForSelector('.pb');await shot(t,'d07_board');
   await t.click('#nav button:has-text("กิจกรรม/ค่าย")');await t.click('.acc:has-text("เข้าค่าย") button:has-text("แก้ไข")');await t.waitForSelector('#rgOn:checked');await t.locator('#rgB').scrollIntoViewIfNeeded();await t.screenshot({path:path.join(SHOTS,'d08_act_reg.png')});log('ฟอร์มกิจกรรม: เปิดรับสมัคร (วันปิดรับ กอง จำนวนรับ)');

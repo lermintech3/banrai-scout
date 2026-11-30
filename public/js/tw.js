@@ -5,13 +5,15 @@ const PCL=['#4D7CFE','#FF6B8B','#22C3A6','#FF8A3D','#8B5CF6','#2FBF6A','#FFB020'
 const SST={wait:['รอตรวจ','wn'],pass:['ผ่าน','ok'],back:['ส่งกลับแก้ไข','bad']};
 const stPill=s=>{const x=SST[s]||['-','mu'];return `<span class="bd ${x[1]}">${x[0]}</span>`};
 const gStars=()=>D.cfg.goodStars==null||D.cfg.goodStars===''?1:+D.cfg.goodStars;
+// ส่งแจ้งเตือนที่ค้างในคิวให้หมด (ทำเบื้องหลัง ทีละ 10 เครื่องต่อคำขอ)
+let PDR=0;async function pushDrain(){if(PDR||MODE!='api')return;PDR=1;try{for(let i=0;i<40;i++){const r=await fetch('/api/tw/flush',{method:'POST',headers:HD()});if(!r.ok)break;if(!(await r.json()).left)break}}catch(e){}PDR=0}
 async function twq(m,p,b){let r;try{r=await fetch('/api/tw/'+p,{method:m,headers:HD(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่อไม่ได้')}
-  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'ทำรายการไม่สำเร็จ');return j}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'ทำรายการไม่สำเร็จ');if(m!='GET')setTimeout(pushDrain,50);return j}
 async function tw(t){if(t)TWT=t;ME=QE=null;
   if(MODE!='api')return M(head('งานนักเรียน','')+`<div class="card empty">${art('stw',PC.tw,'ห้องลูกเสือ')}<p class="sub">ห้องลูกเสือใช้ได้เมื่อเชื่อมฐานข้อมูล Cloudflare D1 แล้ว (โหมดทดลองไม่รองรับ)</p></div>`);
-  M(head('งานนักเรียน','ตรวจงานจากห้องลูกเสือ · สร้างภารกิจและแบบทดสอบ · ยืนยันใบสมัครกิจกรรม')+'<div id="twb"><div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div></div>');
+  M(head('งานนักเรียน','ตรวจงานจากห้องลูกเสือ · สร้างภารกิจและแบบทดสอบ · ยืนยันใบสมัครกิจกรรม<span id="pcnt"></span>')+'<div id="twb"><div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div></div>');
   try{TW=await twq('GET','all')}catch(e){return $('#twb').innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p><button class="btn" onclick="tw()">ลองใหม่</button></div>`}
-  twSync();twR()}
+  twSync();twR();$('#pcnt').innerHTML=` · ${ic('bell','sm')} นักเรียนเปิดแจ้งเตือนบนมือถือ ${TW.push||0} คน`}
 // ตัวเลขรอตรวจบนเมนู
 const nwTodo=()=>(TW.nw||[]).map(x=>D.mb.find(m=>m.id==x.mid)).filter(m=>m&&(!m.patrol||!uOf(m.unit)));
 function twSync(){D.pend={s:TW.sb.filter(x=>x.st=='wait').length,g:TW.gd.filter(x=>x.st=='wait').length,r:TW.rg.filter(x=>x.st=='wait').length,n:nwTodo().length};D.stars=Object.fromEntries(TW.st.map(x=>[x.mid,x.t]));navR()}

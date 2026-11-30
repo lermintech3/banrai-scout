@@ -73,10 +73,39 @@ async function stIn(){const p=$('#sp').value;if(!/^\d{4}$/.test(p))return stErr(
   try{const j=await sq('POST','login',{code:SLK.code,pin:p});stSave(j.token);stBoot()}
   catch(e){if(e.j&&e.j.setup){SLK.hasPin=false;return stConfirm()}SLK.lock=e.j&&e.j.lock||0;stPin(e.message)}finally{SBUSY=0}}
 function stSave(t){STK=t;LS('sttok',t)}
-async function stOut(silent){if(!silent){if(!confirm('ออกจากห้องลูกเสือ?'))return;try{await fetch('/api/st/logout',{method:'POST',headers:STH()})}catch(e){}}
+async function stOut(silent){if(!silent){if(!confirm('ออกจากห้องลูกเสือ?'))return;await pushOff();try{await fetch('/api/st/logout',{method:'POST',headers:STH()})}catch(e){}}
   STK='';LS('sttok',null);MD='';SME=null;$('#bnav').innerHTML='';document.body.classList.remove('stu');if(!silent)loginUI()}
 async function stBoot(){MD='student';try{SME=await sq('GET','me')}catch(e){if(!STK)return stLogin(e.message);return errUI(e.message)}
-  await sNews();sgo('me',0,1);if(SNEWS.total)setTimeout(()=>toast(`มีเรื่องใหม่ ${SNEWS.total} รายการ ดูได้ที่ “มีอะไรใหม่” หน้าแรก`),600)}
+  await sNews();const g=new URLSearchParams(location.search).get('go');if(g)history.replaceState(null,'',location.pathname);
+  if(g&&NIC[g])sgo(g);else{sgo('me',0,1);if(SNEWS.total)setTimeout(()=>toast(`มีเรื่องใหม่ ${SNEWS.total} รายการ ดูได้ที่ “มีอะไรใหม่” หน้าแรก`),600)}pushSync()}
+// ---------- แจ้งเตือนบนมือถือ (Web Push) ----------
+let SWR=null;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function swReg(){if(!('serviceWorker' in navigator))return null;try{SWR=SWR||await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;return SWR}catch(e){return null}}
+async function pushState(){if(INAPP)return 'inapp';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return IOS&&!STANDALONE()?'ios':'no';
+  if(Notification.permission=='denied')return 'denied';if(Notification.permission!='granted')return 'off';const r=await swReg();if(!r)return 'no';return await r.pushManager.getSubscription()?'on':'off'}
+const b64ab=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushOn(b){if(b){b.disabled=true;b.textContent='กำลังเปิด…'}
+  try{const p=await Notification.requestPermission();if(p!='granted'){toast(p=='denied'?'ไม่ได้อนุญาตการแจ้งเตือน':'ยังไม่ได้อนุญาต');return pushCardR()}
+    const r=await swReg();if(!r)throw new Error('เครื่องนี้เปิดแจ้งเตือนไม่ได้');const{key}=await sq('GET','vapid');
+    let s=await r.pushManager.getSubscription();if(s&&s.options&&s.options.applicationServerKey&&b64(s.options.applicationServerKey)!=key){await s.unsubscribe();s=null}
+    if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ab(key)});
+    await sq('POST','push',s.toJSON());toast('เปิดแจ้งเตือนแล้ว! มีภารกิจหรือกิจกรรมใหม่จะเด้งบนมือถือ')}
+  catch(e){toast(e.message||'เปิดแจ้งเตือนไม่สำเร็จ')}pushCardR()}
+const b64=ab=>btoa(String.fromCharCode(...new Uint8Array(ab))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function pushOff(){try{const r=await swReg(),s=r&&await r.pushManager.getSubscription();if(s){try{await sq('POST','unpush',{endpoint:s.endpoint})}catch(e){}await s.unsubscribe()}}catch(e){}}
+async function pushSync(){try{if(await pushState()=='on'){const r=await swReg(),s=await r.pushManager.getSubscription();await sq('POST','push',s.toJSON())}}catch(e){}}
+// การ์ดชวนเปิดแจ้งเตือน (หน้าแรก)
+async function pushCardR(){const w=$('#spush');if(!w)return;const st=await pushState(),later=+LS('pushlater')>Date.now();
+  const steps=L=>`<ol class="psteps">${L.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  w.innerHTML=st=='on'?`<p class="pon">${ic('bell','sm')} แจ้งเตือนบนเครื่องนี้: <b>เปิดอยู่</b> · <a href="#" onclick="pushOff().then(pushCardR);return false">ปิดแจ้งเตือน</a></p>`
+   :st=='no'||later?''
+   :`<div class="card spush"><div class="sph1">${ic('bell')}<div><b>รับแจ้งเตือนบนมือถือ</b><small>มีภารกิจใหม่ กิจกรรมเปิดรับสมัคร หรือครูตรวจงานแล้ว จะเด้งเตือนทันที</small></div></div>
+    ${st=='off'?`<div class="rva"><button class="btn big" onclick="pushOn(this)">${ic('bell','sm')} เปิดแจ้งเตือน</button><button class="btn big ghost" onclick="LS('pushlater',Date.now()+7*864e5);pushCardR()">ไว้ทีหลัง</button></div>`
+    :st=='ios'?`<p class="sub" style="margin:8px 0 4px"><b>iPhone / iPad</b> ต้องเพิ่มห้องลูกเสือลงหน้าจอโฮมก่อน (iOS 16.4 ขึ้นไป)</p>${steps(['เปิดเว็บนี้ด้วย <b>Safari</b>','กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น)','เลือก <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วกด <b>เพิ่ม</b>','เปิด <b>ห้องลูกเสือ</b> จากไอคอนบนหน้าจอ แล้วกด “เปิดแจ้งเตือน”'])}`
+    :st=='inapp'?`<p class="sub" style="margin:8px 0 4px">ตอนนี้เปิดผ่านแอป LINE/Facebook ซึ่งแจ้งเตือนไม่ได้</p>${steps(['กดเมนู <b>⋯</b> มุมขวา','เลือก <b>เปิดในเบราว์เซอร์</b> (Chrome หรือ Safari)','เข้าห้องลูกเสืออีกครั้ง แล้วกด “เปิดแจ้งเตือน”'])}`
+    :`<p class="sub" style="margin:8px 0 4px">เครื่องนี้ปิดการแจ้งเตือนของเว็บไว้ เปิดได้ดังนี้</p>${steps(IOS?['เปิด <b>การตั้งค่า</b> ของ iPhone → <b>การแจ้งเตือน</b>','เลือก <b>ห้องลูกเสือ</b> → เปิด <b>อนุญาตการแจ้งเตือน</b>']:['กดรูป <b>แม่กุญแจ/ปรับแต่ง</b> หน้าชื่อเว็บด้านบน','เลือก <b>สิทธิ์ → การแจ้งเตือน → อนุญาต</b>','รีเฟรชหน้านี้ แล้วกด “เปิดแจ้งเตือน”'])}`}${st!='off'?`<p class="c" style="margin:8px 0 0"><a href="#" onclick="LS('pushlater',Date.now()+7*864e5);pushCardR();return false">ไว้ทีหลัง</a></p>`:''}</div>`}
 // ---------- แจ้งเตือน: ตัวเลขบนเมนู + รายการ “มีอะไรใหม่” ----------
 async function sNews(){try{SNEWS=await sq('GET','news')}catch(e){}sNav()}
 async function sSeen(sec){if(!(SNEWS.count||{})[sec]&&sec!='all')return;try{await sq('POST','seen',{sec})}catch(e){}await sNews()}
@@ -109,14 +138,14 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
   M(`<h1 class="sr">หน้าของฉัน</h1><div class="hero2">${art('sme',PC.me,'สวัสดี '+esc(fname(me.name))+'!',esc(c.school||df.school)+' · ภาคเรียนที่ '+esc(c.term))}
   <div class="card sprof"><div class="who"><span class="av">${ic(ty=='c'?'cub':'scout')}</span><div><b>${esc(me.name)}</b><small>รหัส ${esc(me.code)} · ${esc(me.cls)}</small></div></div>
    <div class="pfi"><div><small>กอง</small><b>${esc(me.unit)||'-'}</b></div><div><small>หมู่</small><b>${esc(me.patrol)||'-'}</b></div><div><small>ตำแหน่ง</small><b>${esc(me.role)}</b></div></div>
-   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>${newsCard()}
+   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>${newsCard()}<div id="spush"></div>
   <div class="g2"><div class="card"><h3>${ic('clock')} เวลาเรียน ภาคเรียน ${esc(c.term)}</h3><div class="attw">${ring(t.pct,t.pct!=null&&t.pct>=pp)}<div>
     ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
    <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>
   <div class="card"><div class="ab"><h3 style="margin:0">${ic('book')} สมุดสะสมเครื่องหมาย</h3><span class="bd gd">ได้แล้ว ${nGot}/${rk.length+bg.length}</span></div>
    <h4 class="bh">เครื่องหมายชั้น · ${TY[ty]}</h4><div class="bbook">${rk.map((n,i)=>bi(n,'r',i,gr)).join('')||'<p class="sub">-</p>'}</div>
    <h4 class="bh">เครื่องหมายวิชาพิเศษ</h4><div class="bbook">${bg.map((n,i)=>bi(n,'b',i,gb)).join('')||'<p class="sub">-</p>'}</div></div>
-  <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`)}
+  <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`);pushCardR()}
 
 // ---------- ภารกิจ ----------
 const MST={none:['ยังไม่ส่ง','mu'],wait:['รอครูตรวจ','wn'],pass:['ผ่านแล้ว','ok'],back:['ส่งกลับแก้ไข','bad']};

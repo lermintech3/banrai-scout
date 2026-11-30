@@ -21,8 +21,8 @@ export function d1(file){const db=new DatabaseSync(file||':memory:');
 export async function start({port=8788,dbFile,env={}}={}){
   const DB=d1(dbFile);DB._db.exec(fs.readFileSync(path.join(ROOT,'schema.sql'),'utf8'));
   const{onRequest}=await import(pathToFileURL(path.join(ROOT,'functions/api/[[path]].js')).href+'?t='+Date.now());
-  const GAS=new Map(),GAS_KEY='test-key';let seq=0;
-  const E={DB,ADMIN_PASSWORD:'admin',GAS_URL:`http://127.0.0.1:${port}/__gas`,GAS_KEY,...env};
+  const GAS=new Map(),GAS_KEY='test-key',PUSH=[],WAIT=[];let seq=0;
+  const E={DB,ADMIN_PASSWORD:'admin',GAS_URL:`http://127.0.0.1:${port}/__gas`,GAS_KEY,PUSH_ANY_ENDPOINT:'1',...env};
   const srv=http.createServer(async(req,res)=>{
     const u=new URL(req.url,'http://x'),chunks=[];for await(const c of req)chunks.push(c);const body=Buffer.concat(chunks);
     try{
@@ -33,15 +33,16 @@ export async function start({port=8788,dbFile,env={}}={}){
         else if(p.action==='get'){const f=GAS.get(p.id);o=f?{ok:true,mime:f.mime,data:f.data}:{ok:false,error:'ไม่พบไฟล์'}}
         else if(p.action==='del'){o={ok:GAS.delete(p.id)}}else o={ok:false,error:'?'};
         res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify(o))}
+      if(u.pathname.startsWith('/__push/')){PUSH.push({path:u.pathname,headers:req.headers,body});res.writeHead(201);return res.end()}   // จำลองบริการ push ของเบราว์เซอร์
       if(u.pathname.startsWith('/api/')){
         const r=new Request('http://localhost'+req.url,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:body});
-        const out=await onRequest({request:r,env:E,params:{path:u.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent)}});
+        const out=await onRequest({request:r,env:E,waitUntil:p=>WAIT.push(p),params:{path:u.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent)}});
         res.writeHead(out.status,Object.fromEntries(out.headers));return res.end(Buffer.from(await out.arrayBuffer()))}
       let f=path.join(ROOT,'public',decodeURIComponent(u.pathname));if(u.pathname.endsWith('/'))f=path.join(f,'index.html');
       if(!f.startsWith(path.join(ROOT,'public'))||!fs.existsSync(f)){res.writeHead(404);return res.end('not found')}
       res.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});res.end(fs.readFileSync(f))}
     catch(e){console.error(e);res.writeHead(500,{'content-type':'application/json'});res.end(JSON.stringify({error:String(e.message||e)}))}});
   await new Promise(ok=>srv.listen(port,'127.0.0.1',ok));
-  return{url:`http://127.0.0.1:${port}`,db:DB,gas:GAS,close:()=>new Promise(ok=>srv.close(ok))}}
+  return{url:`http://127.0.0.1:${port}`,db:DB,gas:GAS,push:PUSH,settle:()=>Promise.all(WAIT.splice(0)),close:()=>new Promise(ok=>srv.close(ok))}}
 
 if(import.meta.url===pathToFileURL(process.argv[1]).href){const s=await start({dbFile:process.argv[2]});console.log('พร้อมที่',s.url,'· ผู้ดูแล: admin · ครู: 123456')}

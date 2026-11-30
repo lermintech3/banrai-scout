@@ -50,7 +50,7 @@ async function csv(){const t=$('#c1').value.trim();if(!t)return toast('กรุ
     const L=APH.filter(p=>!p.del),todo=L.filter(p=>p.nw).length;let k=0;
     for(const p of APH.filter(p=>p.del&&p.old))await phDel(p.id);
     for(let i=0;i<L.length;i++){const p=L[i];if(p.nw){toast(`กำลังอัปโหลดภาพ ${++k}/${todo}…`);await phAdd({id:p.id,act:a.id,cap:p.cap||'',ord:i,data:p.data,th:p.th})}else if(p.ch||p.ord!=i)await phUpd(p.id,p.cap||'',i)}
-    delete PHF[a.id];toast('บันทึกกิจกรรมแล้ว'+(todo?` · อัปโหลดภาพ ${todo} ภาพ`:''));ac()}
+    delete PHF[a.id];if(I.reg&&I.reg.on)setTimeout(pushDrain,50);toast('บันทึกกิจกรรมแล้ว'+(todo?` · อัปโหลดภาพ ${todo} ภาพ`:''));ac()}
   catch(e){toast(e.message+' — ข้อมูลกิจกรรมบันทึกแล้ว ลองเพิ่มภาพอีกครั้ง');AE=D.ac.find(x=>x.id==a.id);APH=APH.filter(p=>!p.nw||!D.ph.some(x=>x.id==p.id))}
   finally{if(btn)btn.disabled=false}}
 async function cdel(id){if(!confirm('ลบกิจกรรมนี้? ภาพกิจกรรมที่แนบไว้จะถูกลบด้วย'))return;
