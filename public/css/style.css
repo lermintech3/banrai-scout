@@ -485,3 +485,4 @@ body.pbdrag,body.pbdrag *{cursor:grabbing!important;user-select:none}
 .dpa{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}.dupb{margin-top:4px;background:#FFF1D6;color:#8A5A00;box-shadow:none}
 @media(max-width:600px){.dpp{grid-template-columns:1fr}.dpsw{justify-self:center;transform:rotate(90deg)}}
 .mby{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.paper .ptall .pgh td{background:#F1F1F1;font-weight:400}.paper .pgi{margin-bottom:10px}.paper .pgi th{width:22%}

@@ -41,18 +41,28 @@ function gen(){const t=$('#rt').value,u=uOf($("#rU").value)||units()[0],uA=$('#r
   else if(t=='cert'){P.className='paper cp';h=rCert($('#rc').value,u,T,dt);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h;cfit();return}
   else{const a=D.ac.find(x=>x.id==$('#ra').value);h=a?rAct(a,dt):'<p>ยังไม่มีกิจกรรม — บันทึกได้ที่เมนู กิจกรรม/เข้าค่าย</p>'}
   P.className='paper';h=frame(h);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h}
-// รายชื่อแยกตามหมู่: แต่ละหมู่เป็นก้อนเดียว ไม่ตัดข้ามหน้า (พิมพ์: แถวละก้อนใน .frame · PDF: ตัดหน้าที่ขอบก้อน) · คืนค่าเป็นรายการก้อน [{h,br}]
+// รายชื่อแยกตามหมู่ · 2 แบบ
+//  แยกหน้า (pg): หน้าแรกสรุปทุกหมู่ แล้ว 1 หมู่ = 1 หน้าครบในตัว (หัวกระดาษ · ข้อมูลหมู่ · ตาราง · ที่ลงชื่อ)
+//  รวม: ตารางเดียว หมู่ละช่วง (ไม่ตัดหมู่ข้ามหน้าถ้าพอดี) · หัวตารางซ้ำทุกหน้า · คืนค่าเป็นรายการก้อน [{h,br}]
 function rPat(u,pg,sgn){const L=mbOf(u.id),g={},ord=[...patOf(u)];L.forEach(m=>{const p=m.patrol||'';(g[p]=g[p]||[]).push(m);if(p&&!ord.includes(p))ord.push(p)});if(g[''])ord.push('');
-  const P=ord.filter(p=>g[p]),nS=G=>`ลูกเสือ ${G.filter(m=>m.sex!='ญ').length} · เนตรนารี ${G.filter(m=>m.sex=='ญ').length}`,pl=p=>((u.pleads||{})[p]||[]).join(', ');
-  const top=ph('รายชื่อลูกเสือ-เนตรนารีแยกตามหมู่',sub(u)+`<br>ผู้กำกับลูกเสือ ${esc(ldN(u))||DOT.slice(0,30)}`)+
-   `<table class="pt pts"><thead><tr><th>หมู่</th><th>นายหมู่</th><th>ผู้กำกับประจำหมู่</th><th class="c">คน</th><th class="c">ลส.</th><th class="c">นน.</th></tr></thead><tbody>${P.map(p=>{const G=g[p],n=G.find(m=>m.role=='นายหมู่');return `<tr><td>${esc(p||'ยังไม่ได้จัดหมู่')}</td><td>${n?esc(n.name):'-'}</td><td>${esc(pl(p))||'-'}</td><td class="c">${G.length}</td><td class="c">${G.filter(m=>m.sex!='ญ').length}</td><td class="c">${G.filter(m=>m.sex=='ญ').length}</td></tr>`}).join('')}<tr><th colspan="3">รวม ${P.filter(Boolean).length} หมู่</th><th class="c">${L.length}</th><th class="c">${L.filter(m=>m.sex!='ญ').length}</th><th class="c">${L.filter(m=>m.sex=='ญ').length}</th></tr></tbody></table>`;
-  if(!L.length)return[{h:top+'<p class="c">ยังไม่มีรายชื่อในกองนี้</p>'}];
-  const grp=p=>`<div class="pgrp"><h3 class="pth">${esc(p||'ยังไม่ได้จัดหมู่')} <small>${g[p].length} คน · ${nS(g[p])}</small></h3>${pl(p)?`<p class="ppl">ผู้กำกับประจำหมู่: ${esc(pl(p))}</p>`:''}
-   <table class="pt"><thead><tr><th class="c" style="width:6%">ที่</th>${RID()?'<th class="c" style="width:18%">เลขประจำตัว</th>':''}<th>ชื่อ-สกุล</th><th class="c" style="width:9%">ชั้น</th><th style="width:15%">ตำแหน่ง</th>${sgn?'<th style="width:20%">ลายมือชื่อ</th>':''}</tr></thead>
-   <tbody>${g[p].map((m,j)=>`<tr><td class="c">${j+1}</td>${RID()?`<td class="c">${esc(m.code)}</td>`:''}<td>${esc(m.name)}</td><td class="c">${esc(m.cls)}</td><td>${esc(m.role||'ลูกหมู่')}</td>${sgn?'<td></td>':''}</tr>`).join('')}</tbody></table></div>`;
-  return[{h:top},...P.map(p=>({h:(pg?ph('รายชื่อหมู่ '+esc(p||'ที่ยังไม่ได้จัด'),sub(u)):'')+grp(p),br:pg})),{h:sg(lead(u))}]}
+  const P=ord.filter(p=>g[p]),nb=G=>G.filter(m=>m.sex!='ญ').length,ng=G=>G.filter(m=>m.sex=='ญ').length,plL=p=>(u.pleads||{})[p]||[],pl=p=>plL(p).join(', '),pn=p=>p||'ยังไม่ได้จัดหมู่';
+  const rl=(G,r)=>{const x=G.find(m=>m.role==r);return x?esc(x.name):'-'},nc=2+(RID()?1:0)+2+(sgn?1:0);
+  const head=`<thead><tr><th class="c" style="width:7%">ที่</th>${RID()?'<th class="c" style="width:17%">เลขประจำตัว</th>':''}<th>ชื่อ-สกุล</th><th class="c" style="width:9%">ชั้น</th><th style="width:15%">ตำแหน่ง</th>${sgn?'<th style="width:20%">ลายมือชื่อ</th>':''}</tr></thead>`;
+  const rows=G=>G.map((m,j)=>`<tr><td class="c">${j+1}</td>${RID()?`<td class="c">${esc(m.code)}</td>`:''}<td>${esc(m.name)}</td><td class="c">${esc(m.cls)}</td><td>${esc(m.role||'ลูกหมู่')}</td>${sgn?'<td></td>':''}</tr>`).join('');
+  const summary=`<table class="pt pts"><thead><tr><th>หมู่</th><th>นายหมู่</th><th>ผู้กำกับประจำหมู่</th><th class="c">คน</th><th class="c">ลส.</th><th class="c">นน.</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(pn(p))}</td><td>${rl(g[p],'นายหมู่')}</td><td>${esc(pl(p))||'-'}</td><td class="c">${g[p].length}</td><td class="c">${nb(g[p])}</td><td class="c">${ng(g[p])}</td></tr>`).join('')}<tr><th colspan="3">รวม ${P.filter(Boolean).length} หมู่</th><th class="c">${L.length}</th><th class="c">${nb(L)}</th><th class="c">${ng(L)}</th></tr></tbody></table>`;
+  const title=ph('รายชื่อลูกเสือ-เนตรนารีแยกตามหมู่',sub(u)+`<br>ผู้กำกับลูกเสือ ${esc(ldN(u))||DOT.slice(0,30)}`);
+  if(!L.length)return[{h:title+'<p class="c">ยังไม่มีรายชื่อในกองนี้</p>'}];
+  if(!pg)return[{h:title+summary+`<table class="pt ptall">${head}${P.map(p=>`<tbody><tr class="pgh"><td colspan="${nc}"><b>${esc(pn(p))}</b> · ${g[p].length} คน (ลูกเสือ ${nb(g[p])} · เนตรนารี ${ng(g[p])})${pl(p)?` · ผู้กำกับประจำหมู่: ${esc(pl(p))}`:''}</td></tr>${rows(g[p])}</tbody>`).join('')}</table>`+sg(lead(u)),flow:1}];
+  // แยกหน้า: หน้าละ 1 หมู่
+  const page=p=>{const G=g[p],sgs=[...plL(p).slice(0,2).map(n=>['ผู้กำกับประจำหมู่',n]),['ผู้กำกับลูกเสือ',ld1(u)]];
+    return ph('รายชื่อสมาชิก'+(p?esc(p):'ที่ยังไม่ได้จัดหมู่'),sub(u))+`<table class="pt inf pgi"><tbody>
+      <tr><th>นายหมู่</th><td>${rl(G,'นายหมู่')}</td><th>รองนายหมู่</th><td>${rl(G,'รองนายหมู่')}</td></tr>
+      <tr><th>ผู้กำกับประจำหมู่</th><td colspan="3">${esc(pl(p))||'-'}</td></tr>
+      <tr><th>จำนวนสมาชิก</th><td colspan="3">${G.length} คน (ลูกเสือ ${nb(G)} คน · เนตรนารี ${ng(G)} คน)</td></tr></tbody></table>
+     <table class="pt">${head}<tbody>${rows(G)}</tbody></table>`+sg(sgs)};
+  return[{h:title+summary+sg(lead(u))},...P.map(p=>({h:page(p),br:1}))]}
 // กรอบหน้า A4 แบบหลายก้อน: ก้อนละแถว (เบราว์เซอร์ไม่ตัดแถวกลางหน้า) · br = ขึ้นหน้าใหม่ก่อนก้อนนี้
-const frameR=parts=>`<table class="frame"><thead><tr><td><div class="sp1"></div></td></tr></thead><tbody>${parts.map(x=>`<tr class="frow${x.br?' pgbr':''}"><td>${x.h}</td></tr>`).join('')}</tbody><tfoot><tr><td><div class="sp2"></div></td></tr></tfoot></table>`;
+const frameR=parts=>`<table class="frame"><thead><tr><td><div class="sp1"></div></td></tr></thead><tbody>${parts.map(x=>`<tr class="frow${x.br?' pgbr':''}${x.flow?' fl':''}"><td>${x.h}</td></tr>`).join('')}</tbody><tfoot><tr><td><div class="sp2"></div></td></tr></tfoot></table>`;
 function rRoll(u){const L=mbOf(u.id),g={};L.forEach(m=>(g[m.patrol||'ไม่ระบุหมู่']=g[m.patrol||'ไม่ระบุหมู่']||[]).push(m));let n=0;
   return ph('ทะเบียนกองลูกเสือ',sub(u)+`<br>ผู้กำกับลูกเสือ ${esc(ldN(u))||DOT.slice(0,30)}`)+`<table class="pt"><thead><tr><th class="c">ที่</th>${RID()?'<th class="c">เลขประจำตัว</th>':''}<th>ชื่อ-สกุล</th><th class="c">ชั้น</th><th>หมู่</th><th>ตำแหน่ง</th></tr></thead><tbody>${Object.entries(g).map(([p,G])=>G.map(m=>`<tr><td class="c">${++n}</td>${RID()?`<td class="c">${esc(m.code)}</td>`:''}<td>${esc(m.name)}</td><td class="c">${esc(m.cls)}</td><td>${esc(p)}</td><td>${esc(m.role||'ลูกหมู่')}</td></tr>`).join('')).join('')||`<tr><td colspan="${RID()?6:5}" class="c">ไม่มีรายชื่อ</td></tr>`}</tbody></table><p>รวม ${L.length} คน (ชาย ${L.filter(m=>m.sex!='ญ').length} คน หญิง ${L.filter(m=>m.sex=='ญ').length} คน) · ${Object.keys(g).length} หมู่</p>`+sg(lead(u))}
 function rAtt(u,T){const L=mbOf(u.id),S=ssOf(u.id,T),pp=+D.cfg.passPct||80;

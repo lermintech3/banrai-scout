@@ -29,20 +29,24 @@ async function pdf(){
     await pdfLibs();
     host=document.createElement('div');host.className='paper';
     host.style.cssText='position:absolute;left:0;top:0;z-index:-1;width:160mm;min-height:0;padding:0;margin:0;box-shadow:none;background:#fff';
-    host.innerHTML=tds.length==1?tds[0].innerHTML:tds.map(t=>`<div class="frw${t.parentElement.classList.contains('pgbr')?' frb':''}">${t.innerHTML}</div>`).join('');document.body.appendChild(host);
+    host.innerHTML=tds.length==1?tds[0].innerHTML:tds.map(t=>{const c=t.parentElement.classList;return `<div class="${c.contains('fl')?'frl':'frw'}${c.contains('pgbr')?' frb':''}">${t.innerHTML}</div>`}).join('');document.body.appendChild(host);
     await Promise.all([...host.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
     const hr=host.getBoundingClientRect(),W=hr.width,H=host.scrollHeight,top=hr.top;
     // หาตำแหน่งตัดหน้า: ตัดตรงขอบล่างของบล็อก ไม่ตัดกลางบรรทัด/กลางกล่องลายเซ็น
     const ys=[...host.querySelectorAll('p,tr,h1,h2,.sg,.box,.sgn,.mh,.mr,.ph,.lt,.hr,.phc,.frw')].map(e=>e.getBoundingClientRect().bottom-top).sort((a,b)=>a-b);
-    const box=s=>[...host.querySelectorAll(s)].map(e=>{const r=e.getBoundingClientRect();return[r.top-top,r.bottom-top]}),av0=box('.box,.sg,.sgn,.phc'),av=[...av0,...box('.frw')],brk=box('.frw.frb').map(x=>x[0]);
+    const box=s=>[...host.querySelectorAll(s)].map(e=>{const r=e.getBoundingClientRect();return[r.top-top,r.bottom-top]}),av0=box('.box,.sg,.sgn,.phc'),av=[...av0,...box('.frw'),...box('.ptall>tbody'),...[...host.querySelectorAll('table.pt')].map(t=>{const h=t.tHead,r=t.tBodies[0]&&t.tBodies[0].rows[0];if(!h||!r)return null;return[h.getBoundingClientRect().top-top,r.getBoundingClientRect().bottom-top]}).filter(Boolean)],   // หัวตารางต้องอยู่หน้าเดียวกับแถวแรก
+    brk=box('.frb').map(x=>x[0]);
+    // ตารางที่มีหัวตาราง: ถ้าหน้าใหม่เริ่มกลางตาราง ให้ใส่หัวตารางซ้ำด้านบน
+    const TH=[...host.querySelectorAll('table.pt')].map(t=>{const r=t.getBoundingClientRect(),h=t.tHead&&t.tHead.getBoundingClientRect();return h&&h.height?{t1:r.bottom-top,h0:h.top-top,h1:h.bottom-top}:null}).filter(Boolean);
     const okY=y=>!av.some(([a,b])=>a<y-1&&b>y+1),okY0=y=>!av0.some(([a,b])=>a<y-1&&b>y+1),PH=W*(262/160),cut=[];let st=0;
-    while(st<H-1){const lim=st+PH,f=brk.find(y=>y>st+4&&y<=Math.min(lim,H));if(f){cut.push([st,f]);st=f;continue}if(lim>=H){cut.push([st,H]);break}
+    while(st<H-1){const rp=TH.find(x=>st>x.h1+1&&st<x.t1-1),hh=rp?rp.h1-rp.h0:0,hd=rp?[rp.h0,rp.h1]:null,lim=st+PH-hh,f=brk.find(y=>y>st+4&&y<=Math.min(lim,H));if(f){cut.push([st,f,hd]);st=f;continue}if(lim>=H){cut.push([st,H,hd]);break}
       // ตัดที่ขอบก้อน (ทั้งหมู่) ก่อน · ถ้าก้อนเดียวยาวเกินหน้า จึงตัดที่ขอบแถวตาราง
-      const c=ys.filter(y=>y>st+4&&y<=lim&&okY(y)),c0=ys.filter(y=>y>st+4&&y<=lim&&okY0(y)),en=c.length?c[c.length-1]:c0.length?c0[c0.length-1]:lim;cut.push([st,en]);st=en}
-    window.__pdfCuts=cut.map(([a,b])=>[a,b]);   // ใช้ตรวจในชุดทดสอบ
+      const c=ys.filter(y=>y>st+4&&y<=lim&&okY(y)),c0=ys.filter(y=>y>st+4&&y<=lim&&okY0(y)),en=c.length?c[c.length-1]:c0.length?c0[c0.length-1]:lim;cut.push([st,en,hd]);st=en}
+    window.__pdfCuts=cut.map(([a,b,h])=>[a,b,h]);window.__pdfTH=TH;   // ใช้ตรวจในชุดทดสอบ
     const cv=await html2canvas(host,{scale:2,backgroundColor:'#fff',useCORS:true,windowWidth:1100}),k=cv.width/160,sc2=cv.height/H;
-    const imgs=cut.map(([a,b])=>{const pc=document.createElement('canvas');pc.width=Math.round(210*k);pc.height=Math.round(297*k);const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);
-      const sh=Math.min(cv.height-Math.round(a*sc2),Math.round((b-a)*sc2));x.drawImage(cv,0,Math.round(a*sc2),cv.width,sh,Math.round(30*k),Math.round(15*k),cv.width,sh);return pc.toDataURL('image/jpeg',.92)});
+    const imgs=cut.map(([a,b,hd])=>{const pc=document.createElement('canvas');pc.width=Math.round(210*k);pc.height=Math.round(297*k);const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);
+      let y0=Math.round(15*k);if(hd){const hs=Math.round((hd[1]-hd[0])*sc2);x.drawImage(cv,0,Math.round(hd[0]*sc2),cv.width,hs,Math.round(30*k),y0,cv.width,hs);y0+=hs}
+      const sh=Math.min(cv.height-Math.round(a*sc2),Math.round((b-a)*sc2));x.drawImage(cv,0,Math.round(a*sc2),cv.width,sh,Math.round(30*k),y0,cv.width,sh);return pc.toDataURL('image/jpeg',.92)});
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'p'});imgs.forEach((u,i)=>{if(i)doc.addPage();doc.addImage(u,'JPEG',0,0,210,297)});
     pdfShow(doc,imgs);
   }catch(e){toast('สร้าง PDF ไม่สำเร็จ: '+(e&&e.message||e))}

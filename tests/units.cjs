@@ -47,7 +47,7 @@ async function run(){
   assert.equal(srv.db._db.prepare("SELECT unit FROM members WHERE code='301'").get().unit,uid('กองลูกเสือสำรอง'));
   await p.selectOption('#mt tr:has-text("ด.ช.ภู") select >> nth=1','นายหมู่');await p.waitForTimeout(300);
   // รายงาน: รายชื่อแยกตามหมู่
-  await p.click('button:has-text("พิมพ์รายชื่อแยกตามหมู่")');await p.waitForSelector('#pp .pth');
+  await p.click('button:has-text("พิมพ์รายชื่อแยกตามหมู่")');await p.waitForSelector('#pp .ptall');
   assert.equal(await p.inputValue('#rt'),'pat');const tx=await p.textContent('#pp');
   for(const x of['รายชื่อลูกเสือ-เนตรนารีแยกตามหมู่','กองลูกเสือสามัญ','หมู่ดอยเต่า','หมู่พิเศษ','ด.ช.ภู ใจกล้า','ด.ญ.ดาว ใจดี','นายสมชาย ใจดี','ลายมือชื่อ'])assert(tx.includes(x),x);
   assert.equal(await p.$$eval('#pp .pts tbody tr',R=>R.length),3);await p.screenshot({path:path.join(SHOTS,'u03_patrol_report.png'),fullPage:true});

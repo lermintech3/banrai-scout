@@ -22,7 +22,8 @@
 }
 
 /* รายชื่อแยกตามหมู่: ก้อนละแถว ไม่ตัดกลางหมู่ · pgbr = ขึ้นหน้าใหม่ */
-@media print{.frame>tbody>tr.frow{page-break-inside:avoid;break-inside:avoid}.frame>tbody>tr.pgbr{page-break-before:always;break-before:page}}
+@media print{.frame>tbody>tr.frow:not(.fl){page-break-inside:avoid;break-inside:avoid}.frame>tbody>tr.pgbr{page-break-before:always;break-before:page}
+  .ptall>tbody{page-break-inside:avoid;break-inside:avoid}.ptall thead{display:table-header-group}}
 
 /* เตรียมเข้าค่าย: พิมพ์เฉพาะแผ่นงาน */
 @media print{body.cpprinting .cpsheet{display:block!important}}

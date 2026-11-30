@@ -26,7 +26,7 @@ async function run(){
   const pl=JSON.parse(db().prepare('SELECT pleads FROM units WHERE id=?').get(sid).pleads);assert.deepEqual(pl['ลูกเสือ หมู่ที่ 1'],['นายสมชาย ใจดี','นางสาวสุดา รักเรียน','นายวิทยา ช่วยงาน']);
   ans=['ลูกเสือ หมู่ช้าง'];await p.click('.pbcol[data-p="ลูกเสือ หมู่ที่ 1"] .pbm button >> nth=0');await p.waitForSelector('.pbcol[data-p="ลูกเสือ หมู่ช้าง"] .pbpl:has-text("นายสมชาย")');
   assert.deepEqual(Object.keys(JSON.parse(db().prepare('SELECT pleads FROM units WHERE id=?').get(sid).pleads)),['ลูกเสือ หมู่ช้าง']);await p.screenshot({path:path.join(SHOTS,'k01_patrol_leaders.png')});
-  await p.evaluate(u=>go('rep',0,{t:'pat',u}),sid);await p.waitForSelector('#pp .ppl');assert((await p.textContent('#pp')).includes('ผู้กำกับประจำหมู่: นายสมชาย ใจดี, นางสาวสุดา รักเรียน, นายวิทยา ช่วยงาน'));
+  await p.evaluate(u=>go('rep',0,{t:'pat',u}),sid);await p.waitForSelector('#pp .ptall');assert((await p.textContent('#pp')).includes('ผู้กำกับประจำหมู่: นายสมชาย ใจดี, นางสาวสุดา รักเรียน, นายวิทยา ช่วยงาน'));
   const tk=(await api('st/register',{m:'POST',h:{'content-type':'application/json'},b:{code:'7001',pre:'ด.ช.',first:'ภูข',last:'ใจดี',cls:'ป.5',pin:'4826'}})).j.token;
   assert.deepEqual((await api('st/me',{h:{'x-st-token':tk}})).j.me.pleads,['นายสมชาย ใจดี','นางสาวสุดา รักเรียน','นายวิทยา ช่วยงาน']);
   log('ผู้กำกับประจำหมู่: เลือกจากทำเนียบหลายคน + พิมพ์ชื่อเพิ่ม · เปลี่ยนชื่อหมู่แล้วยังอยู่ · ขึ้นในรายงานและหน้านักเรียน');

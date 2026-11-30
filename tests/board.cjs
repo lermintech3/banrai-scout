@@ -48,8 +48,8 @@ async function run(){
   await p.waitForSelector('.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbph');await p.screenshot({path:path.join(SHOTS,'b05_board_reorder.png')});await p.mouse.up();await p.waitForTimeout(400);
   o3=await col3();assert(o3[2].startsWith(last),'ลากขึ้นไปลำดับที่ 3: '+o3.join('|'));
   const ords=db().prepare("SELECT name,ord FROM members WHERE patrol='ลูกเสือ หมู่ที่ 3' ORDER BY ord").all().map(x=>x.name);assert.equal(ords[2].replace(/\s/g,''),last.replace(/\s/g,''));
-  await p.evaluate(u=>go('rep',0,{t:'pat',u}),sc.id);await p.waitForSelector('#pp .pth');
-  const rp=await p.$$eval('#pp .pgrp',G=>{const g=G.find(x=>x.textContent.includes('ลูกเสือ หมู่ที่ ๓'));return [...g.querySelectorAll('tbody tr')].map(r=>r.textContent).filter(t=>!t.includes('ชื่อ-สกุล'))});assert(rp[0].includes('รณทร')&&rp[1].includes('กชกร')&&rp[2].includes(last.split(' ')[0].slice(5)),'รายงานเรียงตามลำดับที่จัด');
+  await p.evaluate(u=>go('rep',0,{t:'pat',u}),sc.id);await p.waitForSelector('#pp .ptall');
+  const rp=await p.$$eval('#pp .ptall tbody',G=>{const g=G.find(x=>x.querySelector('.pgh').textContent.includes('ลูกเสือ หมู่ที่ ๓'));return [...g.querySelectorAll('tr:not(.pgh)')].map(r=>r.textContent)});assert(rp[0].includes('รณทร')&&rp[1].includes('กชกร')&&rp[2].includes(last.split(' ')[0].slice(5)),'รายงานเรียงตามลำดับที่จัด');
   await p.evaluate(()=>go('mb',0,{board:1}));await p.waitForSelector('.pbk');
   log('ตั้งรองนายหมู่จากปุ่มบนการ์ด · ชั้นต่อท้ายชื่อ “(ป.4)” · ลากขึ้น-ลงเพื่อเรียงลำดับในหมู่ → รายงานเรียงตามนั้น');
   await p.click('.pbf .chip2:has-text("เนตรนารี")');assert.equal(await p.$$eval('.pbk:not(.hid)',L=>L.length),21);await p.click('.pbf .chip2:has-text("ทั้งหมด")');
