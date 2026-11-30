@@ -51,4 +51,6 @@ CREATE TABLE IF NOT EXISTS st_prof(mid TEXT PRIMARY KEY,av TEXT,upd TEXT);
 -- ภารกิจอัตโนมัติ: kind=week (wd 0=อาทิตย์…6=เสาร์) / year (md=MM-DD, เปิดก่อน pre วัน) · ส่งได้ span วัน · เปิดเวลา hr:00 · ใช้ในช่วง d1–d2
 CREATE TABLE IF NOT EXISTS autos(id TEXT PRIMARY KEY,title TEXT,body TEXT,units TEXT,stars INTEGER DEFAULT 1,photo INTEGER DEFAULT 1,kind TEXT,wd INTEGER DEFAULT 6,md TEXT,pre INTEGER DEFAULT 0,span INTEGER DEFAULT 2,hr INTEGER DEFAULT 7,d1 TEXT,d2 TEXT,active INTEGER DEFAULT 1,who TEXT,created TEXT,runs INTEGER DEFAULT 0,last TEXT);
 -- เตรียมเข้าค่าย: data = {src,out,lists:[{t,stu,items:[{t,done,who,due,n}]}],cols:[],tick:{mid:{คอลัมน์:1}}}
+-- ความรู้ลูกเสือ: บทความที่ครูเพิ่มเอง (เนื้อหาหลักอยู่ใน public/js/know.js)
+CREATE TABLE IF NOT EXISTS knows(id TEXT PRIMARY KEY,title TEXT,cat TEXT,lv TEXT,body TEXT,link TEXT,vis INTEGER DEFAULT 1,ord INTEGER DEFAULT 0,who TEXT,upd TEXT);
 CREATE TABLE IF NOT EXISTS camps(id TEXT PRIMARY KEY,title TEXT,d1 TEXT,d2 TEXT,place TEXT,note TEXT,act TEXT,units TEXT,data TEXT,who TEXT,upd TEXT);

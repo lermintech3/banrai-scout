@@ -1,7 +1,7 @@
 // ห้องลูกเสือ (นักเรียน): เข้าระบบด้วยรหัสนักเรียน + PIN · หน้าของฉัน ภารกิจ บันทึกความดี แบบทดสอบ สมัครกิจกรรม กระดานดาว
 let SNEWS={items:[],count:{},total:0},STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
 const STH=()=>({'Content-Type':'application/json','x-st-token':STK});
-const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว']];
+const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว'],['know','book','ความรู้','ความรู้ลูกเสือ']];
 async function sq(m,p,b){let r;try{r=await fetch('/api/st/'+p,{method:m,headers:STH(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง')}
   let j={};try{j=await r.json()}catch(e){}
   if(r.status==401&&j.relogin){stOut(1);throw new Error('กรุณาเข้าระบบใหม่')}
@@ -132,7 +132,7 @@ function sgo(v,arg,have){SV=v;document.body.classList.remove('lg');document.body
   const me=SME.me;$('#tt').textContent=SNAV.find(n=>n[0]==v)[3];$('#bs').textContent=SME.cfg.school||DEFCFG().school;
   $('#fm').innerHTML=`<span class="fmav">${avHTML(SME.av,me.sex)}<span><b>${esc(me.name)}</b><br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}</span></span>`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
   M('<div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div>');scrollTo(0,0);
-  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
+  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard,know:sKnow})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
 const sHead=(t,s,sc,k,lb)=>`<div class="phead"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(sc,PC[k],lb)}</div>`;
 const fname=n=>String(n||'').replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง)\s*/,'').split(/\s+/)[0];
 

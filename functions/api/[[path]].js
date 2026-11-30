@@ -13,11 +13,12 @@ const T={
   ev:['evals',['id','mid','term','perf','note','who'],[],0,0],
   aw:['awards',['id','mid','kind','item','d','note','who'],[],0,0],
   ac:['acts',['id','title','kind','d1','d2','place','mids','note','link','info','who'],['mids','info'],0,0],
-  cp:['camps',['id','title','d1','d2','place','note','act','units','data','who','upd'],['units','data'],0,0]};   // เตรียมเข้าค่าย (data = เช็กลิสต์ + ติดตามรายคน)
+  cp:['camps',['id','title','d1','d2','place','note','act','units','data','who','upd'],['units','data'],0,0],
+  kn:['knows',['id','title','cat','lv','body','link','vis','ord','who','upd'],[],0,0]};   // ความรู้ลูกเสือ: บทความที่ครูเพิ่มเอง   // เตรียมเข้าค่าย (data = เช็กลิสต์ + ติดตามรายคน)
 // ปรับโครงสร้างฐานข้อมูลอัตโนมัติ (ครั้งแรกที่เรียกใช้) — ไม่ต้องรัน SQL เพิ่มเอง
 let MIG=false,TICK=0;
 async function migrate(db){if(MIG)return;
-  for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT","ALTER TABLE units ADD COLUMN patrols TEXT","ALTER TABLE units ADD COLUMN pleads TEXT","CREATE TABLE IF NOT EXISTS camps(id TEXT PRIMARY KEY,title TEXT,d1 TEXT,d2 TEXT,place TEXT,note TEXT,act TEXT,units TEXT,data TEXT,who TEXT,upd TEXT)","ALTER TABLE members ADD COLUMN ord INTEGER DEFAULT 0",
+  for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT","ALTER TABLE units ADD COLUMN patrols TEXT","ALTER TABLE units ADD COLUMN pleads TEXT","CREATE TABLE IF NOT EXISTS knows(id TEXT PRIMARY KEY,title TEXT,cat TEXT,lv TEXT,body TEXT,link TEXT,vis INTEGER DEFAULT 1,ord INTEGER DEFAULT 0,who TEXT,upd TEXT)","CREATE TABLE IF NOT EXISTS camps(id TEXT PRIMARY KEY,title TEXT,d1 TEXT,d2 TEXT,place TEXT,note TEXT,act TEXT,units TEXT,data TEXT,who TEXT,upd TEXT)","ALTER TABLE members ADD COLUMN ord INTEGER DEFAULT 0",
     "CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTEGER DEFAULT 0,data TEXT,th TEXT,who TEXT,created TEXT DEFAULT (datetime('now')))","ALTER TABLE photos ADD COLUMN th TEXT",
     "CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act)",...ROOM_SQL])try{await db.prepare(q).run()}catch(e){}
   try{await seedRoom(db)}catch(e){}

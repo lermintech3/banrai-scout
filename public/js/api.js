@@ -4,7 +4,7 @@ let D=null,MODE='api',ROLE='admin',PW='',MD='',WHO='';
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ''};
 try{PW=sessionStorage.getItem('pw')||'';MD=sessionStorage.getItem('md')||'';WHO=localStorage.getItem('who')||'';if(MD!='admin'){MD='';PW=''}}catch(e){}
 const KS=['un','mb','ss','ev','aw','ac'];
-const EMPTY=()=>({cfg:DEFCFG(),un:[],mb:[],ss:[],ev:[],aw:[],ac:[],cp:[]});
+const EMPTY=()=>({cfg:DEFCFG(),un:[],mb:[],ss:[],ev:[],aw:[],ac:[],cp:[],kn:[]});
 const DEMO=location.protocol=='file:'||/[?&]demo\b/.test(location.search);
 const HD=()=>({'Content-Type':'application/json','x-app-password':PW,'x-mode':MD,'x-who':encodeURIComponent(WHO)});
 function fix(x){const c=DEFCFG(),g=x.cfg||{};D={...x,cfg:{...c,...g,rank:{...c.rank,...(g.rank||{})},badge:{...c.badge,...(g.badge||{})}}};KS.forEach(k=>D[k]=D[k]||[]);

@@ -67,7 +67,7 @@ const IC=(()=>{const Y='#FFC93C',P='#FF6B8B',T='#22C3A6',B='#4D7CFE',K='#2B2F4A'
 }})();
 const ic=(n,c)=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 48 48" aria-hidden="true">${IC[n]||IC.star}</svg>`;
 // ภาพประกอบการ์ด (ใช้ illus.js) — สีประจำหน้า
-const PC={dash:'#22C3A6',att:'#4D7CFE',ev:'#8B5CF6',aw:'#FFB020',ac:'#2FBF6A',mb:'#FF6B8B',un:'#22C3A6',rep:'#4D7CFE',set:'#8A94B8',imp:'#FF8A3D',lead:'#22C3A6',promo:'#4D7CFE',photo:'#FF6B8B',tw:'#4D7CFE',me:'#5B5FEF',mis:'#FF8A3D',good:'#FF6B8B',quiz:'#8B5CF6',reg:'#2FBF6A',board:'#FFB020',cert:'#8B5CF6'};
+const PC={dash:'#22C3A6',kn:'#2FBF6A',know:'#2FBF6A',att:'#4D7CFE',ev:'#8B5CF6',aw:'#FFB020',ac:'#2FBF6A',mb:'#FF6B8B',un:'#22C3A6',rep:'#4D7CFE',set:'#8A94B8',imp:'#FF8A3D',lead:'#22C3A6',promo:'#4D7CFE',photo:'#FF6B8B',tw:'#4D7CFE',me:'#5B5FEF',mis:'#FF8A3D',good:'#FF6B8B',quiz:'#8B5CF6',reg:'#2FBF6A',board:'#FFB020',cert:'#8B5CF6'};
 const art=(scene,c,label,sub)=>`<div class="art" style="background:${illusBg(c)}">${illusArt(scene,c)}${label?`<span class="art-tag" style="color:${illusInk(c)}">${label}${sub?`<small>${sub}</small>`:''}</span>`:''}</div>`;
 
 // ---------- เครื่องหมาย (สมุดสะสมเครื่องหมาย) — วาด SVG แบบแบน: เครื่องหมายชั้น + วิชาพิเศษ ----------
