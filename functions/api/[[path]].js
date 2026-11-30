@@ -7,16 +7,17 @@ const DEF_TEACHER_PW='123456';   // รหัสครูเริ่มต้�
 const ch=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
 // ตาราง: [ชื่อตาราง, คอลัมน์, คอลัมน์ที่เก็บเป็น JSON, เฉพาะผู้ดูแลจึงเพิ่ม/แก้ได้, เฉพาะผู้ดูแลจึงลบได้]
 const T={
-  un:['units',['id','name','ty','cls','leader','ord','patrols'],['patrols'],1,1],
+  un:['units',['id','name','ty','cls','leader','ord','patrols','pleads'],['patrols','pleads'],1,1],
   mb:['members',['id','code','name','cls','sex','unit','patrol','role','ord'],[],0,1],
   ss:['sessions',['id','unit','term','d','topic','hrs','marks','who'],['marks'],0,0],
   ev:['evals',['id','mid','term','perf','note','who'],[],0,0],
   aw:['awards',['id','mid','kind','item','d','note','who'],[],0,0],
-  ac:['acts',['id','title','kind','d1','d2','place','mids','note','link','info','who'],['mids','info'],0,0]};
+  ac:['acts',['id','title','kind','d1','d2','place','mids','note','link','info','who'],['mids','info'],0,0],
+  cp:['camps',['id','title','d1','d2','place','note','act','units','data','who','upd'],['units','data'],0,0]};   // เตรียมเข้าค่าย (data = เช็กลิสต์ + ติดตามรายคน)
 // ปรับโครงสร้างฐานข้อมูลอัตโนมัติ (ครั้งแรกที่เรียกใช้) — ไม่ต้องรัน SQL เพิ่มเอง
 let MIG=false,TICK=0;
 async function migrate(db){if(MIG)return;
-  for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT","ALTER TABLE units ADD COLUMN patrols TEXT","ALTER TABLE members ADD COLUMN ord INTEGER DEFAULT 0",
+  for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT","ALTER TABLE units ADD COLUMN patrols TEXT","ALTER TABLE units ADD COLUMN pleads TEXT","CREATE TABLE IF NOT EXISTS camps(id TEXT PRIMARY KEY,title TEXT,d1 TEXT,d2 TEXT,place TEXT,note TEXT,act TEXT,units TEXT,data TEXT,who TEXT,upd TEXT)","ALTER TABLE members ADD COLUMN ord INTEGER DEFAULT 0",
     "CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTEGER DEFAULT 0,data TEXT,th TEXT,who TEXT,created TEXT DEFAULT (datetime('now')))","ALTER TABLE photos ADD COLUMN th TEXT",
     "CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act)",...ROOM_SQL])try{await db.prepare(q).run()}catch(e){}
   try{await seedRoom(db)}catch(e){}
@@ -43,7 +44,7 @@ async function handle({request,env,params}){
   }catch(e){return J({error:e.message||'เกิดข้อผิดพลาด'},502)}
   if(!role)return J({error:'unauthorized'},401);
   const adm=role==='admin';
-  const V=(k,v,js)=>{if(js){const s=JSON.stringify(v==null?(k==='marks'||k==='info'?{}:[]):v);return s.length>60000?(k==='info'?'{}':s.slice(0,60000)):s}if(k==='hrs'||k==='ord')return +v||0;return String(v==null?'':v).slice(0,1000)};
+  const V=(k,v,js)=>{if(js){const s=JSON.stringify(v==null?(k==='marks'||k==='info'||k==='pleads'||k==='data'?{}:[]):v),cap=k==='data'?400000:60000;if(s.length>cap)throw new Error('ข้อมูลยาวเกินไป');return s}if(k==='hrs'||k==='ord')return +v||0;return String(v==null?'':v).slice(0,1000)};
   const ins=(t,x)=>{const[n,c,js]=T[t];const r={...x};if(t!=='un'&&t!=='mb')r.who=adm?(x.who||who||'ผู้ดูแล'):(who||x.who||'');
     return db.prepare(`INSERT OR REPLACE INTO ${n}(${c.join(',')}) VALUES(${c.map(()=>'?').join(',')})`).bind(...c.map(k=>V(k,r[k],js.includes(k))))};
   if(a==='all'&&m==='GET'){try{await ensureUnits(db)}catch(e){}
@@ -74,7 +75,7 @@ async function handle({request,env,params}){
   const t=T[a];if(!t)return J({error:'not found'},404);
   if(m==='POST'){if(t[3]&&!adm)return J({error:'forbidden'},403);let L=await request.json();if(!Array.isArray(L))L=[L];
     L=L.filter(x=>x&&x.id);const old=a==='ac'&&L.length<20?await Promise.all(L.map(x=>db.prepare('SELECT info FROM acts WHERE id=?').bind(String(x.id)).first())):null;
-    for(const g of ch(L,50))await db.batch(g.map(x=>ins(a,x)));
+    try{for(const g of ch(L,50))await db.batch(g.map(x=>ins(a,x)))}catch(e){return J({error:e.message||'บันทึกไม่สำเร็จ'},400)}
     if(old)for(let i=0;i<L.length;i++)try{await actNews(db,L[i],old[i])}catch(e){}
     return J({ok:1})}
   if(m==='DELETE'&&b){if(t[4]&&!adm)return J({error:'forbidden'},403);

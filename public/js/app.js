@@ -1,6 +1,6 @@
 // หน้าจอหลัก: เมนู ภาพรวม กองลูกเสือ ทะเบียนลูกเสือ
-const NAV=[['dash','dash','ภาพรวม'],['tw','inbox','งานนักเรียน'],['att','att','เช็กชื่อ'],['ev','ev','ประเมินผล'],['aw','aw','เครื่องหมาย'],['ac','ac','กิจกรรม/ค่าย'],['mb','mb','ทะเบียนลูกเสือ'],['un','un','กองและผู้กำกับ'],['imp','imp','นำเข้าข้อมูล'],['rep','rep','รายงาน'],['set','set','ตั้งค่า']];
-const SCN={dash:['sdash','จงเตรียมพร้อม'],att:['satt','มาครบไหม?'],ev:['sev','ผ่านเกณฑ์!'],aw:['saw','เก่งมาก!'],ac:['sac','ไปค่ายกัน!'],mb:['smb','สมาชิกกอง'],un:['sun','กองของเรา'],imp:['simp','นำเข้าง่าย ๆ'],rep:['srep','พร้อมพิมพ์'],set:['sset','ตั้งค่าระบบ'],tw:['stw','ห้องลูกเสือ']};
+const NAV=[['dash','dash','ภาพรวม'],['tw','inbox','งานนักเรียน'],['att','att','เช็กชื่อ'],['ev','ev','ประเมินผล'],['aw','aw','เครื่องหมาย'],['ac','ac','กิจกรรม/ค่าย'],['cp','fire','เตรียมเข้าค่าย'],['mb','mb','ทะเบียนลูกเสือ'],['un','un','กองและผู้กำกับ'],['imp','imp','นำเข้าข้อมูล'],['rep','rep','รายงาน'],['set','set','ตั้งค่า']];
+const SCN={dash:['sdash','จงเตรียมพร้อม'],att:['satt','มาครบไหม?'],ev:['sev','ผ่านเกณฑ์!'],aw:['saw','เก่งมาก!'],ac:['sac','ไปค่ายกัน!'],cp:['sac','เตรียมให้พร้อม'],mb:['smb','สมาชิกกอง'],un:['sun','กองของเรา'],imp:['simp','นำเข้าง่าย ๆ'],rep:['srep','พร้อมพิมพ์'],set:['sset','ตั้งค่าระบบ'],tw:['stw','ห้องลูกเสือ']};
 let V='dash';const ADM=()=>ROLE=='admin';
 const M=h=>$('#m').innerHTML=h,head=(t,s)=>{const c=SCN[V]||SCN.dash;return `<div class="phead noprint"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(c[0],PC[V]||PC.dash,c[1])}</div>`};
 function menu(o){$('#side').classList.toggle('open',!!o)}
@@ -10,7 +10,7 @@ async function go(v,nl,arg){
   $('#fm').innerHTML=(MODE=='api'?'ข้อมูลเก็บบน Cloudflare D1':'โหมดทดลอง: เก็บในเบราว์เซอร์')+'<br>'+(ADM()?'สิทธิ์ผู้ดูแล':`ผู้บันทึก: <a href="#" onclick="setWho();return false">${esc(WHO)||'ตั้งชื่อ'}</a>`)+` · ภาคเรียน ${esc(D.cfg.term)}`;
   footBtns(MODE!='api'?[]:ADM()?[[`${ic('out','sm')} ออกจากโหมดผู้ดูแล`,logout]]:[[`${ic('key','sm')} เข้าสู่ระบบผู้ดูแล`,()=>{menu(0);loginUI('',1)}],[`${ic('out','sm')} ออกจากระบบ`,()=>{if(confirm('ออกจากระบบครูในเครื่องนี้?'))logout()}]]);
   navR();$('#tt').textContent=NAV.find(n=>n[0]==v)[2];$('#bs').textContent=D.cfg.school;
-  ({dash,tw,att,ev,aw,ac,mb,un,imp,rep,set})[v](arg);scrollTo(0,0)}
+  ({dash,tw,att,ev,aw,ac,cp,mb,un,imp,rep,set})[v](arg);scrollTo(0,0)}
 // ปุ่มท้ายแถบเมนู
 function footBtns(L){$$('.fbtn').forEach(b=>b.remove());let at=$('#fm');L.forEach(([h,f])=>{const b=document.createElement('button');b.className='btn ghost fbtn';b.innerHTML=h;b.onclick=f;at.after(b);at=b})}
 // เมนู + ตัวเลขงานนักเรียนที่รอตรวจ
@@ -189,6 +189,7 @@ function pb(){const u=uOf(CU)||units()[0];if(!u)return mb();CU=u.id;const{L,C}=p
     <button class="pbrole" onclick="event.stopPropagation();pbTap('${m.id}')" aria-label="ตั้งตำแหน่ง/ย้ายหมู่">${r?'เปลี่ยน':'ตั้งตำแหน่ง'}</button><span class="pbh" title="ลากเพื่อย้ายหรือเลื่อนลำดับ" aria-hidden="true">⠿</span></div>`};
   const col=(p,lb)=>{const M=G(p),nb=M.filter(m=>m.sex!='ญ').length,ng=M.length-nb,ld=M.find(m=>m.role=='นายหมู่'),rd=M.find(m=>m.role=='รองนายหมู่');
     return `<div class="pbcol${p===PB0?' none':''}" data-p="${esc(p)}"><div class="pbt"><b>${esc(lb||p)}</b><small>${M.length} คน${M.length?` · ลส ${nb} · นน ${ng}`:''}</small>${p!==PB0&&ADM()?`<span class="pbm"><button onclick="pbRen('${esc(p)}')" aria-label="เปลี่ยนชื่อหมู่">${ic('edit','sm')}</button>${M.length?'':`<button onclick="pbDel('${esc(p)}')" aria-label="ลบหมู่">${ic('del','sm')}</button>`}</span>`:''}</div>
+     ${p!==PB0?pbPL(u,p):''}
      ${p!==PB0&&M.length?`<div class="pbld"><span class="${ld?'':'mu-t'}">นายหมู่: <b>${ld?esc(fname(ld.name)):'ยังไม่ได้ตั้ง'}</b></span><span class="${rd?'':'mu-t'}">รองนายหมู่: <b>${rd?esc(fname(rd.name)):'ยังไม่ได้ตั้ง'}</b></span></div>`:''}
      <div class="pbl">${M.map(card).join('')||'<p class="pbe">ลากชื่อมาวางที่นี่</p>'}</div></div>`};
   const none=G(PB0);
@@ -236,11 +237,24 @@ function pbTap(id,keep){const m=mOf(id),u=uOf(m.unit),{C}=pbCols(u),cur=m.patrol
    <p class="row1">เลื่อนลำดับในหมู่</p><div class="pbf"><button class="chip2" ${i<1?'disabled':''} onclick="pbStep('${id}',-1)">▲ เลื่อนขึ้น</button><button class="chip2" ${i>=L.length-1?'disabled':''} onclick="pbStep('${id}',1)">▼ เลื่อนลง</button></div>
    <p class="row1">ย้ายไปหมู่</p><div class="pbf">${C.map(p=>`<button class="chip2 ${p===cur?'on':''}" onclick="pfClose();pbMoveTo('${id}','${esc(p)}')">${esc(p)}</button>`).join('')}<button class="chip2" onclick="pfClose();pbMoveTo('${id}','')">ยังไม่ได้จัดหมู่</button></div>
    <p style="margin-top:14px"><button class="btn sm ghost" onclick="pf('${id}')">${ic('list','sm')} ดูระเบียนรายบุคคล</button></p></div>`;document.body.appendChild(v)}
+// ผู้กำกับประจำหมู่ (หมู่ละหลายคนได้) เก็บที่กอง: pleads = {ชื่อหมู่:[ชื่อครู]}
+const plOf=(u,p)=>((u&&u.pleads)||{})[p]||[];
+const pbPL=(u,p)=>{const L=plOf(u,p);return `<div class="pbpl">${ic('leader','sm')}<span>${L.length?L.map(esc).join(', '):'<span class="mu-t">ยังไม่มีผู้กำกับประจำหมู่</span>'}</span>${ADM()?`<button onclick="pbPLed('${esc(p)}')">${L.length?'แก้ไข':'+ เพิ่ม'}</button>`:''}</div>`};
+function pbPLed(p){const u=uOf(CU),cur=new Set(plOf(u,p)),N=[...new Set([...LDS().map(l=>l.name),...cur])];pfClose();
+  const v=document.createElement('div');v.id='pfm';v.className='mdl';v.onclick=e=>{if(e.target==v)pfClose()};
+  v.innerHTML=`<div class="card mdc pbsh"><div class="ab"><h3 style="margin:0">ผู้กำกับประจำ${esc(p)}</h3><button class="btn sm ghost" onclick="pfClose()">${ic('close','sm')} ปิด</button></div>
+   <p class="sub" style="margin:6px 0 10px">เลือกได้หลายคน (จากทำเนียบผู้กำกับ) หรือพิมพ์ชื่อเพิ่ม</p>
+   <div class="pbf" id="plc">${N.map(n=>`<label class="chip2 ck2"><input type="checkbox" value="${esc(n)}" ${cur.has(n)?'checked':''}><span>${esc(n)}</span></label>`).join('')||'<span class="mu-t">ยังไม่มีชื่อในทำเนียบ — พิมพ์ชื่อด้านล่างได้</span>'}</div>
+   <div class="row" style="margin-top:10px"><label>เพิ่มชื่อ<input id="pln" placeholder="เช่น นายสมชาย ใจดี" onkeydown="if(event.key=='Enter')plAdd()"></label><button class="btn sm ghost" style="align-self:flex-end" onclick="plAdd()">${ic('plus','sm')} เพิ่ม</button></div>
+   <p style="margin-top:14px"><button class="btn" onclick="plSave('${esc(p)}')">${ic('save','sm')} บันทึก</button></p></div>`;document.body.appendChild(v)}
+function plAdd(){const i=$('#pln'),n=i.value.trim();if(!n)return;const w=$('#plc');if(![...w.querySelectorAll('input')].some(x=>x.value==n)){const mu=w.querySelector('.mu-t');if(mu)mu.remove();w.insertAdjacentHTML('beforeend',`<label class="chip2 ck2"><input type="checkbox" value="${esc(n)}" checked><span>${esc(n)}</span></label>`)}i.value='';i.focus()}
+async function plSave(p){const u=uOf(CU),L=$$('#plc input:checked').map(i=>i.value),pl={...(u.pleads||{})};if(L.length)pl[p]=L;else delete pl[p];
+  if(await put('un',{...u,pleads:pl})){pfClose();toast('บันทึกผู้กำกับประจำหมู่แล้ว');pb()}}
 // ย้ายจากหน้าต่าง: ไปต่อท้ายหมู่ปลายทาง
 function pbMoveTo(id,p){const m=mOf(id);if((m.patrol||PB0)===p)return pb();pbPlace(id,p,[...pbG(D.mb.filter(x=>x.unit==m.unit),p).map(x=>x.id),id])}
-async function pbSaveP(u,L){if(!ADM())return true;return put('un',{...u,patrols:L})}
+async function pbSaveP(u,L){if(!ADM())return true;const pl={...(u.pleads||{})};Object.keys(pl).forEach(k=>{if(!L.includes(k))delete pl[k]});return put('un',{...u,patrols:L,pleads:pl})}
 async function pbAdd(){const u=uOf(CU),n=(prompt('ชื่อหมู่ใหม่ (เช่น เนตรนารี หมู่ที่ 4)')||'').trim();if(!n)return;const{C}=pbCols(u);if(C.includes(n))return toast('มีหมู่นี้แล้ว');
   if(ADM()){if(await pbSaveP(u,[...C,n]))toast('เพิ่มหมู่แล้ว')}else{PBX.push({u:u.id,p:n});toast('เพิ่มช่องหมู่แล้ว ลากชื่อมาวางได้เลย')}pb()}
 async function pbRen(p){const u=uOf(CU),n=(prompt('เปลี่ยนชื่อหมู่',p)||'').trim();if(!n||n==p)return;const{C}=pbCols(u);if(C.includes(n))return toast('มีชื่อหมู่นี้แล้ว');
-  const L=D.mb.filter(m=>m.unit==u.id&&m.patrol==p).map(m=>({...m,patrol:n}));if(L.length&&!await put('mb',L))return;await pbSaveP(u,C.map(x=>x==p?n:x));toast('เปลี่ยนชื่อหมู่แล้ว');pb()}
+  const L=D.mb.filter(m=>m.unit==u.id&&m.patrol==p).map(m=>({...m,patrol:n}));if(L.length&&!await put('mb',L))return;if(ADM()&&u.pleads&&u.pleads[p]){const pl={...u.pleads,[n]:u.pleads[p]};delete pl[p];u.pleads=pl}await pbSaveP(u,C.map(x=>x==p?n:x));toast('เปลี่ยนชื่อหมู่แล้ว');pb()}
 async function pbDel(p){const u=uOf(CU),{C}=pbCols(u);if(!confirm(`ลบ “${p}” ออกจากรายชื่อหมู่ของกอง?`))return;PBX=PBX.filter(x=>!(x.u==u.id&&x.p==p));await pbSaveP(u,C.filter(x=>x!=p));pb()}

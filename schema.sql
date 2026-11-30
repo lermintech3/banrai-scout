@@ -1,7 +1,7 @@
 -- ฐานข้อมูลระบบลูกเสือ (Cloudflare D1) — วางทั้งไฟล์ในแท็บ Console ของ D1 แล้วกด Execute
 CREATE TABLE IF NOT EXISTS cfg(key TEXT PRIMARY KEY,value TEXT);
 -- กองลูกเสือ: ty = c (สำรอง) / s (สามัญ) · cls = ชั้นที่อยู่ในกอง เช่น "ป.4" หรือ "ป.4,ป.5"
-CREATE TABLE IF NOT EXISTS units(id TEXT PRIMARY KEY,name TEXT NOT NULL,ty TEXT,cls TEXT,leader TEXT,ord INTEGER DEFAULT 0,patrols TEXT);  -- patrols = ชื่อหมู่ของกอง (JSON)
+CREATE TABLE IF NOT EXISTS units(id TEXT PRIMARY KEY,name TEXT NOT NULL,ty TEXT,cls TEXT,leader TEXT,ord INTEGER DEFAULT 0,patrols TEXT,pleads TEXT);  -- patrols = ชื่อหมู่ของกอง (JSON) · pleads = ผู้กำกับประจำหมู่ {หมู่:[ชื่อ]}
 -- ลูกเสือ (สมาชิก): unit = รหัสกอง · patrol = หมู่ · role = นายหมู่/รองนายหมู่/ลูกหมู่
 CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,code TEXT,name TEXT NOT NULL,cls TEXT,sex TEXT,unit TEXT,patrol TEXT,role TEXT,ord INTEGER DEFAULT 0);  -- ord = ลำดับในหมู่
 CREATE INDEX IF NOT EXISTS ix_mb_unit ON members(unit);
@@ -50,3 +50,5 @@ CREATE INDEX IF NOT EXISTS ix_rg_act ON regs(act);
 CREATE TABLE IF NOT EXISTS st_prof(mid TEXT PRIMARY KEY,av TEXT,upd TEXT);
 -- ภารกิจอัตโนมัติ: kind=week (wd 0=อาทิตย์…6=เสาร์) / year (md=MM-DD, เปิดก่อน pre วัน) · ส่งได้ span วัน · เปิดเวลา hr:00 · ใช้ในช่วง d1–d2
 CREATE TABLE IF NOT EXISTS autos(id TEXT PRIMARY KEY,title TEXT,body TEXT,units TEXT,stars INTEGER DEFAULT 1,photo INTEGER DEFAULT 1,kind TEXT,wd INTEGER DEFAULT 6,md TEXT,pre INTEGER DEFAULT 0,span INTEGER DEFAULT 2,hr INTEGER DEFAULT 7,d1 TEXT,d2 TEXT,active INTEGER DEFAULT 1,who TEXT,created TEXT,runs INTEGER DEFAULT 0,last TEXT);
+-- เตรียมเข้าค่าย: data = {src,out,lists:[{t,stu,items:[{t,done,who,due,n}]}],cols:[],tick:{mid:{คอลัมน์:1}}}
+CREATE TABLE IF NOT EXISTS camps(id TEXT PRIMARY KEY,title TEXT,d1 TEXT,d2 TEXT,place TEXT,note TEXT,act TEXT,units TEXT,data TEXT,who TEXT,upd TEXT);

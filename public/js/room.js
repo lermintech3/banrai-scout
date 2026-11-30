@@ -146,7 +146,7 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
   M(`<h1 class="sr">หน้าของฉัน</h1><div class="shero">${SHDECO}
    <button class="shav" onclick="avOpen()" aria-label="เปลี่ยนรูปโปรไฟล์">${avHTML(j.av,me.sex)}<span class="shcam">${ic('cam')}</span></button>
    <div class="shtx"><small>${greet()}</small><h2>สวัสดี ${esc(fname(me.name))}!</h2><p>${esc(me.name)} · รหัส ${esc(me.code)} · ${esc(me.cls)}</p>
-    <div class="shch"><span>${ic(ty=='c'?'cub':'scout','sm')} ${esc(uS)||'ยังไม่มีกอง'}</span><span>${ic('flag','sm')} ${esc(me.patrol)||'รอครูจัดหมู่'}</span><span>${ic('leader','sm')} ${esc(me.role)}</span></div></div>
+    <div class="shch"><span>${ic(ty=='c'?'cub':'scout','sm')} ${esc(uS)||'ยังไม่มีกอง'}</span><span>${ic('flag','sm')} ${esc(me.patrol)||'รอครูจัดหมู่'}</span><span>${ic('leader','sm')} ${esc(me.role)}</span></div>${(me.pleads||[]).length?`<p class="shpl">ผู้กำกับประจำหมู่: ${me.pleads.map(esc).join(', ')}</p>`:''}</div>
    <button class="shst" onclick="sgo('board')" aria-label="ดาวสะสม ${j.stars} ดวง">${ic('star')}<b>${j.stars}</b><small>ดาวสะสม</small></button></div>
   <h3 class="sth">${ic('target','sm')} วันนี้ทำอะไรดี?</h3><div class="todo">
    ${tile('mis','flag',td.mis||0,td.back?'ภารกิจ (ครูขอให้แก้ '+td.back+')':'ภารกิจรอส่ง',td.mis?(td.soon?'ส่งภายใน '+fmt(td.soon):'ทำแล้วได้ดาว'):'ส่งครบแล้ว เยี่ยม!',!td.mis)}
@@ -234,8 +234,17 @@ async function sSubmitQ(){if(SQA.some(x=>x==null))return toast('ตอบให�
    <div class="rva" style="justify-content:center"><button class="btn big" onclick="sTake('${SQZ.id}')">ทำอีกครั้ง</button><button class="btn big ghost" onclick="sgo('quiz')">กลับ</button></div></div>`);scrollTo(0,0)}
 
 // ---------- สมัครกิจกรรม/ค่าย ----------
-async function sReg(){const j=await sq('GET','acts');
-  M(sHead('สมัครกิจกรรม/ค่าย','กดสมัคร แล้วรอครูยืนยันรายชื่อ','sreg','reg','ไปค่ายกัน!')+(j.list.length?`<div class="acg">${j.list.map(a=>{const m=a.my,full=a.max&&a.count>=a.max;
+// เตรียมตัวไปค่าย: รายการที่ครูให้ดู · นักเรียนติ๊กของตัวเองได้ (จำในเครื่อง) · สถานะที่ครูบันทึก (ใบขออนุญาต ค่าใช้จ่าย)
+function sCamps(L,td){return L.map(c=>{const k='cpk_'+c.id,me=new Set(LS(k).split(',').filter(Boolean)),I=c.lists.flatMap(l=>l.items),ok=I.filter(i=>me.has(i.id)).length,n=Math.round((new Date(c.d1)-new Date(td))/864e5);
+  return `<div class="card scp" data-c="${c.id}"><div class="ab"><h3 style="margin:0">${ic('fire')} เตรียมตัวไปค่าย</h3><span class="bd gd">${!c.d1?'':n>1?'อีก '+n+' วัน':n==1?'พรุ่งนี้':n==0?'วันนี้':'กำลังเข้าค่าย'}</span></div>
+   <p class="smb" style="margin:6px 0"><b>${esc(c.title)}</b><br><small class="mu-t">${c.d1?fmtL(c.d1)+(c.d2&&c.d2!=c.d1?' – '+fmtL(c.d2):''):''}${c.place?' · '+esc(c.place):''}</small>${c.note?`<br><small>${esc(c.note)}</small>`:''}</p>
+   ${c.cols.length?`<div class="scpc">${c.cols.map(x=>`<span class="bd ${x.ok?'ok':'wn'}">${x.ok?'✓':'•'} ${esc(x.t)}${x.ok?'':' (ยังไม่ครบ)'}</span>`).join('')}</div>`:''}
+   ${c.lists.map(l=>`<h4 class="bh">${esc(l.t)}</h4><div class="scpl">${l.items.map(i=>`<label class="scpi${me.has(i.id)?' on':''}"><input type="checkbox" ${me.has(i.id)?'checked':''} onchange="sCk('${c.id}','${i.id}',this)"><span>${esc(i.t)}</span></label>`).join('')}</div>`).join('')}
+   ${I.length?`<p class="sub" style="margin:8px 0 0">เตรียมแล้ว <b class="scpn">${ok}</b>/${I.length} รายการ (ติ๊กไว้ดูเองในเครื่องนี้)</p>`:''}</div>`}).join('')}
+function sCk(cid,iid,el){const k='cpk_'+cid,S=new Set(LS(k).split(',').filter(Boolean));el.checked?S.add(iid):S.delete(iid);LS(k,[...S].join(','));el.closest('.scpi').classList.toggle('on',el.checked);
+  const w=el.closest('.scp');w.querySelector('.scpn').textContent=w.querySelectorAll('.scpi input:checked').length}
+async function sReg(){const[j,cps]=await Promise.all([sq('GET','acts'),sq('GET','camps').catch(()=>({list:[]}))]);
+  M(sHead('สมัครกิจกรรม/ค่าย','กดสมัคร แล้วรอครูยืนยันรายชื่อ','sreg','reg','ไปค่ายกัน!')+sCamps(cps.list||[],cps.today||today())+(j.list.length?`<div class="acg">${j.list.map(a=>{const m=a.my,full=a.max&&a.count>=a.max;
     return `<div class="card sra"><div class="acd2"><b>${(pd(a.d1)||{}).d||''}</b>${pd(a.d1)?MONS[pd(a.d1).m]:''}</div><div class="acb" style="padding:0"><b>${esc(a.title)}</b><small>${esc(a.kind)} · ${fmt(a.d1)}${a.d2&&a.d2!=a.d1?' – '+fmt(a.d2):''}</small>${a.place?`<small>${ic('pin','sm')} ${esc(a.place)}</small>`:''}
      <small>${ic('users','sm')} สมัครแล้ว ${a.count}${a.max?'/'+a.max:''} คน${a.close?` · ปิดรับ ${fmt(a.close)}`:''}</small></div>
      <div class="srx">${m?(m.st=='ok'?`<span class="bd ok big">${ic('party','sm')} ครูยืนยันแล้ว</span>`:`<span class="bd wn big">รอครูยืนยัน</span><button class="btn sm ghost red" onclick="sCancel('${a.id}')">ยกเลิกการสมัคร</button>`)

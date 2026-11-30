@@ -22,22 +22,24 @@ async function certPdf(){const L=$$('#pp .cert');if(!L.length)return toast('ย�
   finally{bt.forEach(b=>b.disabled=false)}}
 async function pdf(){
   if($('#rt')&&$('#rt').value=='cert')return certPdf();
-  const src=document.querySelector('#pp .frame tbody td');if(!src||!src.textContent.trim())return toast('ยังไม่มีเอกสารให้สร้าง');
+  const tds=[...document.querySelectorAll('#pp .frame > tbody > tr > td')];if(!tds.length||!tds.some(t=>t.textContent.trim()))return toast('ยังไม่มีเอกสารให้สร้าง');
   const bt=[...document.querySelectorAll('button')].filter(b=>b.textContent.includes('PDF'));bt.forEach(b=>b.disabled=true);toast('กำลังสร้าง PDF…');
   let host;
   try{
     await pdfLibs();
     host=document.createElement('div');host.className='paper';
     host.style.cssText='position:absolute;left:0;top:0;z-index:-1;width:160mm;min-height:0;padding:0;margin:0;box-shadow:none;background:#fff';
-    host.innerHTML=src.innerHTML;document.body.appendChild(host);
+    host.innerHTML=tds.length==1?tds[0].innerHTML:tds.map(t=>`<div class="frw${t.parentElement.classList.contains('pgbr')?' frb':''}">${t.innerHTML}</div>`).join('');document.body.appendChild(host);
     await Promise.all([...host.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
     const hr=host.getBoundingClientRect(),W=hr.width,H=host.scrollHeight,top=hr.top;
     // หาตำแหน่งตัดหน้า: ตัดตรงขอบล่างของบล็อก ไม่ตัดกลางบรรทัด/กลางกล่องลายเซ็น
-    const ys=[...host.querySelectorAll('p,tr,h1,h2,.sg,.box,.sgn,.mh,.mr,.ph,.lt,.hr,.phc')].map(e=>e.getBoundingClientRect().bottom-top).sort((a,b)=>a-b);
-    const av=[...host.querySelectorAll('.box,.sg,.sgn,.phc')].map(e=>{const r=e.getBoundingClientRect();return[r.top-top,r.bottom-top]});
-    const okY=y=>!av.some(([a,b])=>a<y-1&&b>y+1),PH=W*(262/160),cut=[];let st=0;
-    while(st<H-1){const lim=st+PH;if(lim>=H){cut.push([st,H]);break}
-      const c=ys.filter(y=>y>st+4&&y<=lim&&okY(y)),en=c.length?c[c.length-1]:lim;cut.push([st,en]);st=en}
+    const ys=[...host.querySelectorAll('p,tr,h1,h2,.sg,.box,.sgn,.mh,.mr,.ph,.lt,.hr,.phc,.frw')].map(e=>e.getBoundingClientRect().bottom-top).sort((a,b)=>a-b);
+    const box=s=>[...host.querySelectorAll(s)].map(e=>{const r=e.getBoundingClientRect();return[r.top-top,r.bottom-top]}),av0=box('.box,.sg,.sgn,.phc'),av=[...av0,...box('.frw')],brk=box('.frw.frb').map(x=>x[0]);
+    const okY=y=>!av.some(([a,b])=>a<y-1&&b>y+1),okY0=y=>!av0.some(([a,b])=>a<y-1&&b>y+1),PH=W*(262/160),cut=[];let st=0;
+    while(st<H-1){const lim=st+PH,f=brk.find(y=>y>st+4&&y<=Math.min(lim,H));if(f){cut.push([st,f]);st=f;continue}if(lim>=H){cut.push([st,H]);break}
+      // ตัดที่ขอบก้อน (ทั้งหมู่) ก่อน · ถ้าก้อนเดียวยาวเกินหน้า จึงตัดที่ขอบแถวตาราง
+      const c=ys.filter(y=>y>st+4&&y<=lim&&okY(y)),c0=ys.filter(y=>y>st+4&&y<=lim&&okY0(y)),en=c.length?c[c.length-1]:c0.length?c0[c0.length-1]:lim;cut.push([st,en]);st=en}
+    window.__pdfCuts=cut.map(([a,b])=>[a,b]);   // ใช้ตรวจในชุดทดสอบ
     const cv=await html2canvas(host,{scale:2,backgroundColor:'#fff',useCORS:true,windowWidth:1100}),k=cv.width/160,sc2=cv.height/H;
     const imgs=cut.map(([a,b])=>{const pc=document.createElement('canvas');pc.width=Math.round(210*k);pc.height=Math.round(297*k);const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);
       const sh=Math.min(cv.height-Math.round(a*sc2),Math.round((b-a)*sc2));x.drawImage(cv,0,Math.round(a*sc2),cv.width,sh,Math.round(30*k),Math.round(15*k),cv.width,sh);return pc.toDataURL('image/jpeg',.92)});
