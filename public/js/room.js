@@ -43,7 +43,7 @@ async function stFind(){const code=$('#sc').value.trim();if(!code)return stErr('
   try{const j=await sq('POST','lookup',{code});SLK={code,...j};j.hasPin?stPin():stConfirm()}
   catch(e){if(/ไม่พบรหัส/.test(e.message))return stLogin('ยังไม่มีรหัสนี้ในระบบ ถ้าเป็นครั้งแรก กด “ลงทะเบียนครั้งแรก” ด้านล่างได้เลย',code);stErr(e.message)}finally{SBUSY=0}}
 // ลงทะเบียนเอง: รหัส ชื่อ-สกุล ชั้น + ตั้ง PIN → เข้าใช้ได้ทันที (ครูจัดกอง/หมู่ให้ภายหลัง)
-function stReg(code,msg,v){v=v||{};stCard(`<h1>ลงทะเบียนครั้งแรก</h1><p class="sub">กรอกข้อมูลจริงของเรา ครูจะจัดหมู่ให้ภายหลัง</p><div class="sreg">
+function stReg(code,msg,v){v=v||{};stCard(`<h1>ลงทะเบียนครั้งแรก</h1><p class="sub">กรอกชื่อ-นามสกุลให้ตรงกับที่ครูมี ถ้ามีชื่อเราอยู่แล้ว ระบบจะหาให้และเข้าหมู่เดิมทันที</p><div class="sreg">
   <label>รหัสนักเรียน<input id="r1" class="bigin" inputmode="numeric" autocomplete="off" value="${esc(code||v.code||'')}" placeholder="รหัสนักเรียน"></label>
   <div class="seg3">${['ด.ช.','ด.ญ.'].map(p=>`<label><input type="radio" name="r2" value="${p}" ${v.pre==p?'checked':''}><span>${ic(p=='ด.ช.'?'scout':'kid','sm')} ${p=='ด.ช.'?'เด็กชาย':'เด็กหญิง'}</span></label>`).join('')}</div>
   <label>ชื่อ<input id="r3" autocomplete="off" value="${esc(v.first||'')}" placeholder="ชื่อ (ไม่ต้องใส่ ด.ช./ด.ญ.)"></label><label>นามสกุล<input id="r4" autocomplete="off" value="${esc(v.last||'')}" placeholder="นามสกุล"></label>
@@ -54,7 +54,7 @@ function stReg(code,msg,v){v=v||{};stCard(`<h1>ลงทะเบียนคร
 async function stRegGo(){const v={code:$('#r1').value.trim(),pre:($$('input[name=r2]').find(i=>i.checked)||{}).value||'',first:$('#r3').value.trim().replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง)\s*/,''),last:$('#r4').value.trim(),cls:$('#r5').value},a=$('#p1').value,b=$('#p2').value;
   if(!v.code)return stErr('กรอกรหัสนักเรียน');if(!v.pre)return stErr('เลือก เด็กชาย หรือ เด็กหญิง');if(!v.first||!v.last)return stErr('กรอกชื่อและนามสกุล');if(!v.cls)return stErr('เลือกชั้นเรียน');
   if(!/^\d{4}$/.test(a))return stErr('PIN ต้องเป็นตัวเลข 4 หลัก');if(a!==b){$('#p2').value='';return stErr('PIN 2 ช่องไม่ตรงกัน ลองพิมพ์ช่องที่ 2 ใหม่')}
-  if(SBUSY)return;SBUSY=1;try{const j=await sq('POST','register',{...v,pin:a});stSave(j.token);toast('ลงทะเบียนแล้ว ยินดีต้อนรับสู่ห้องลูกเสือ!');stBoot()}
+  if(SBUSY)return;SBUSY=1;try{const j=await sq('POST','register',{...v,pin:a});stSave(j.token);toast(j.claimed?`พบชื่อของเราในทะเบียนแล้ว${j.patrol?' · อยู่'+j.patrol:''} ยินดีต้อนรับ!`:'ลงทะเบียนแล้ว ยินดีต้อนรับสู่ห้องลูกเสือ!');stBoot()}
   catch(e){if(e.j&&e.j.exists)return stLogin(e.message,v.code);stReg('',e.message,v)}finally{SBUSY=0}}
 const whoCard=()=>`<div class="who"><span class="av">${ic(SLK.ty=='c'?'cub':'scout')}</span><div><b>${esc(SLK.name)}</b><small>${esc([SLK.cls,SLK.unit,SLK.patrol].filter(Boolean).join(' · '))}</small></div></div>`;
 const pinIn=(id,ph,f)=>`<input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${ph}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4)${f?`;if(this.value.length==4)${f}`:''}" onkeydown="if(event.key=='Enter')${f||'0'}">`;

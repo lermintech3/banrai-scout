@@ -88,12 +88,14 @@ function imRows(R,src){R=R.filter(r=>r.some(v=>String(v).trim()));if(!R.length)r
   if(hi<0)map=IMK=='mb'?{code:0,full:1,cls:2,sex:3,patrol:4}:{full:0,spos:1,pos:2,qual:3,units:4,tel:5};
   const g=(r,k)=>map[k]==null?'':String(r[map[k]]||'').trim();
   IMR={src,rows:R.slice(hi+1).map(r=>{let name=g(r,'full');if(!name)name=(normPre(g(r,'pre'))+g(r,'fn')+(g(r,'ln')?' '+g(r,'ln'):'')).trim();else name=normPre(name);const o={name};Object.keys(map).forEach(k=>{if(!['full','pre','fn','ln'].includes(k))o[k]=g(r,k)});return o}).filter(o=>o.name)};imPrev()}
+// เทียบชื่อ: ไม่สนช่องว่าง และ เด็กชาย/ด.ช. เด็กหญิง/ด.ญ. ถือว่าเหมือนกัน (ใช้กันรายชื่อซ้ำเมื่อไม่มีรหัสนักเรียน)
+const nmK=s=>normPre(String(s||'')).replace(/[\s\u00a0]/g,'');
 const unitsOf=s=>[...new Set(String(s||'').split(/[,،/;]+|\s+และ\s+/).map(x=>x.trim()).filter(Boolean).map(x=>autoU(normCls(x))||(units().find(u=>u.name==x)||{}).id).filter(Boolean))];
 function imPlan(){if(!IMR)return[];if(IMK=='ld')return IMR.rows.map(o=>{const ex=LDS().find(l=>l.name.replace(/\s/g,'')==o.name.replace(/\s/g,'')),U=unitsOf(o.units);
     return{st:ex?'up':'new',x:{...(ex||{}),id:ex?ex.id:uid(),name:o.name,spos:o.spos||(ex&&ex.spos)||'ผู้กำกับลูกเสือ',pos:o.pos||(ex&&ex.pos)||'',qual:o.qual||(ex&&ex.qual)||'',tel:o.tel||(ex&&ex.tel)||'',units:U.length?U:((ex&&ex.units)||[])},why:o.units&&!U.length?'ไม่พบกองของ “'+o.units+'”':''}});
-  const sel=($('#imu')||{}).value||'auto',seen={};return IMR.rows.map(o=>{const cls=normCls(o.cls),ex=o.code&&D.mb.find(m=>m.code==o.code),unit=sel=='auto'?autoU(cls):sel,dup=o.code&&seen[o.code];if(o.code)seen[o.code]=1;
+  const sel=($('#imu')||{}).value||'auto',seen={};return IMR.rows.map(o=>{const cls=normCls(o.cls),nk=nmK(o.name),ex=(o.code&&D.mb.find(m=>m.code==o.code))||D.mb.find(m=>!isG(m)&&nmK(m.name)==nk&&(!o.code||!m.code))||null,unit=sel=='auto'?autoU(cls):sel,k=o.code||nk,dup=seen[k];seen[k]=1;
     const role=/รอง/.test(o.role)?'รองนายหมู่':/นาย/.test(o.role)?'นายหมู่':o.role?'ลูกหมู่':'';
-    return{st:dup?'skip':ex?'up':'new',why:dup?'รหัสซ้ำในไฟล์':!unit&&!(ex&&ex.unit)?'ไม่พบกองของชั้น '+(cls||'-'):'',x:{...(ex||{role:'ลูกหมู่'}),id:ex?ex.id:uid(),code:o.code||(ex&&ex.code)||'',name:o.name,cls:cls||(ex&&ex.cls)||'',sex:normSex(o.sex,o.name),unit:unit||(ex&&ex.unit)||'',patrol:o.patrol||(ex&&ex.patrol)||'',role:role||(ex&&ex.role)||'ลูกหมู่'}}})}
+    return{st:dup?'skip':ex?'up':'new',why:dup?(o.code?'รหัสซ้ำในไฟล์':'ชื่อซ้ำในไฟล์'):!unit&&!(ex&&ex.unit)?'ไม่พบกองของชั้น '+(cls||'-'):'',x:{...(ex||{role:'ลูกหมู่'}),id:ex?ex.id:uid(),code:o.code||(ex&&ex.code)||'',name:o.name,cls:cls||(ex&&ex.cls)||'',sex:normSex(o.sex,o.name),unit:unit||(ex&&ex.unit)||'',patrol:o.patrol||(ex&&ex.patrol)||'',role:role||(ex&&ex.role)||'ลูกหมู่'}}})}
 function imPrev(){const P=imPlan(),e=$('#imv');if(!e||!IMR)return;const n=P.filter(p=>p.st=='new').length,u=P.filter(p=>p.st=='up').length,s=P.filter(p=>p.st=='skip').length,ld=IMK=='ld';
   e.innerHTML=`<div class="card"><div class="ab"><h3 style="margin:0">${ic('search')} 4. ตรวจสอบก่อนนำเข้า <small class="mu-t">· ${esc(IMR.src)}</small></h3><span class="pfb"><span class="bd ok">ใหม่ ${n}</span><span class="bd wn">อัปเดต ${u}</span>${s?`<span class="bd bad">ข้าม ${s}</span>`:''}</span></div>
   <div class="wrap imtb"><table class="tb"><thead><tr><th class="c">ที่</th><th>สถานะ</th>${ld?'<th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>วุฒิ</th><th>กองที่รับผิดชอบ</th><th>โทร</th>':'<th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>เพศ</th><th>กอง</th><th>หมู่</th><th>ตำแหน่ง</th>'}</tr></thead><tbody>${P.map((p,i)=>{const x=p.x;return `<tr><td class="c">${i+1}</td><td><span class="bd ${p.st=='new'?'ok':p.st=='up'?'wn':'bad'}">${p.st=='new'?'ใหม่':p.st=='up'?'อัปเดต':'ข้าม'}</span>${p.why?`<br><small class="err">${esc(p.why)}</small>`:''}</td>`+
@@ -102,4 +104,8 @@ function imPrev(){const P=imPlan(),e=$('#imv');if(!e||!IMR)return;const n=P.filt
   <div class="savebar"><button class="btn big" onclick="imGo()" ${n+u?'':'disabled'}>${ic('ok','sm')} นำเข้า ${n+u} รายการ</button></div></div>`}
 async function imGo(){const P=imPlan().filter(p=>p.st!='skip');if(!P.length)return;
   if(IMK=='ld'){const L=[...LDS()];P.forEach(p=>{const i=L.findIndex(l=>l.id==p.x.id);i<0?L.push(p.x):L[i]=p.x});if(await saveLds(ldSort(L))){toast(`นำเข้าผู้กำกับ ${P.length} คนแล้ว`);go('un',1)}return}
-  if(await put('mb',P.map(p=>p.x))){toast(`นำเข้าลูกเสือ ${P.length} คนแล้ว`);const u=P.map(p=>p.x.unit).find(Boolean);if(u)CU=u;go('mb',1)}}
+  if(await put('mb',P.map(p=>p.x))){toast(`นำเข้าลูกเสือ ${P.length} คนแล้ว`);
+    // ชื่อหมู่ในไฟล์ → เพิ่มเข้ารายชื่อหมู่ของกอง (ผู้ดูแล) ให้เลือก/ลากวางได้ทันที
+    if(ADM()){const by={};P.forEach(p=>{if(p.x.unit&&p.x.patrol)(by[p.x.unit]=by[p.x.unit]||[]).push(p.x.patrol)});
+      const up=Object.entries(by).map(([id,L])=>{const u=uOf(id);if(!u)return null;const cur=Array.isArray(u.patrols)?u.patrols:[],add=[...new Set(L)].filter(x=>!cur.includes(x));return add.length?{...u,patrols:[...cur,...add]}:null}).filter(Boolean);
+      if(up.length)await put('un',up)}const u=P.map(p=>p.x.unit).find(Boolean);if(u)CU=u;go('mb',1)}}
