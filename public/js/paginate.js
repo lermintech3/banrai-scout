@@ -52,5 +52,7 @@ async function pgRender(P,html,meta){const seq=++PGSEQ;P.className='pages';P.inn
   P.innerHTML=L.map((h,i)=>`<div class="sheet" data-p="${i+1}">${i?`<div class="spn">- ${th(String(i+1))} -</div>`:''}<div class="paper pbody">${h}</div>
     <div class="sft"><span>${esc(meta.title||'')} · ${esc(D.cfg.school||'')}</span><span>พิมพ์ ${th(dt)} · หน้า ${th(String(i+1))}/${th(String(n))}</span></div></div>`).join('');
   const c=$('#pgc');if(c)c.textContent=`${n} หน้า`;window.__pages=n;pgFit(P)}
-function pgFit(P){P=P||$('#pp');if(!P||!P.parentElement)return;const w=P.parentElement.clientWidth,k=Math.min(1,(w-4)/(210*MM));P.style.zoom=k<1?k:''}
+// มือถือ: ย่อทั้งชุดหน้าด้วย transform (เส้นตารางคมเท่ากันทุกเส้น) แล้วตั้งความสูงกล่องให้พอดี
+function pgFit(P){P=P||$('#pp');const W=P&&P.parentElement;if(!W)return;P.style.transform='';W.style.height='';W.classList.remove('pgfit');
+  const k=Math.min(1,(W.clientWidth-4)/(210*MM+8));if(k<1){P.style.transformOrigin='top left';P.style.width=(210*MM+8)+'px';P.style.transform=`scale(${k})`;W.classList.add('pgfit');W.style.height=Math.ceil(P.scrollHeight*k)+'px'}else{P.style.width='';P.style.transformOrigin=''}}
 addEventListener('resize',()=>{const P=$('#pp.pages');if(P)pgFit(P)});

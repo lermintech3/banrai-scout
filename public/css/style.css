@@ -501,3 +501,22 @@ body.pbdrag,body.pbdrag *{cursor:grabbing!important;user-select:none}
 .pbody .pth{font-size:17pt;margin:10pt 0 2pt}.pbody .sg{margin-top:24pt;line-height:1.5}.pbody .s6{margin-top:8pt}
 .pbody .pgh td{background:#F2F2F2!important}.pbody .pgh i{font-style:normal;color:#444}
 @media(max-width:900px){.sheetwrap{overflow:hidden}}
+/* ---------- ตารางรายงานแบบวิชาการ (ทุกเส้นมีบทบาทชัด หนา-บางสม่ำเสมอ) ----------
+   กรอบนอก + เส้นใต้หัวตาราง = เส้นหลัก 1.5 pt สีเข้ม · เส้นภายใน = 0.75 pt สีเทาอ่อน · แถวหัวหมู่/แถวรวม = 0.75 pt สีเข้ม
+   (ความหนาเป็นจำนวนเต็มพิกเซลที่ 96 dpi: 2px/1px → ทุกเส้นคมเท่ากันทั้งบนจอ PDF และกระดาษ) */
+.pbody .pt{--rl:1.5pt solid #23272E;--rm:.75pt solid #50555D;--rs:.75pt solid #B4B9C0;border-collapse:collapse;border:var(--rl);margin:6pt 0 8pt;line-height:1.3;color:#111}
+.pbody .pt th,.pbody .pt td{border:var(--rs);padding:2.2pt 6pt;vertical-align:middle}
+.pbody .pt>thead th{background:#EEF0F3;color:#111;font-weight:700;text-align:center;border-top:var(--rl);border-bottom:var(--rl);padding:3pt 6pt}
+.pbody .pt>tbody:first-of-type>tr:first-child>*{border-top:var(--rl)}
+.pbody .pt tr>*:first-child{border-left:var(--rl)}.pbody .pt tr>*:last-child{border-right:var(--rl)}
+.pbody .pt>tbody:last-of-type>tr:last-child>*{border-bottom:var(--rl)}
+.pbody .pt tbody th{background:#F4F5F7;font-weight:700}
+.pbody .pt:not(.inf):not(.pgi) tbody tr:last-child>th{border-top:var(--rm)}
+.pbody .pt .pgh td{background:#F4F5F7!important;border-top:var(--rm);border-bottom:var(--rm);font-weight:400}.pbody .pt .pgh b{font-weight:700}
+.pbody .pt.inf th,.pbody .pt.pgi th{background:#F4F5F7;text-align:left;white-space:nowrap}
+.pbody .pt.xs th,.pbody .pt.xs td{padding:1pt 3pt}
+/* หัวเอกสาร */
+.pbody .ph{margin-bottom:12pt}.pbody .ph h2{letter-spacing:.2pt}
+.pbody .sg{margin-top:26pt}
+/* ย่อหน้ากระดาษบนจอด้วย transform (เส้นไม่เพี้ยนเหมือน zoom) */
+.pgfit{overflow:hidden}
