@@ -588,3 +588,10 @@ body.pbdrag,body.pbdrag *{cursor:grabbing!important;user-select:none}
 .knyt a{text-decoration:none}
 .knimg{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.knimgb{flex:0 0 220px;max-width:100%;background:#FFF8EE;border-radius:14px;padding:6px}.knimg .sub{flex:1;min-width:180px;margin:0;font-size:16px}
 .k3{filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+/* ภาพถ่ายเงื่อน (Wikimedia Commons) + ภาพ 3 มิติสำรอง */
+.kph{display:block;width:100%;height:100%}.kph img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}.kph .kfb{display:none}.kph.fb img{display:none}.kph.fb .kfb{display:block}
+.kni2 .knpic{background:#fff;border:1px solid #EEF0F7}.kni2 .knpic .kph img{object-fit:cover}
+.knphoto{margin:0;padding:0!important;background:#fff!important;border:1px solid #EEF0F7;overflow:hidden}.knphoto .kph{aspect-ratio:3/2}.knphoto figcaption{font-size:11.5px;color:#7A809E;padding:5px 10px;border-top:1px solid #EEF0F7;line-height:1.4}.knphoto figcaption a{color:inherit}
+.knqp .kph{aspect-ratio:3/2;border-radius:12px;overflow:hidden}
+.k3b{background:#F6F7FF}
+#knart:fullscreen .knphoto{flex-basis:46vw}#knart:fullscreen .knphoto figcaption{font-size:14px}

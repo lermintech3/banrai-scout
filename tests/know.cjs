@@ -13,7 +13,7 @@ async function run(){
   const tS=await reg('8001','ภูผา','ป.5'),tC=await reg('8002','น้ำใส','ป.2');
   br=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
   const ctx=async(mobile,token)=>{const c=await br.newContext(mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'th-TH'}:{viewport:{width:1280,height:900},locale:'th-TH'});
-    await c.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());if(token)await c.addInitScript(t=>{if(!sessionStorage.getItem('_s')){localStorage.setItem('sttok',t);sessionStorage.setItem('_s','1')}},token);
+    await c.route(/fonts\.(googleapis|gstatic)\.com|upload\.wikimedia\.org/,r=>r.abort());if(token)await c.addInitScript(t=>{if(!sessionStorage.getItem('_s')){localStorage.setItem('sttok',t);sessionStorage.setItem('_s','1')}},token);
     const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()=='error'&&!/Failed to load resource/.test(m.text()))errors.push(m.text())});return p};
   // ---------- นักเรียนสามัญ (มือถือ) ----------
   const s=await ctx(true,tS);await s.goto(U+'/');await s.waitForSelector('.shero');
@@ -35,10 +35,14 @@ async function run(){
   // เงื่อนเชือก: มีภาพ วิธีผูก ลิงก์วิดีโอ · อ่านแล้วถูกนับ
   await s.click('.knbar button:has-text("คำปฏิญาณ")');await s.click('.knbar button:has-text("หมวดทั้งหมด")');await s.click('.knc:has-text("เงื่อนเชือก")');
   assert.equal(await s.locator('.kni2').count(),7);await s.click('.kni2:has-text("เงื่อนบ่วงสายธนู")');await s.waitForSelector('.knah .kart');
-  assert((await s.textContent('#knart')).includes('กระต่าย'));assert(await s.isVisible('.knwarn'));assert((await s.getAttribute('.knyt a','href')).startsWith('https://www.youtube.com/results?search_query='));
+  assert((await s.textContent('#knart')).includes('กระต่าย'));
+  // ภาพถ่ายจาก Wikimedia Commons พร้อมเครดิต · โหลดไม่ได้ → ใช้ภาพ 3 มิติแทน
+  const cap=await s.textContent('.knphoto figcaption');assert(cap.includes('USCG PTC Developer')&&cap.includes('Wikimedia Commons')&&cap.includes('CC BY-SA 4.0'),cap);
+  assert((await s.getAttribute('.knphoto img','src')).startsWith('https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Knot-bowline-ABoK_1010-USCG.jpg/960px-'));
+  await s.waitForSelector('.knphoto .kph.fb');assert(await s.isVisible('.knphoto .kfb .kart'));assert(await s.isVisible('.k3b .kart'));assert(await s.isVisible('.knwarn'));assert((await s.getAttribute('.knyt a','href')).startsWith('https://www.youtube.com/results?search_query='));
   await s.screenshot({path:path.join(SHOTS,'n04_knot.png'),fullPage:true});
   const rd=await s.evaluate(()=>Object.keys(knP().read));assert(rd.includes('kt-bowline')&&rd.includes('pr-s'));
-  log('เงื่อนเชือก 7 แบบ: ภาพประกอบ ใช้ทำอะไร วิธีผูก ข้อควรระวัง ลิงก์วิดีโอ · จำว่าอ่านเรื่องไหนแล้ว');
+  log('เงื่อนเชือก 7 แบบ: ภาพถ่ายจริง (Wikimedia Commons) พร้อมเครดิต · ออฟไลน์ใช้ภาพ 3 มิติแทน · ภาพประกอบ ใช้ทำอะไร วิธีผูก ข้อควรระวัง ลิงก์วิดีโอ · จำว่าอ่านเรื่องไหนแล้ว');
   // ทดสอบความรู้ 10 ข้อ
   await s.evaluate(()=>knQuiz());await s.waitForSelector('.knop');let ok=0;
   for(let i=0;i<10;i++){const a=await s.evaluate(()=>KNS.quiz.Q[KNS.quiz.i].a);const opts=await s.$$eval('.knop button',x=>x.map(e=>e.textContent));assert(opts.includes(a),'ตัวเลือกต้องมีคำตอบที่ถูก');assert.equal(new Set(opts).size,opts.length,'ตัวเลือกซ้ำ');

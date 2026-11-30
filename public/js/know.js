@@ -6,6 +6,13 @@ const KNC=[['pr','คำปฏิญาณ กฎ คติพจน์','scout'
   ['hs','ประวัติและวันสำคัญ','hist','#FF8A3D'],['dir','ทิศและเข็มทิศ','target','#8B5CF6'],['fa','ปฐมพยาบาลเบื้องต้น','heart','#E5484D'],['my','บทความจากครู','book','#2FBF6A']];
 const KLV={'':'ทุกประเภท',c:'ลูกเสือสำรอง',s:'ลูกเสือสามัญ'};
 const KYT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+// ภาพถ่ายเงื่อนจริงจาก Wikimedia Commons (ใช้ตามสัญญาอนุญาต พร้อมเครดิตผู้ถ่ายใต้ภาพ) · โหลดไม่ได้ (ออฟไลน์) จะแสดงภาพจำลอง 3 มิติแทน
+const KLIC={'by-sa/4.0':'CC BY-SA 4.0','by-sa/3.0':'CC BY-SA 3.0',pd:'สาธารณสมบัติ'};
+const kwmSrc=(ph,w)=>{const f=encodeURIComponent(ph.f);return ph.w&&w>=ph.w?`https://upload.wikimedia.org/wikipedia/commons/${ph.h}/${f}`:`https://upload.wikimedia.org/wikipedia/commons/thumb/${ph.h}/${f}/${w}px-${f}`};
+const kwmPage=ph=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(ph.f);
+const kwmCred=ph=>`ภาพ: <a href="${kwmPage(ph)}" target="_blank" rel="noopener">${esc(ph.by)} / Wikimedia Commons</a> · ${ph.lic=='pd'?'สาธารณสมบัติ':`<a href="https://creativecommons.org/licenses/${ph.lic}/deed.th" target="_blank" rel="noopener">${KLIC[ph.lic]}</a>`}`;
+// รูปเงื่อน: ภาพถ่ายจริง ถ้าโหลดไม่ได้ใช้ภาพ 3 มิติ
+const kwmImg=(a,w)=>a.ph?`<span class="kph"><img src="${kwmSrc(a.ph,w)}" alt="${esc(a.t)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('fb')"><span class="kfb">${a.pic?a.pic():''}</span></span>`:(a.pic?a.pic():'');
 const KN=[
  // ===== คำปฏิญาณ กฎ คติพจน์ =====
  {id:'pr-s',cat:'pr',lv:'s',t:'คำปฏิญาณและกฎของลูกเสือสามัญ',sub:'คำปฏิญาณ 3 ข้อ · กฎ 10 ข้อ · คติพจน์',pic:()=>KART.hand(3),b:[
@@ -23,32 +30,32 @@ const KN=[
   {tbl:[['ประเภท','ชั้นเรียน','คติพจน์'],['ลูกเสือสำรอง','ประถมศึกษาปีที่ 1–3','ทำดีที่สุด (Do Our Best)'],['ลูกเสือสามัญ','ประถมศึกษาปีที่ 4–6','จงเตรียมพร้อม (Be Prepared)'],['ลูกเสือสามัญรุ่นใหญ่','มัธยมศึกษาปีที่ 1–3','มองไกล (Look Wide)'],['ลูกเสือวิสามัญ','มัธยมปลาย/อาชีวศึกษา','บริการ (Service)']]},
   {p:'ลูกเสือหญิงเรียกว่า “เนตรนารี” ใช้คำปฏิญาณ กฎ และคติพจน์เดียวกับลูกเสือประเภทเดียวกัน'}]},
  // ===== เงื่อนเชือก =====
- {id:'kt-reef',cat:'kt',lv:'',t:'เงื่อนพิรอด',en:'Reef Knot',sub:'ต่อเชือก 2 เส้นที่ขนาดเท่ากัน',pic:()=>KART.knot('reef'),b:[
+ {id:'kt-reef',cat:'kt',ph:{f:'Knot-square-ABoK_1204-USCG.jpg',h:'2/27',by:'USCG PTC Developer',lic:'by-sa/4.0'},lv:'',t:'เงื่อนพิรอด',en:'Reef Knot',sub:'ต่อเชือก 2 เส้นที่ขนาดเท่ากัน',pic:()=>KART.knot('reef'),b:[
   {h:'ใช้ทำอะไร',ul:['ต่อเชือก 2 เส้นที่ขนาดและชนิดเดียวกัน','ผูกผ้าพันแผล ผ้าคล้องแขน ผูกห่อของ','ผูกชายผ้าพันคอ']},
   {h:'วิธีผูก',ol:['จับปลายเชือกไว้มือละข้าง','เอาปลายขวาทับปลายซ้าย แล้วพันลอดลงไป 1 รอบ','เอาปลายที่ตอนนี้อยู่ทางซ้ายทับปลายทางขวา แล้วพันลอดอีก 1 รอบ','ดึงปลายทั้งสองให้แน่น ปลายเชือกแต่ละเส้นจะออกมาข้างเดียวกับตัวเชือกของมัน']},
   {tip:'ท่องไว้ว่า “ขวาทับซ้าย ซ้ายทับขวา” ถ้าทับผิดข้างจะได้เงื่อนที่ลื่นหลุดง่าย'},{warn:'ไม่ใช้ต่อเชือกต่างขนาด และไม่ใช้กับงานที่ต้องรับน้ำหนักมาก เพราะอาจลื่นหลุด'},{yt:'วิธีผูกเงื่อนพิรอด ลูกเสือ'}]},
- {id:'kt-sheet',cat:'kt',lv:'',t:'เงื่อนขัดสมาธิ',en:'Sheet Bend',sub:'ต่อเชือกต่างขนาดหรือต่างชนิด',pic:()=>KART.knot('sheet'),b:[
+ {id:'kt-sheet',cat:'kt',ph:{f:'Sheet_Bend_-_ABoK_1431_-_USCG.jpg',h:'a/a7',by:'USCG PTC Developer',lic:'by-sa/4.0'},lv:'',t:'เงื่อนขัดสมาธิ',en:'Sheet Bend',sub:'ต่อเชือกต่างขนาดหรือต่างชนิด',pic:()=>KART.knot('sheet'),b:[
   {h:'ใช้ทำอะไร',ul:['ต่อเชือก 2 เส้นที่ขนาดต่างกัน หรือคนละชนิด','ต่อเชือกเข้ากับมุมผ้าใบหรือผ้าเต็นท์']},
   {h:'วิธีผูก',ol:['พับปลายเชือกเส้นใหญ่ให้เป็นบ่วง','สอดปลายเชือกเส้นเล็กขึ้นในบ่วงจากด้านล่าง','อ้อมไปด้านหลังบ่วงให้รอบทั้งสองขา','สอดปลายเส้นเล็กลอดใต้ตัวเอง (ไม่ลอดบ่วง)','ดึงเชือกทั้งสองเส้นให้แน่น']},
   {tip:'ถ้าเชือกลื่น ให้อ้อมสองรอบก่อนสอดลอด เรียกว่า “ขัดสมาธิสองชั้น” จะแน่นกว่า'},{yt:'วิธีผูกเงื่อนขัดสมาธิ ลูกเสือ'}]},
- {id:'kt-bowline',cat:'kt',lv:'',t:'เงื่อนบ่วงสายธนู',en:'Bowline',sub:'ทำบ่วงที่ไม่รูดรัด แก้ง่าย',pic:()=>KART.knot('bowline'),b:[
+ {id:'kt-bowline',cat:'kt',ph:{f:'Knot-bowline-ABoK_1010-USCG.jpg',h:'7/78',by:'USCG PTC Developer',lic:'by-sa/4.0'},lv:'',t:'เงื่อนบ่วงสายธนู',en:'Bowline',sub:'ทำบ่วงที่ไม่รูดรัด แก้ง่าย',pic:()=>KART.knot('bowline'),b:[
   {h:'ใช้ทำอะไร',ul:['ทำบ่วงคล้องเสา หลัก หรือห่วง','ใช้เป็นบ่วงช่วยดึงคน เพราะบ่วงไม่รูดเข้ามารัด','ผูกแล้วแก้ออกง่าย แม้ถูกดึงแรงมาแล้ว']},
   {img:'bowlinemn',cap:'ภาพช่วยจำ: ปลายเชือก (กระต่าย) โผล่ขึ้นจากรู วิ่งอ้อมหลังต้นไม้ แล้วกลับลงรูเดิม'},
   {h:'วิธีผูก (กระต่าย รู ต้นไม้)',ol:['ทำบ่วงเล็กบนเชือก เรียกว่า “รู” เชือกส่วนยาวด้านบนคือ “ต้นไม้”','ปลายเชือก (กระต่าย) โผล่ขึ้นมาจากรู','กระต่ายวิ่งอ้อมหลังต้นไม้','กระต่ายกลับลงรูเดิม','จับปลายเชือกกับบ่วงไว้ แล้วดึงต้นไม้ให้แน่น']},
   {warn:'ฝึกผูกกับเสา เก้าอี้ หรือหมอนเท่านั้น ห้ามคล้องคอหรือคล้องตัวเพื่อน ถ้าไม่มีครูดูแล'},{yt:'วิธีผูกเงื่อนบ่วงสายธนู ลูกเสือ'}]},
- {id:'kt-clove',cat:'kt',lv:'',t:'เงื่อนตะกรุดเบ็ด',en:'Clove Hitch',sub:'ผูกเชือกกับเสาหรือหลัก',pic:()=>KART.knot('clove'),b:[
+ {id:'kt-clove',cat:'kt',ph:{f:'Clove_Hitch_-_ABoK_11_-_USCG.jpg',h:'1/1f',by:'USCG PTC Developer',lic:'by-sa/4.0'},lv:'',t:'เงื่อนตะกรุดเบ็ด',en:'Clove Hitch',sub:'ผูกเชือกกับเสาหรือหลัก',pic:()=>KART.knot('clove'),b:[
   {h:'ใช้ทำอะไร',ul:['ผูกเชือกกับเสา หลัก หรือราว','ใช้เริ่มต้นและจบการผูกแน่น เช่น ทำเสาธง ชั้นวางของในค่าย','ผูกเรือกับหลักแบบชั่วคราว']},
   {h:'วิธีผูก',ol:['พันเชือกรอบเสา 1 รอบ','พันรอบที่ 2 ให้ทับเส้นแรกเป็นรูปกากบาท','สอดปลายเชือกลอดใต้รอบที่ 2','ดึงปลายทั้งสองข้างให้แน่น ปลายจะออกคนละทาง']},
   {tip:'ถ้าเสามีปลายด้านบนเปิด ทำบ่วง 2 บ่วงซ้อนกันแล้วสวมลงไปก็ได้ เร็วมาก'},{yt:'วิธีผูกเงื่อนตะกรุดเบ็ด ลูกเสือ'}]},
- {id:'kt-timber',cat:'kt',lv:'',t:'เงื่อนผูกซุง',en:'Timber Hitch',sub:'ลากท่อนไม้ ยิ่งดึงยิ่งแน่น',pic:()=>KART.knot('timber'),b:[
+ {id:'kt-timber',cat:'kt',ph:{f:'Timber_Hitch_Final.jpg',h:'b/ba',by:'Chris 73',lic:'by-sa/3.0',w:407},lv:'',t:'เงื่อนผูกซุง',en:'Timber Hitch',sub:'ลากท่อนไม้ ยิ่งดึงยิ่งแน่น',pic:()=>KART.knot('timber'),b:[
   {h:'ใช้ทำอะไร',ul:['ผูกลากท่อนไม้ ไม้ไผ่ หรือมัดฟืน','ใช้เริ่มต้นการผูกแน่นแบบทแยง']},
   {h:'วิธีผูก',ol:['คล้องเชือกรอบท่อนไม้','พันปลายเชือกรอบตัวเชือกเอง 1 รอบ','บิดปลายเชือกพันกับตัวเองอีก 3 รอบ','ดึงตัวเชือกให้ตึง']},
   {tip:'ยิ่งดึงยิ่งแน่น แต่พอหย่อนเชือกก็แก้ออกได้ง่าย'},{yt:'วิธีผูกเงื่อนผูกซุง ลูกเสือ'}]},
- {id:'kt-shank',cat:'kt',lv:'',t:'เงื่อนผูกร่น',en:'Sheepshank',sub:'ย่อเชือกให้สั้นโดยไม่ต้องตัด',pic:()=>KART.knot('shank'),b:[
+ {id:'kt-shank',cat:'kt',ph:{f:'Sheepshank_knot.jpg',h:'4/4d',by:'Tom Murphy VII',lic:'by-sa/3.0'},lv:'',t:'เงื่อนผูกร่น',en:'Sheepshank',sub:'ย่อเชือกให้สั้นโดยไม่ต้องตัด',pic:()=>KART.knot('shank'),b:[
   {h:'ใช้ทำอะไร',ul:['ย่อเชือกที่ยาวเกินให้สั้นลงโดยไม่ต้องตัด','เก็บส่วนที่ชำรุดของเชือกไว้ตรงกลาง ไม่ให้รับแรงดึง']},
   {h:'วิธีผูก',ol:['พับเชือกเป็นรูปตัว S (เป็น 3 ทบ)','ทำบ่วงเล็กที่เชือกด้านหนึ่ง แล้วสวมคล้องปลายทบ','ทำแบบเดียวกันที่อีกด้าน','ดึงปลายทั้งสองให้ตึง']},
   {warn:'เงื่อนนี้อยู่ได้เมื่อเชือกตึงเท่านั้น ถ้าเชือกหย่อนจะหลุด'},{yt:'วิธีผูกเงื่อนผูกร่น ลูกเสือ'}]},
- {id:'kt-fish',cat:'kt',lv:'',t:'เงื่อนประมง',en:"Fisherman's Knot",sub:'ต่อเชือกเส้นเล็กหรือลื่น',pic:()=>KART.knot('fish'),b:[
+ {id:'kt-fish',cat:'kt',ph:{f:'Spierenstich.jpg',h:'9/9c',by:'Markus Bärlocher',lic:'pd'},lv:'',t:'เงื่อนประมง',en:"Fisherman's Knot",sub:'ต่อเชือกเส้นเล็กหรือลื่น',pic:()=>KART.knot('fish'),b:[
   {h:'ใช้ทำอะไร',ul:['ต่อเชือกเส้นเล็กหรือลื่น เช่น สายเอ็น ด้าย เชือกไนลอน','ต่อสายเบ็ดตกปลา']},
   {h:'วิธีผูก',ol:['วางปลายเชือก 2 เส้นให้ขนานกันแบบสวนทาง','เอาปลายเส้นแรกผูกเป็นปมรอบเส้นที่สอง','เอาปลายเส้นที่สองผูกเป็นปมรอบเส้นแรก','ดึงตัวเชือกทั้งสองเส้น ให้ปมเลื่อนมาชนกันพอดี']},
   {yt:'วิธีผูกเงื่อนประมง ลูกเสือ'}]},
@@ -100,7 +107,7 @@ const knMyLv=()=>knRole()=='s'&&typeof SME!='undefined'&&SME?(SME.me.ty||''):'';
 const knAll=()=>[...KN,...KNMY.filter(a=>+a.vis!==0).map(a=>({id:'my-'+a.id,cat:KNC.some(c=>c[0]==a.cat)?a.cat:'my',lv:a.lv||'',t:a.title,sub:a.who?'โดย '+a.who:'บทความจากครู',my:a,b:[...String(a.body||'').split(/\n{2,}/).filter(x=>x.trim()).map(p=>({p})),...(a.link?[{link:a.link}]:[])]}))];
 const knVis=a=>{const lv=KNS.lv;return !lv||!a.lv||a.lv==lv};
 const knCat=k=>KNC.find(c=>c[0]==k)||KNC[KNC.length-1];
-const knBox=a=>a.pic?a.pic():`<div class="knph" style="background:${knCat(a.cat)[3]}1A;color:${knCat(a.cat)[3]}">${ic(knCat(a.cat)[2])}</div>`;
+const knBox=a=>a.ph?kwmImg(a,330):a.pic?a.pic():`<div class="knph" style="background:${knCat(a.cat)[3]}1A;color:${knCat(a.cat)[3]}">${ic(knCat(a.cat)[2])}</div>`;
 // ---------- หน้าหลัก ----------
 function knHead(){const r=knRole(),p=knP(),L=knAll().filter(knVis),rd=L.filter(a=>p.read[a.id]).length;
   return `<div class="card knhero"><div><h2>${ic('book')} ความรู้ลูกเสือ</h2><p class="sub">${r=='s'?'อ่าน ท่องจำ และฝึกทำที่บ้าน แล้วไปลองทำจริงในชั่วโมงลูกเสือ':'คลังความรู้สำหรับสอน · พิมพ์ใบความรู้ หรือฉายขึ้นจอให้นักเรียนดูพร้อมกันได้'}</p>
@@ -138,8 +145,8 @@ function knArt(keep){const a=knAll().find(x=>x.id==KNS.id);if(!a){KNS.id='';retu
   const r=knRole(),[,ct,ci,cc]=knCat(a.cat),L=knAll().filter(x=>x.cat==a.cat&&knVis(x)),i=L.findIndex(x=>x.id==a.id),nx=L[i+1],pv=L[i-1];const y=scrollY;
   M(`<div class="ab knbar"><button class="btn ghost sm" onclick="KNS.id='';knR()">${ic('back','sm')} ${esc(ct)}</button><span class="knbt">
     ${r=='t'?`<button class="btn ghost sm" onclick="knBig()">${ic('dash','sm')} ฉายขึ้นจอ</button><button class="btn ghost sm" onclick="knPrint('${a.id}')">${ic('print','sm')} พิมพ์ใบความรู้</button>${a.cat=='kt'||a.cat=='pr'?`<button class="btn ghost sm" onclick="knMis('${a.id}')">${ic('flag','sm')} สร้างภารกิจ</button>`:''}${a.my?`<button class="btn ghost sm" onclick="knEd('${a.my.id}')">${ic('edit','sm')} แก้ไข</button>`:''}`:''}</span></div>
-   <div id="knart" class="knart"><div class="card knah" style="--kc:${cc}">${a.pic?`<div class="knbig">${a.pic()}</div>`:''}<div><small style="color:${cc}">${ic(ci,'sm')} ${esc(ct)}${a.lv?' · '+KLV[a.lv]:''}</small><h1>${esc(a.t)}</h1>${a.en?`<p class="mu-t" style="margin:0">${esc(a.en)}</p>`:''}<p class="sub">${esc(a.sub||'')}</p></div></div>
-   ${a.b.map((b,bi)=>knBlock(b,bi)).join('')}</div>
+   <div id="knart" class="knart"><div class="card knah" style="--kc:${cc}">${a.ph?`<figure class="knbig knphoto">${kwmImg(a,960)}<figcaption>${kwmCred(a.ph)}</figcaption></figure>`:a.pic?`<div class="knbig">${a.pic()}</div>`:''}<div><small style="color:${cc}">${ic(ci,'sm')} ${esc(ct)}${a.lv?' · '+KLV[a.lv]:''}</small><h1>${esc(a.t)}</h1>${a.en?`<p class="mu-t" style="margin:0">${esc(a.en)}</p>`:''}<p class="sub">${esc(a.sub||'')}</p></div></div>
+   ${a.ph&&a.pic?`<div class="card knimg"><div class="knimgb k3b">${a.pic()}</div><p class="sub"><b>ภาพจำลอง 3 มิติ</b><br>สีแดงกับสีน้ำเงินช่วยให้เห็นว่าเชือกเส้นไหนทับ เส้นไหนลอด</p></div>`:''}${a.b.map((b,bi)=>knBlock(b,bi)).join('')}</div>
    <div class="ab knnav">${pv?`<button class="btn ghost" onclick="KNS.id='${pv.id}';knR()">${ic('back','sm')} ${esc(pv.t)}</button>`:'<span></span>'}${nx?`<button class="btn" onclick="KNS.id='${nx.id}';knR()">${esc(nx.t)} ›</button>`:`<button class="btn" onclick="knQuiz()">${ic('quiz','sm')} ทดสอบความรู้</button>`}</div>`);
   if(keep)scrollTo(0,y);else scrollTo(0,0)}
 // ---------- ทดสอบความรู้ (สุ่ม 10 ข้อ จากเนื้อหาตามประเภทที่เลือก) ----------
@@ -151,7 +158,7 @@ function knBank(lv){const Q=[],law=KN.find(a=>a.id=='pr-s').b[1].items,pro=KN.fi
   if(lv!='s'){claw.forEach((s,i)=>Q.push({q:`กฎของลูกเสือสำรอง ข้อ ${i+1} คือข้อใด`,a:s,o:knOpt(s,[...claw,'ลูกเสือสำรองทำตามใจตนเอง','ลูกเสือสำรองเป็นผู้มัธยัสถ์'])}));cpro.forEach((s,i)=>Q.push({q:`คำปฏิญาณของลูกเสือสำรอง ข้อ ${i+1} คือข้อใด`,a:s,o:knOpt(s,[...cpro,'ข้าจะช่วยเหลือผู้อื่นทุกเมื่อ','ข้าจะปฏิบัติตามกฎของลูกเสือ'])}));
     Q.push({q:'คติพจน์ของลูกเสือสำรองคือข้อใด',a:'ทำดีที่สุด',o:knOpt('ทำดีที่สุด',['จงเตรียมพร้อม','มองไกล','บริการ'])},{q:'รหัสของลูกเสือสำรองชูกี่นิ้ว',a:'2 นิ้ว',o:['1 นิ้ว','2 นิ้ว','3 นิ้ว','4 นิ้ว']})}
   const K=KN.filter(a=>a.cat=='kt'),kn=K.map(a=>a.t);
-  K.forEach(a=>{Q.push({q:'ภาพนี้คือเงื่อนอะไร',pic:a.pic,a:a.t,o:knOpt(a.t,kn)});Q.push({q:`ถ้าต้องการ “${a.b[0].ul[0]}” ควรใช้เงื่อนใด`,a:a.t,o:knOpt(a.t,kn)})});
+  K.forEach(a=>{Q.push({q:'ภาพนี้คือเงื่อนอะไร',pic:()=>kwmImg(a,500),a:a.t,o:knOpt(a.t,kn)});Q.push({q:`ถ้าต้องการ “${a.b[0].ul[0]}” ควรใช้เงื่อนใด`,a:a.t,o:knOpt(a.t,kn)})});
   const D=KART.DIRS;D.forEach(([t,s])=>Q.push({q:`ทิศ “${s}” คือทิศใด`,a:t,o:knOpt(t,D.map(d=>d[0]))}));
   Q.push({q:'ลูกเสือไทยก่อตั้งขึ้นในวันใด',a:'1 กรกฎาคม พ.ศ. 2454',o:knOpt('1 กรกฎาคม พ.ศ. 2454',['25 พฤศจิกายน พ.ศ. 2454','1 กรกฎาคม พ.ศ. 2475','22 กุมภาพันธ์ พ.ศ. 2450'])},
     {q:'ใครคือผู้ให้กำเนิดลูกเสือโลก',a:'ลอร์ด เบเดน-โพเอลล์ (บี-พี)',o:knOpt('ลอร์ด เบเดน-โพเอลล์ (บี-พี)',['รัชกาลที่ 6','ลอร์ด เนลสัน','เซอร์ ไอแซก นิวตัน'])},
@@ -191,9 +198,9 @@ async function knMis(id){const a=KN.find(x=>x.id==id);if(!a)return;
   if(MODE!='api')return toast('ภารกิจใช้ได้เมื่อเชื่อมฐานข้อมูลแล้ว');await go('tw',0,'ms');ME={title:a.cat=='kt'?'ฝึกผูก'+a.t:'ท่อง'+a.t,body,units:[],stars:2,due:'',photo:1,active:1};if(TW&&$('#twc'))twR();scrollTo(0,0);toast('กรอกภารกิจให้แล้ว ตรวจสอบแล้วกดบันทึก')}
 function knBig(){const el=$('#knart');if(!el)return;document.body.classList.add('knshow');const x=()=>{document.body.classList.remove('knshow');document.removeEventListener('fullscreenchange',f)},f=()=>{if(!document.fullscreenElement)x()};
   if(el.requestFullscreen){el.requestFullscreen().then(()=>document.addEventListener('fullscreenchange',f)).catch(()=>{})}else{toast('กด Esc หรือแตะจอเพื่อออก');el.onclick=()=>{x();el.onclick=null}}}
-function knSheet(a){return `<table class="knfr"><thead><tr><td><div class="sp1"></div></td></tr></thead><tfoot><tr><td><div class="sp2"></div></td></tr></tfoot><tbody><tr><td><section class="knsh"><div class="knshh"><div>${a.pic?a.pic():''}</div><div><small>ใบความรู้ลูกเสือ · ${esc(knCat(a.cat)[1])}${a.lv?' · '+KLV[a.lv]:''}</small><h1>${esc(a.t)}</h1>${a.en?`<p>${esc(a.en)}</p>`:''}</div></div>
+function knSheet(a){return `<table class="knfr"><thead><tr><td><div class="sp1"></div></td></tr></thead><tfoot><tr><td><div class="sp2"></div></td></tr></tfoot><tbody><tr><td><section class="knsh"><div class="knshh"><div>${a.ph?kwmImg(a,500):a.pic?a.pic():''}</div><div><small>ใบความรู้ลูกเสือ · ${esc(knCat(a.cat)[1])}${a.lv?' · '+KLV[a.lv]:''}</small><h1>${esc(a.t)}</h1>${a.en?`<p>${esc(a.en)}</p>`:''}</div></div>
    ${a.b.map(b=>b.rec?`<div class="knsec"><h3>${esc(b.rec)}</h3>${b.head?`<p><b>${esc(b.head)}</b></p>`:''}<ol>${b.items.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:b.yt?'':knBlock(b,0)).join('')}
-   <p class="knshf">${esc((typeof D!='undefined'&&D.cfg&&D.cfg.school)||'')} · ความรู้ลูกเสือ</p></section></td></tr></tbody></table>`}
+   <p class="knshf">${esc((typeof D!='undefined'&&D.cfg&&D.cfg.school)||'')} · ความรู้ลูกเสือ${a.ph?' · '+kwmCred(a.ph).replace(/<[^>]+>/g,''):''}</p></section></td></tr></tbody></table>`}
 function knPrintGo(html){let w=$('#knp');if(!w){w=document.createElement('div');w.id='knp';document.body.appendChild(w)}w.innerHTML=html;document.body.classList.add('knprinting');
   const done=()=>{document.body.classList.remove('knprinting');w.innerHTML='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>print(),60)}
 function knPrint(id){const a=knAll().find(x=>x.id==id);if(a)knPrintGo(knSheet(a))}

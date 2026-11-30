@@ -52,3 +52,4 @@ body.knprinting #knp{display:block!important;padding:0 20mm 0 30mm}
 .knsh .kntip,.knsh .knwarn{font-size:15pt!important}.knsh .knst2 li::before{flex-basis:18pt;height:18pt;font-size:12pt;background:#1E4D3A!important}.knsh .knsec ul,.knsh .knsec ol{gap:0!important}
 .knshh h1{font-size:28pt!important}.knshh small{font-size:13pt!important}.knsh .knshf{font-size:12pt!important}
 .knsh .knmot{padding:2pt 0!important}.knsh .knmot b{font-size:22pt!important;margin:0}.knsh .knmot p{margin:2pt 0 0}#knp{min-height:0}
+.knsh .kph img{max-height:110pt;width:auto;max-width:150pt}.knsh .kfb{display:none}.knsh .kph.fb .kfb{display:block}
