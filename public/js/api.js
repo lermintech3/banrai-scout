@@ -9,7 +9,7 @@ const DEMO=location.protocol=='file:'||/[?&]demo\b/.test(location.search);
 const HD=()=>({'Content-Type':'application/json','x-app-password':PW,'x-mode':MD,'x-who':encodeURIComponent(WHO)});
 function fix(x){const c=DEFCFG(),g=x.cfg||{};D={...x,cfg:{...c,...g,rank:{...c.rank,...(g.rank||{})},badge:{...c.badge,...(g.badge||{})}}};KS.forEach(k=>D[k]=D[k]||[]);
   D.ss.forEach(s=>s.marks=s.marks||{});D.ac.forEach(a=>{a.mids=a.mids||[];a.info=a.info&&typeof a.info=='object'?a.info:{}});D.ph=Array.isArray(x.ph)?x.ph:[];
-  D.pend=x.pend||{s:0,g:0,r:0};D.pins=Array.isArray(x.pins)?x.pins:[];D.stars=x.stars&&typeof x.stars=='object'?x.stars:{}}
+  D.pend=x.pend||{s:0,g:0,r:0,n:0};D.pins=Array.isArray(x.pins)?x.pins:[];D.stars=x.stars&&typeof x.stars=='object'?x.stars:{}}
 async function load(){
   if(MODE=='local'){let x=null;try{x=JSON.parse(localStorage.getItem('brscout'))}catch(e){}fix(x||demoData());ROLE='admin';return true}
   let r;try{r=await fetch('/api/all',{headers:HD()})}catch(e){r=null}

@@ -14,7 +14,7 @@ async function go(v,nl,arg){
 // ปุ่มท้ายแถบเมนู
 function footBtns(L){$$('.fbtn').forEach(b=>b.remove());let at=$('#fm');L.forEach(([h,f])=>{const b=document.createElement('button');b.className='btn ghost fbtn';b.innerHTML=h;b.onclick=f;at.after(b);at=b})}
 // เมนู + ตัวเลขงานนักเรียนที่รอตรวจ
-const pendN=()=>{const p=D.pend||{};return(+p.s||0)+(+p.g||0)+(+p.r||0)};
+const pendN=()=>{const p=D.pend||{};return(+p.s||0)+(+p.g||0)+(+p.r||0)+(+p.n||0)};
 function navR(){const n=pendN();$('#nav').innerHTML=NAV.filter(x=>ADM()||x[0]!='set').map(x=>`<button class="${x[0]==V?'on':''}" onclick="go('${x[0]}')"><span>${ic(x[1])}</span>${x[2]}${x[0]=='tw'&&n?`<em class="nb" title="รอตรวจ/รอยืนยัน">${n}</em>`:''}</button>`).join('');
   const t=$('.top button');if(t)t.classList.toggle('dot',n>0)}
 // ---------- ตัวช่วยข้อมูล ----------

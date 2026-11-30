@@ -1,6 +1,6 @@
 // งานนักเรียน (ฝั่งครู): ตรวจงาน · ภารกิจ · แบบทดสอบ · ใบสมัครกิจกรรม · กระดานดาว — ข้อมูลจาก /api/tw/*
 let TW=null,TWT='rv',TWK='',TWU='',ME=null,QE=null,TWO={};
-const TWTAB=[['rv','inbox','ตรวจงาน'],['ms','flag','ภารกิจ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','star','กระดานดาว']];
+const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','star','กระดานดาว']];
 const PCL=['#4D7CFE','#FF6B8B','#22C3A6','#FF8A3D','#8B5CF6','#2FBF6A','#FFB020','#0EA5E9'];
 const SST={wait:['รอตรวจ','wn'],pass:['ผ่าน','ok'],back:['ส่งกลับแก้ไข','bad']};
 const stPill=s=>{const x=SST[s]||['-','mu'];return `<span class="bd ${x[1]}">${x[0]}</span>`};
@@ -13,10 +13,11 @@ async function tw(t){if(t)TWT=t;ME=QE=null;
   try{TW=await twq('GET','all')}catch(e){return $('#twb').innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p><button class="btn" onclick="tw()">ลองใหม่</button></div>`}
   twSync();twR()}
 // ตัวเลขรอตรวจบนเมนู
-function twSync(){D.pend={s:TW.sb.filter(x=>x.st=='wait').length,g:TW.gd.filter(x=>x.st=='wait').length,r:TW.rg.filter(x=>x.st=='wait').length};D.stars=Object.fromEntries(TW.st.map(x=>[x.mid,x.t]));navR()}
-function twR(){const c={rv:D.pend.s+D.pend.g,rg:D.pend.r};
+const nwTodo=()=>(TW.nw||[]).map(x=>D.mb.find(m=>m.id==x.mid)).filter(m=>m&&(!m.patrol||!uOf(m.unit)));
+function twSync(){D.pend={s:TW.sb.filter(x=>x.st=='wait').length,g:TW.gd.filter(x=>x.st=='wait').length,r:TW.rg.filter(x=>x.st=='wait').length,n:nwTodo().length};D.stars=Object.fromEntries(TW.st.map(x=>[x.mid,x.t]));navR()}
+function twR(){const c={rv:D.pend.s+D.pend.g,rg:D.pend.r,nw:D.pend.n};
   $('#twb').innerHTML=`<div class="tabs" role="tablist">${TWTAB.map(([k,i,t])=>`<button role="tab" class="${k==TWT?'on':''}" onclick="TWT='${k}';ME=QE=null;twR()">${ic(i,'sm')}<span>${t}</span>${c[k]?`<em class="nb">${c[k]}</em>`:''}</button>`).join('')}</div><div id="twc"></div>`;
-  ({rv:twRv,ms:twMs,qz:twQz,rg:twRg,bd:twBd})[TWT]();imgs()}
+  ({rv:twRv,nw:twNw,ms:twMs,qz:twQz,rg:twRg,bd:twBd})[TWT]();imgs()}
 const msOf=id=>TW.ms.find(x=>x.id==id);
 const who1=m=>{const u=uOf(m.unit);return `<b>${esc(m.name)}</b> <small class="mu-t">${esc(u?u.name:'ไม่มีกอง')}${m.patrol?' · '+esc(m.patrol):''}</small>`};
 const unitTxt=L=>!L||!L.length?'ทุกกอง':L.map(id=>(uOf(id)||{}).name||'(ลบแล้ว)').join(', ');
@@ -119,3 +120,19 @@ function twBd(){const S=Object.fromEntries(TW.st.map(x=>[x.mid,+x.t||0]));
 // แถบดาวรายหมู่ (ใช้ร่วมกับฝั่งนักเรียน)
 function pBoard(title,L,mine){L=[...L].sort((a,b)=>b.t-a.t||byTh(a.p,b.p));const mx=Math.max(1,...L.map(x=>x.t)),tot=L.reduce((a,x)=>a+x.t,0);
   return `<div class="ab"><h3 style="margin:0">${ic('star')} ${esc(title)}</h3><span class="bd gd">รวม ${tot} ดาว</span></div>${L.length?L.map((x,i)=>`<div class="pb ${mine!=null&&x.p==(mine||'ยังไม่มีหมู่')?'me':''}"><span class="pf" style="--c:${PCL[i%PCL.length]}"></span><div class="pbn"><b>${esc(x.p||'ยังไม่มีหมู่')}</b><small>${x.n} คน${mine!=null&&x.p==(mine||'ยังไม่มีหมู่')?' · หมู่ของเรา':''}</small></div><div class="pbb"><i style="width:${Math.round(x.t/mx*100)}%;background:${PCL[i%PCL.length]}"></i></div><b class="pbt">${ic('star','sm')} ${x.t}</b></div>`).join(''):'<p class="sub">ยังไม่มีลูกเสือในกอง</p>'}`}
+
+// ---------- นักเรียนที่ลงทะเบียนเอง: ครูจัดกอง/หมู่ ----------
+function twNw(){const L=(TW.nw||[]).map(x=>({x,m:D.mb.find(m=>m.id==x.mid)})).filter(o=>o.m),todo=L.filter(o=>!o.m.patrol||!uOf(o.m.unit));
+  $('#twc').innerHTML=`<p class="note" style="margin:0 0 14px">นักเรียนที่ลงทะเบียนเองในห้องลูกเสือ เข้าใช้งานได้ทันที · ครูจัดกองและหมู่ให้ตรงนี้ (เลือกแล้วบันทึกทันที) · แก้ชื่อ/รหัสได้ที่ ทะเบียนลูกเสือ${ADM()?'':' · ลบรายชื่อได้เฉพาะผู้ดูแล'}</p>
+  ${units().length?'':`<p class="note warn">${ic('warn','sm')} ยังไม่มีกองลูกเสือ — ผู้ดูแลสร้างกองได้ที่เมนู กองและผู้กำกับ (ปุ่ม “สร้างกองตามชั้น ป.1–ป.6”) แล้วนักเรียนจะถูกจัดเข้ากองตามชั้นให้อัตโนมัติ</p>`}
+  ${L.length?`<div class="card"><div class="ab"><h3 style="margin:0">${ic('kid')} ลงทะเบียนเอง ${L.length} คน</h3>${todo.length?`<span class="bd wn">ยังไม่ได้จัดหมู่ ${todo.length} คน</span>`:'<span class="bd ok">จัดครบแล้ว</span>'}</div>
+   <div class="wrap"><table class="tb nwt"><thead><tr><th>ชื่อ-สกุล</th><th>รหัส</th><th>ชั้น</th><th>กอง</th><th>หมู่</th><th></th></tr></thead><tbody>${L.map(o=>({...o,q:!o.m.patrol||!uOf(o.m.unit)?0:1})).sort((a,b)=>a.q-b.q||String(b.x.updated).localeCompare(String(a.x.updated))).map(({x,m})=>{const u=uOf(m.unit),ty=u?u.ty:(+String(m.cls).replace(/\D/g,'').slice(0,1)<=3?'c':'s'),au=u?m.unit:autoU(m.cls);
+    return `<tr class="${!m.patrol||!u?'nwq':''}"><td data-l=""><b>${esc(m.name)}</b><br><small class="mu-t">ลงทะเบียน ${esc(x.updated)}</small></td><td data-l="รหัส">${esc(m.code)}</td><td data-l="ชั้น">${esc(m.cls)}</td>
+     <td data-l="กอง"><select class="mini" onchange="nwSet('${m.id}','unit',this.value)"><option value="">— เลือกกอง —</option>${opts(units().map(z=>[z.id,z.name]),u?m.unit:au)}</select></td>
+     <td data-l="หมู่"><select class="mini" onchange="nwSet('${m.id}','patrol',this.value)"><option value="">— เลือกหมู่ —</option>${opts([...new Set([...(PATROLS[ty]||[]),...(m.patrol?[m.patrol]:[])])],m.patrol)}</select></td>
+     <td style="white-space:nowrap">${ADM()?`<button class="btn sm ghost red" onclick="nwDel('${m.id}')">${ic('del','sm')} ลบ</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`
+   :`<div class="card empty">${art('smb',PC.mb,'ยังไม่มีใครลงทะเบียน')}<p class="sub">ให้นักเรียนเปิดเว็บ → “ฉันเป็นนักเรียน” → “ลงทะเบียนครั้งแรก”</p></div>`}`}
+async function nwSet(id,k,v){const m={...D.mb.find(x=>x.id==id)};m[k]=v;if(k=='unit'&&!v)return;
+  if(k=='patrol'&&!uOf(m.unit)){const au=autoU(m.cls);if(au)m.unit=au}
+  if(await put('mb',m)){toast(k=='unit'?'จัดเข้ากองแล้ว':'จัดหมู่แล้ว');twSync();twR()}}
+async function nwDel(id){const m=mOf(id);if(!confirm(`ลบ ${m.name} ออกจากทะเบียน?\nงานที่ส่ง ดาว และรูปของคนนี้จะถูกลบด้วย`))return;if(await del('mb',id)){TW.nw=TW.nw.filter(x=>x.mid!=id);toast('ลบแล้ว');twSync();twR()}}

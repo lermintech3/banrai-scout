@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTE
 CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act);
 -- ===== ห้องลูกเสือ (นักเรียน) — ระบบสร้างตารางเหล่านี้ให้อัตโนมัติ ไม่ต้องรันเอง =====
 -- PIN นักเรียน: เก็บ hash (PBKDF2-SHA256) + salt ไม่เก็บตัวเลข PIN · fails/lock = ใส่ผิด 5 ครั้ง ล็อก 10 นาที
-CREATE TABLE IF NOT EXISTS st_auth(mid TEXT PRIMARY KEY,salt TEXT,hash TEXT,it INTEGER,fails INTEGER DEFAULT 0,lock INTEGER DEFAULT 0,updated TEXT);
+-- self = 1 นักเรียนลงทะเบียนเอง (ครูจัดกอง/หมู่ให้ที่ งานนักเรียน → ลงทะเบียนใหม่)
+CREATE TABLE IF NOT EXISTS st_auth(mid TEXT PRIMARY KEY,salt TEXT,hash TEXT,it INTEGER,fails INTEGER DEFAULT 0,lock INTEGER DEFAULT 0,updated TEXT,self INTEGER DEFAULT 0);
 -- token จำการเข้าระบบ 30 วัน (เก็บเป็น SHA-256 ของ token)
 CREATE TABLE IF NOT EXISTS st_tok(tok TEXT PRIMARY KEY,mid TEXT,exp INTEGER);
 CREATE INDEX IF NOT EXISTS ix_tok_mid ON st_tok(mid);

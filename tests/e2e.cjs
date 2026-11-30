@@ -45,7 +45,7 @@ async function run(){
   const s=await ctx(true);await s.goto(U+'/');await s.waitForSelector('.stbtn');
   assert(await s.isVisible('#pw'),'หน้าเข้าระบบต้องมีช่องรหัสครู');await shot(s,'m01_login');log('หน้าเข้าระบบ: ปุ่มใหญ่ “ฉันเป็นนักเรียน” + ช่องรหัสครู');
   const size=await bigJpeg(s,img);
-  await s.click('.stbtn');await s.fill('#sc','9999');await s.click('text=ถัดไป');await s.waitForSelector('.err:has-text("ไม่พบรหัส")');log('รหัสนักเรียนผิด → แจ้งว่าไม่พบ');
+  await s.click('.stbtn');await s.fill('#sc','9999');await s.click('text=ถัดไป');await s.waitForSelector('.err:has-text("ยังไม่มีรหัสนี้")');log('รหัสที่ไม่มีในระบบ → แนะนำให้ลงทะเบียนครั้งแรก');
   await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('text=ใช่เราไหม?');assert(await s.isVisible('text=ด.ช.ภูมิ ใจดี'));await shot(s,'m02_confirm');
   await s.click('text=ใช่ ฉันเอง');await s.fill('#p1','1111');await s.fill('#p2','1111');await s.waitForSelector('.err:has-text("เดาง่าย")');
   await s.fill('#p1','4826');await s.fill('#p2','4862');await s.click('text=บันทึก PIN');await s.waitForSelector('.err:has-text("ไม่ตรงกัน")');
@@ -95,11 +95,21 @@ async function run(){
   const lk=await api('st/login',{m:'POST',h:{'content-type':'application/json'},b:{code:'2002',pin:'7351'}});assert.equal(lk.s,423);
   log('ความปลอดภัย: token นักเรียนเรียก API ครูไม่ได้ · ดูรูปคนอื่นไม่ได้ · ครูต้องใช้รหัส 123456 · PIN ผิด 5 ครั้งล็อก 10 นาที');
 
+  // ---------- นักเรียนที่ยังไม่มีในทะเบียน: ลงทะเบียนเอง ----------
+  const n=await ctx(true);await n.goto(U+'/');await n.click('.stbtn');await n.fill('#sc','3001');await n.click('text=ถัดไป');await n.waitForSelector('.err:has-text("ยังไม่มีรหัสนี้")');
+  await n.click('button:has-text("ลงทะเบียนครั้งแรก")');await n.waitForSelector('.sreg');assert.equal(await n.inputValue('#r1'),'3001');
+  await n.click('.seg3 label:has-text("เด็กหญิง")');await n.fill('#r3','ด.ญ.ขวัญใจ');await n.fill('#r4','รักเรียน');await n.selectOption('#r5','ป.4');await n.fill('#p1','3958');await n.fill('#p2','3958');await shot(n,'m15_register');
+  await n.click('text=ลงทะเบียนและเข้าห้อง');await n.waitForSelector('.sprof');assert((await n.textContent('.sprof')).includes('กองลูกเสือสามัญที่ 1'));
+  const nm=srv.db._db.prepare("SELECT * FROM members WHERE code='3001'").get();assert.equal(nm.name,'ด.ญ.ขวัญใจ รักเรียน');assert.equal(nm.sex,'ญ');assert.equal(nm.unit,'u4');assert.equal(nm.patrol,'');
+  assert.equal((await api('st/register',{m:'POST',h:{'content-type':'application/json'},b:{code:'3001',pre:'ด.ช.',first:'ก',last:'ข',cls:'ป.4',pin:'4826'}})).s,409);
+  assert.equal((await api('st/register',{m:'POST',h:{'content-type':'application/json'},b:{code:'2001',pre:'ด.ช.',first:'ก',last:'ข',cls:'ป.4',pin:'4826'}})).s,409);
+  await n.click('.bnav button:has-text("ทดสอบ")');await n.waitForSelector('.qz');log('นักเรียนที่ยังไม่มีในทะเบียน ลงทะเบียนเองได้ (รหัส ชื่อ ชั้น PIN) → เข้ากองตามชั้นอัตโนมัติ · รหัสซ้ำลงทะเบียนไม่ได้');
+
   // ---------- ครู (จอคอม) ----------
   const t=await ctx(false);await t.goto(U+'/');await t.waitForSelector('.stbtn');await shot(t,'d01_login');
   await t.fill('#pw','111111');await t.click('text=เข้าใช้งาน (ครู)');await t.waitForSelector('.err:has-text("ไม่ถูกต้อง")');
   await t.fill('#pw','123456');await t.click('text=เข้าใช้งาน (ครู)');await t.waitForSelector('.hero2');
-  const nb=await t.textContent('#nav button:has-text("งานนักเรียน") .nb');assert.equal(nb.trim(),'3');log('ครูเข้าด้วยรหัส 123456 (ไม่มีชื่อผู้ใช้) · เมนู “งานนักเรียน” มีตัวเลขรอตรวจ 3');
+  const nb=await t.textContent('#nav button:has-text("งานนักเรียน") .nb');assert.equal(nb.trim(),'4');log('ครูเข้าด้วยรหัส 123456 (ไม่มีชื่อผู้ใช้) · เมนู “งานนักเรียน” มีตัวเลขรอดำเนินการ 4 (งาน 2 · ใบสมัคร 1 · ลงทะเบียนใหม่ 1)');
   await t.click('#nav button:has-text("งานนักเรียน")');await t.waitForSelector('.rvc');await t.waitForFunction(()=>[...document.querySelectorAll('.rvp img')].every(i=>i.complete&&i.naturalWidth>0));
   await shot(t,'d02_review');
   const subCard=t.locator('.rvc[data-k="sub"]');await subCard.locator('button:has-text("ผ่าน")').click();await t.waitForSelector('.rvc[data-k="sub"]',{state:'detached'});
@@ -109,6 +119,9 @@ async function run(){
   await t.click('.tabs button:has-text("ใบสมัคร")');await t.waitForSelector('.card:has-text("เข้าค่าย") button:has-text("ยืนยัน")');await shot(t,'d03_regs');
   await t.click('.card:has-text("เข้าค่าย") button:has-text("ยืนยัน")');await t.waitForSelector('.card:has-text("เข้าค่าย") .bd:has-text("ยืนยันแล้ว")');
   assert.deepEqual(JSON.parse(srv.db._db.prepare("SELECT mids FROM acts WHERE id='ac1'").get().mids),['m1']);log('ยืนยันใบสมัคร → ชื่อเข้า acts.mids อัตโนมัติ');
+  await t.click('.tabs button:has-text("ลงทะเบียนใหม่")');await t.waitForSelector('.nwt tr.nwq');await shot(t,'d11_newreg');
+  await t.selectOption('.nwt tr:has-text("ขวัญใจ") td[data-l="หมู่"] select','หมู่สิงห์');await t.waitForSelector('.nwt tr:not(.nwq):has-text("ขวัญใจ")');
+  assert.equal(srv.db._db.prepare("SELECT patrol FROM members WHERE code='3001'").get().patrol,'หมู่สิงห์');assert(!(await t.isVisible('#nav button:has-text("งานนักเรียน") .nb')),'จัดหมู่แล้วตัวเลขต้องหายไป');log('ครูจัดหมู่ให้นักเรียนที่ลงทะเบียนเอง (ที่ งานนักเรียน → ลงทะเบียนใหม่)');
   await t.click('.tabs button:has-text("ภารกิจ")');await t.waitForSelector('#msf');await t.click('.msc button:has-text("งานที่ส่ง")');await t.waitForSelector('.sbi');await shot(t,'d04_missions');
   await t.click('.tabs button:has-text("แบบทดสอบ")');await t.waitForSelector('.smp');await shot(t,'d05_quizzes');
   await t.click('.msc:has-text("ลูกเสือสำรอง") button:has-text("แก้ไข")');await t.waitForSelector('#qe .qb');await t.click('text=เพิ่มข้อ');
