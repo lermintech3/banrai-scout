@@ -486,3 +486,18 @@ body.pbdrag,body.pbdrag *{cursor:grabbing!important;user-select:none}
 @media(max-width:600px){.dpp{grid-template-columns:1fr}.dpsw{justify-self:center;transform:rotate(90deg)}}
 .mby{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .paper .ptall .pgh td{background:#F1F1F1;font-weight:400}.paper .pgi{margin-bottom:10px}.paper .pgi th{width:22%}
+/* ---------- หน้ากระดาษ A4 (js/paginate.js): ตัวอย่างบนจอ = พิมพ์ = PDF ---------- */
+.pages{display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 24px;transform-origin:top center}
+.sheet{position:relative;box-sizing:border-box;width:210mm;height:297mm;padding:25mm 20mm 20mm 30mm;background:#fff;color:#000;box-shadow:0 1px 3px rgba(20,24,40,.12),0 10px 30px -8px rgba(20,24,40,.25);overflow:hidden;flex-shrink:0}
+.sheet .paper.pbody{width:auto;min-height:0;padding:0;margin:0;box-shadow:none;background:none;line-height:1.35}
+.sheet.pgm{position:absolute!important;left:-10000px;top:0;visibility:hidden}.sheet.pgm .paper.pbody{width:160mm}
+.spn{position:absolute;top:12mm;left:30mm;right:20mm;text-align:center;font:16pt 'TH Sarabun New',sans-serif}
+.sft{position:absolute;left:30mm;right:20mm;bottom:9mm;display:flex;justify-content:space-between;gap:10px;border-top:.5pt solid #9a9a9a;padding-top:1.2mm;font:12pt/1.2 'TH Sarabun New',sans-serif;color:#555}
+.pgload{font-family:Sarabun,sans-serif;color:var(--mu);padding:30px}
+/* รูปแบบเอกสารแบบทางการ/วิชาการ */
+.pbody .ph{margin-bottom:10pt}.pbody .ph .pl{width:2.3cm;height:2.3cm}.pbody .ph b{font-size:17pt}.pbody .ph h2{font-size:20pt;line-height:1.2;margin:6pt 0 3pt}
+.pbody .pt{margin:6pt 0;line-height:1.25}.pbody .pt th,.pbody .pt td{border:.75pt solid #000;padding:1.5pt 5pt;vertical-align:middle}
+.pbody .pt thead th{background:#E6E6E6;text-align:center;font-weight:700}.pbody .pt tbody th{background:#F2F2F2;font-weight:700}
+.pbody .pth{font-size:17pt;margin:10pt 0 2pt}.pbody .sg{margin-top:24pt;line-height:1.5}.pbody .s6{margin-top:8pt}
+.pbody .pgh td{background:#F2F2F2!important}.pbody .pgh i{font-style:normal;color:#444}
+@media(max-width:900px){.sheetwrap{overflow:hidden}}

@@ -26,7 +26,7 @@ function rep(o){o=o||{};if(!D.un.length)return M(head('รายงาน','')+n
   <label class="f-blank">จำนวนช่อง<select id="rb" onchange="gen()">${opts(['10','15','20'],'15')}</select></label>
   <label>ลงวันที่<input type="date" id="rd" value="${today()}" onchange="gen()"></label>
   <label style="flex:0;min-width:110px"><span><input type="checkbox" id="th" checked onchange="gen()" style="width:auto"> เลขไทย</span></label></div>
-  <p style="margin-top:12px"><button class="btn gold" onclick="prt()">${ic('print','sm')} พิมพ์</button> <button class="btn" onclick="pdf()">${ic('pdf','sm')} PDF (ดูตัวอย่าง/ดาวน์โหลด)</button><br><small class="mu-t">ตอนพิมพ์: เลือกกระดาษ A4 และไม่ต้องติ๊ก “ส่วนหัวและส่วนท้าย”</small></p></div><div class="sheetwrap"><div class="paper" id="pp"></div></div>`);ru()}
+  <p style="margin-top:12px"><button class="btn gold" onclick="prt()">${ic('print','sm')} พิมพ์</button> <button class="btn" onclick="pdf()">${ic('pdf','sm')} PDF (ดูตัวอย่าง/ดาวน์โหลด)</button><br><small class="mu-t">ตัวอย่างด้านล่างแบ่งหน้าเหมือนกระดาษจริง (<b id="pgc">…</b>) · ตอนพิมพ์: เลือกกระดาษ A4 ขนาดจริง (100%) และไม่ต้องติ๊ก “ส่วนหัวและส่วนท้าย”</small></p></div><div class="sheetwrap"><div class="paper" id="pp"></div></div>`);ru()}
 function ru(){const t=$('#rt').value,k=t=='cert'?'f-cert-'+$('#rc').value:'-';$$('.row label[class*="f-"]').forEach(e=>e.style.display=e.classList.contains('f-'+t)||e.classList.contains(k)?'':'none');gen()}
 function prt(){const o=document.title,cert=$('#rt').value=='cert';document.title=$('#rt').selectedOptions[0].text+'_'+today();let st=null;
   if(cert){st=document.createElement('style');st.textContent='@page{size:A4 landscape;margin:0}';document.head.appendChild(st)}
@@ -34,13 +34,13 @@ function prt(){const o=document.title,cert=$('#rt').value=='cert';document.title
 const sub=(u,T)=>`${esc(u.name)} (${TY[u.ty]||''})${T?` · ภาคเรียนที่ ${esc(T)}`:''}`;
 const lead=u=>[['ผู้กำกับลูกเสือ',ld1(u)]];
 function gen(){const t=$('#rt').value,u=uOf($("#rU").value)||units()[0],uA=$('#rU').value=='*',T=$('#rr').value,dt=$('#rd').value||today(),P=$('#pp');let h='';
-  if(t=='pat'){const parts=(uA?units():[u]).flatMap((x,i)=>{const R=rPat(x,$('#rpg').checked,$('#rps').checked);if(i)R[0].br=1;return R});P.className='paper';h=frameR(parts);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h;return}
+  if(t=='pat')h=(uA?units():[u]).flatMap((x,i)=>{const R=rPat(x,$('#rpg').checked,$('#rps').checked);if(i)R[0].br=1;return R}).map(x=>(x.br?'<div class="pgbrk"></div>':'')+x.h).join('');
   else if(t=='roll')h=rRoll(u);else if(t=='att')h=rAtt(u,T);else if(t=='blank')h=rBlank(u,+$('#rb').value);else if(t=='ev')h=rEv(u,T,dt);else if(t=='evall')h=rAll(T,dt);else if(t=='aw')h=rAw(u);
   else if(t=='ld')h=rLd(dt);
   else if(t=='card'){const m=D.mb.find(x=>x.id==$('#rM').value);h=m?rCard(m,dt):'<p>ยังไม่มีลูกเสือ</p>'}
   else if(t=='cert'){P.className='paper cp';h=rCert($('#rc').value,u,T,dt);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h;cfit();return}
   else{const a=D.ac.find(x=>x.id==$('#ra').value);h=a?rAct(a,dt):'<p>ยังไม่มีกิจกรรม — บันทึกได้ที่เมนู กิจกรรม/เข้าค่าย</p>'}
-  P.className='paper';h=frame(h);if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');P.innerHTML=h}
+  if($('#th').checked)h=h.replace(/>([^<]+)</g,(m,x)=>'>'+thn(x)+'<');pgRender(P,h,{title:$('#rt').selectedOptions[0].text.replace(/\s*\(.*\)$/,'')})}
 // รายชื่อแยกตามหมู่ · 2 แบบ
 //  แยกหน้า (pg): หน้าแรกสรุปทุกหมู่ แล้ว 1 หมู่ = 1 หน้าครบในตัว (หัวกระดาษ · ข้อมูลหมู่ · ตาราง · ที่ลงชื่อ)
 //  รวม: ตารางเดียว หมู่ละช่วง (ไม่ตัดหมู่ข้ามหน้าถ้าพอดี) · หัวตารางซ้ำทุกหน้า · คืนค่าเป็นรายการก้อน [{h,br}]
@@ -90,7 +90,7 @@ function rAct(a,dt){const L=a.mids.map(mOf).sort((x,y)=>byTh(x.cls,y.cls)||byTh(
   +sec('งบประมาณ',nb?`${nb.toLocaleString('th-TH')} บาท${I.src?' จาก'+I.src:''}`:I.src?'ไม่ใช้งบประมาณ':'')+sec('ผลการดำเนินงาน',I.res)+(I.sat?sec('ความพึงพอใจของผู้เข้าร่วม',`ร้อยละ ${I.sat}`):'')+sec('ผลที่ได้รับ / ประโยชน์',I.out)+sec('ปัญหา อุปสรรค และข้อเสนอแนะ',I.prob)
   +(pics?`<p class="s6"><b>${++k}. ภาพกิจกรรม</b></p>${pics}`:'')
   +sg([['ผู้รายงาน',I.lead||a.who],['หัวหน้ากิจกรรมพัฒนาผู้เรียน',D.cfg.head]])+appr()
-  +(L.length?`<p class="s6 pb"><b>รายชื่อลูกเสือที่เข้าร่วมกิจกรรม</b> ${esc(a.title)}</p><table class="pt"><thead><tr><th class="c">ที่</th><th>ชื่อ-สกุล</th><th class="c">ชั้น</th><th>กอง</th></tr></thead><tbody>${L.map((m,i)=>`<tr><td class="c">${i+1}</td><td>${esc(m.name)}</td><td class="c">${esc(m.cls)}</td><td>${esc((uOf(m.unit)||{}).name)}</td></tr>`).join('')}</tbody></table>`:'')}
+  +(L.length?`<p class="s6 pbrk"><b>รายชื่อลูกเสือที่เข้าร่วมกิจกรรม</b> ${esc(a.title)}</p><table class="pt"><thead><tr><th class="c">ที่</th><th>ชื่อ-สกุล</th><th class="c">ชั้น</th><th>กอง</th></tr></thead><tbody>${L.map((m,i)=>`<tr><td class="c">${i+1}</td><td>${esc(m.name)}</td><td class="c">${esc(m.cls)}</td><td>${esc((uOf(m.unit)||{}).name)}</td></tr>`).join('')}</tbody></table>`:'')}
 
 // ---------- ระเบียนลูกเสือรายบุคคล ----------
 function rCard(m,dt){const u=uOf(m.unit),H=mHist(m),A=mAw(m),C=mAc(m),L=ld1(u);
