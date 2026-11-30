@@ -46,14 +46,14 @@ async function run(){
   log('ปุ่ม × “ไว้ทีหลัง” ซ่อน 7 วัน');await p.context().close();
 
   // 2) iPhone (Safari): หน้าแรกนักเรียน → การ์ดติดตั้งพร้อมขั้นตอนแชร์ และไม่ซ้ำกับการ์ดแจ้งเตือน
-  p=await ctx('ios',{token:await reg('3101')});await p.goto(U+'/');await p.waitForSelector('.sprof');await p.waitForSelector('.instc');await p.waitForTimeout(300);
+  p=await ctx('ios',{token:await reg('3101')});await p.goto(U+'/');await p.waitForSelector('.shero');await p.waitForSelector('.instc');await p.waitForTimeout(300);
   await p.click('.instc .btn');assert(await vis(p,'.isteps:has-text("เพิ่มไปยังหน้าจอโฮม")'));assert(await vis(p,'.isteps:has-text("เปิดแจ้งเตือน")'));
   assert(!(await p.$('#spush .spush')),'ไม่ต้องแสดงขั้นตอนเพิ่มหน้าจอโฮมซ้ำในการ์ดแจ้งเตือน');
   await p.evaluate(()=>scrollTo(0,document.querySelector('.instc').getBoundingClientRect().top+scrollY-80));await shot(p,'i03_ios_home_steps');
   await p.click('.idone a');await p.waitForFunction(()=>!document.querySelector('.instc'));await p.waitForSelector('#spush .spush:has-text("หน้าจอโฮม")');
   log('iPhone: ขั้นตอน แชร์ → เพิ่มไปยังหน้าจอโฮม · กด “ติดตั้งแล้ว” ปุ่มหาย (การ์ดแจ้งเตือนกลับมาบอกให้เปิดจากไอคอน)');await p.context().close();
   // เปิดจากไอคอนบนหน้าจอ (standalone) → ไม่แสดงปุ่ม
-  p=await ctx('ios',{token:await reg('3102'),standalone:true});await p.goto(U+'/');await p.waitForSelector('.sprof');await p.waitForTimeout(400);
+  p=await ctx('ios',{token:await reg('3102'),standalone:true});await p.goto(U+'/');await p.waitForSelector('.shero');await p.waitForTimeout(400);
   assert(!(await p.$('.instc')),'เปิดจากไอคอนแล้วต้องไม่มีปุ่มติดตั้ง');log('เปิดจากไอคอนบนหน้าจอแล้ว ไม่แสดงปุ่มติดตั้ง');await p.context().close();
 
   // 3) เปิดผ่าน LINE → บอกให้เปิดในเบราว์เซอร์

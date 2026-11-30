@@ -31,7 +31,7 @@ async function del(k,id){D[k]=D[k].filter(x=>x.id!=id);if(k=='mb'){D.ev=D.ev.fil
 function loginUI(msg,adm){document.body.classList.add('lg');document.body.classList.remove('stu');const sch=esc(D?D.cfg.school:'โรงเรียนบ้านไร่');
   if(adm)return M(`<div class="card login">${art('sdash',PC.dash,'ผู้ดูแลระบบ')}<h1>เข้าสู่ระบบผู้ดูแล</h1><p class="sub">${sch}</p><input type="password" id="pw" placeholder="รหัสผ่านผู้ดูแล" onkeydown="if(event.key=='Enter')doLogin('admin')"><p class="err">${msg||''}</p><button class="btn" style="width:100%" onclick="doLogin('admin')">${ic('key','sm')} เข้าสู่ระบบผู้ดูแล</button><p><button class="btn ghost" style="width:100%" onclick="asTeacher()">${ic('back','sm')} ย้อนกลับ</button></p></div>`),setTimeout(()=>{const e=$('#pw');e&&e.focus()},50);
   const open=!!msg||DEMO||LS('tused');
-  M(`<div class="card login lg2"><div class="lgh"><img class="lgi" src="assets/logo.png" alt=""><div><h1>ห้องลูกเสือ</h1><p class="sub">${sch}</p></div></div>
+  M(`<div class="card login lg2"><div class="lgh"><img class="lgi" src="assets/scout-logo.webp" alt="โลโก้กิจการลูกเสือ โรงเรียนบ้านไร่"><div><h1>ห้องลูกเสือ</h1><p class="sub">${sch}</p></div></div>
 ${DEMO?'':`<p class="lgq">${ic('kid','sm')} <b>นักเรียน</b> เลือก 1 ปุ่ม</p>
 <button class="stbtn" onclick="stLogin()"><span class="sti">${ic('key')}</span><span><b>เข้าห้องลูกเสือ</b><small>เคยลงทะเบียนแล้ว · ใช้รหัสนักเรียน + PIN</small></span><span class="sta">›</span></button>
 <button class="stbtn new" onclick="stReg('')"><span class="sti">${ic('plus')}</span><span><b>ลงทะเบียนครั้งแรก</b><small>ยังไม่เคยเข้า · กรอกชื่อ ตั้ง PIN</small></span><span class="sta">›</span></button><div data-inst></div>`}

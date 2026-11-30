@@ -30,7 +30,7 @@ CREATE INDEX IF NOT EXISTS ix_tok_mid ON st_tok(mid);
 CREATE TABLE IF NOT EXISTS stars(id TEXT PRIMARY KEY,mid TEXT,src TEXT,ref TEXT,n INTEGER,d TEXT,note TEXT,who TEXT);
 CREATE INDEX IF NOT EXISTS ix_star_mid ON stars(mid);
 -- ภารกิจลูกเสือ: units = JSON รหัสกองที่ทำได้ ([] = ทุกกอง) · photo = 1 ต้องแนบรูป
-CREATE TABLE IF NOT EXISTS missions(id TEXT PRIMARY KEY,title TEXT,body TEXT,units TEXT,stars INTEGER DEFAULT 1,due TEXT,photo INTEGER DEFAULT 0,active INTEGER DEFAULT 1,who TEXT,created TEXT);
+CREATE TABLE IF NOT EXISTS missions(id TEXT PRIMARY KEY,title TEXT,body TEXT,units TEXT,stars INTEGER DEFAULT 1,due TEXT,photo INTEGER DEFAULT 0,active INTEGER DEFAULT 1,who TEXT,created TEXT,auto TEXT);
 -- งานที่นักเรียนส่ง: st = wait รอตรวจ / pass ผ่าน / back ส่งกลับแก้ไข · photo = fileId ใน Google Drive
 CREATE TABLE IF NOT EXISTS subs(id TEXT PRIMARY KEY,mission TEXT,mid TEXT,txt TEXT,photo TEXT,st TEXT,cmt TEXT,rv TEXT,at TEXT,rat TEXT);
 CREATE INDEX IF NOT EXISTS ix_sub_m ON subs(mission);
@@ -46,3 +46,7 @@ CREATE INDEX IF NOT EXISTS ix_qt_mid ON qtries(mid);
 -- ใบสมัครกิจกรรม/ค่าย: st = wait รอครูยืนยัน / ok ยืนยันแล้ว (ชื่อเข้า acts.mids) · การเปิดรับสมัครเก็บใน acts.info.reg
 CREATE TABLE IF NOT EXISTS regs(id TEXT PRIMARY KEY,act TEXT,mid TEXT,st TEXT,at TEXT,who TEXT,okat TEXT);
 CREATE INDEX IF NOT EXISTS ix_rg_act ON regs(act);
+-- รูปโปรไฟล์นักเรียน: ตัวการ์ตูน (p0–p19) หรือรูปถ่าย JPEG สี่เหลี่ยมเล็ก ≤ 30 KB
+CREATE TABLE IF NOT EXISTS st_prof(mid TEXT PRIMARY KEY,av TEXT,upd TEXT);
+-- ภารกิจอัตโนมัติ: kind=week (wd 0=อาทิตย์…6=เสาร์) / year (md=MM-DD, เปิดก่อน pre วัน) · ส่งได้ span วัน · เปิดเวลา hr:00 · ใช้ในช่วง d1–d2
+CREATE TABLE IF NOT EXISTS autos(id TEXT PRIMARY KEY,title TEXT,body TEXT,units TEXT,stars INTEGER DEFAULT 1,photo INTEGER DEFAULT 1,kind TEXT,wd INTEGER DEFAULT 6,md TEXT,pre INTEGER DEFAULT 0,span INTEGER DEFAULT 2,hr INTEGER DEFAULT 7,d1 TEXT,d2 TEXT,active INTEGER DEFAULT 1,who TEXT,created TEXT,runs INTEGER DEFAULT 0,last TEXT);

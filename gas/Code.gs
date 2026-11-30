@@ -8,7 +8,12 @@
  *
  * Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone
  * (ทุกคำสั่งต้องมี KEY ที่ถูกต้อง และอ่าน/ลบได้เฉพาะไฟล์ในโฟลเดอร์ FOLDER_ID เท่านั้น)
+ *
+ * ภารกิจอัตโนมัติ (ไม่บังคับ แต่แนะนำ): กด Run ฟังก์ชัน setupTick 1 ครั้ง
+ *   → สคริปต์จะเรียก SITE/api/tick ทุกชั่วโมง ภารกิจรอบใหม่จึงเปิดและแจ้งเตือนตรงเวลา แม้ยังไม่มีใครเปิดเว็บ
+ *   (ไม่ต้อง Deploy ใหม่ · ถ้าเว็บใช้โดเมนอื่น แก้ค่า SITE ด้านล่าง)
  */
+var SITE = 'https://banrai-scout.pages.dev';
 var MAX_BYTES = 300 * 1024;   // กันไฟล์ใหญ่ผิดปกติ (ระบบย่อรูปให้ไม่เกิน 100 KB ก่อนส่งอยู่แล้ว)
 
 function doPost(e) {
@@ -63,4 +68,17 @@ function inFolder_(file, folder) {
 
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- ภารกิจอัตโนมัติ: ปลุกระบบทุกชั่วโมง ----------
+function tickScout() {
+  var r = UrlFetchApp.fetch(SITE + '/api/tick', { muteHttpExceptions: true });
+  Logger.log('tick: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+}
+// กด Run 1 ครั้ง (อนุญาตสิทธิ์) เพื่อตั้งให้ tickScout ทำงานทุกชั่วโมง · กดซ้ำได้ ไม่ซ้อนกัน
+function setupTick() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tickScout') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('tickScout').timeBased().everyHours(1).create();
+  tickScout();
+  Logger.log('ตั้งเวลาเรียบร้อย: tickScout ทำงานทุกชั่วโมง');
 }

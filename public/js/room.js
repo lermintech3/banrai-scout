@@ -111,7 +111,8 @@ async function sNews(){try{SNEWS=await sq('GET','news')}catch(e){}sNav()}
 async function sSeen(sec){if(!(SNEWS.count||{})[sec]&&sec!='all')return;try{await sq('POST','seen',{sec})}catch(e){}await sNews()}
 function sNav(){const c=SNEWS.count||{},nb=k=>c[k]?`<em class="nb">${c[k]>9?'9+':c[k]}</em>`:'';
   $('#nav').innerHTML=SNAV.map(([k,i,s,t])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')"><span>${ic(i)}</span>${t}${nb(k)}</button>`).join('');
-  $('#bnav').innerHTML=SNAV.map(([k,i,s])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')" aria-label="${s}${c[k]?' มีของใหม่ '+c[k]:''}">${ic(i)}<small>${s}</small>${nb(k)}</button>`).join('');
+  const icn=(k,i)=>k=='me'&&SME?avHTML(SME.av,SME.me.sex,'ic'):ic(i);
+  $('#bnav').innerHTML=SNAV.map(([k,i,s])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')" aria-label="${s}${c[k]?' มีของใหม่ '+c[k]:''}">${icn(k,i)}<small>${s}</small>${nb(k)}</button>`).join('');
   const w=$('#snews');if(w)w.outerHTML=newsCard()}
 const NIC={mis:'flag',quiz:'quiz',reg:'ac',good:'heart'};
 const ago=t=>{const d=(Date.now()+7*36e5-Date.parse(String(t).replace(' ','T')+'Z'))/6e4;return d<60?Math.max(1,Math.round(d))+' นาทีที่แล้ว':d<1440?Math.round(d/60)+' ชั่วโมงที่แล้ว':fmt(String(t).slice(0,10))};
@@ -123,7 +124,7 @@ function newsCard(){const L=SNEWS.items||[];if(!L.length)return '<div id="snews"
 function sgo(v,arg,have){SV=v;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
   sNav();
   const me=SME.me;$('#tt').textContent=SNAV.find(n=>n[0]==v)[3];$('#bs').textContent=SME.cfg.school||DEFCFG().school;
-  $('#fm').innerHTML=`<b>${esc(me.name)}</b><br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
+  $('#fm').innerHTML=`<span class="fmav">${avHTML(SME.av,me.sex)}<span><b>${esc(me.name)}</b><br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}</span></span>`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
   M('<div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div>');scrollTo(0,0);
   ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
 const sHead=(t,s,sc,k,lb)=>`<div class="phead"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(sc,PC[k],lb)}</div>`;
@@ -131,14 +132,28 @@ const fname=n=>String(n||'').replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชา
 
 // ---------- หน้าของฉัน ----------
 const ring=(p,ok)=>`<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#EEF0FF" stroke-width="12"/>${p?`<circle cx="50" cy="50" r="42" fill="none" stroke="${ok?'#22C3A6':'#FF6B8B'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(p*2.639).toFixed(1)} 264" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="58" text-anchor="middle" font-size="22" font-weight="700" font-family="Mali,Sarabun,sans-serif" fill="#2B2F4A">${p==null?'-':p+'%'}</text></svg>`;
+const greet=()=>{const h=new Date().getHours();return h<11?'☀️ สวัสดีตอนเช้า':h<16?'🌤️ สวัสดีตอนบ่าย':h<19?'🌇 สวัสดีตอนเย็น':'🌙 ราตรีสวัสดิ์'};
+const SHDECO=`<svg class="shdeco" viewBox="0 0 400 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="352" cy="26" r="16" fill="#FFD866" opacity=".9"/><path d="M300 52h46a12 12 0 0 0-12-14 16 16 0 0 0-29 4 10 10 0 0 0-5 10z" fill="#fff" opacity=".35"/>
+ <path d="M240 160Q300 104 400 118V160Z" fill="#fff" opacity=".12"/><path d="M300 160L336 96 372 160Z" fill="#fff" opacity=".18"/><path d="M336 96L348 160H324Z" fill="#fff" opacity=".12"/>
+ <rect x="378" y="70" width="3" height="60" fill="#fff" opacity=".35"/><path d="M381 72h18l-6 8 6 8h-18z" fill="#FF8A3D" opacity=".85"/><path d="M392 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".7"/></svg>`;
 async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.me,t=j.att,c=j.cfg,ty=me.ty=='c'?'c':'s',df=DEFCFG(),pp=c.passPct||80;
   const rk=[...new Set(lines(c.rank??df.rank[ty]).map(l=>{const i=l.indexOf('=');return(i<0?l:l.slice(i+1)).trim()}))],bg=lines(c.badge??df.badge[ty]);
   const got=k=>Object.fromEntries(j.aw.filter(x=>x.kind==k).map(x=>[x.item,x.d])),gr=got('r'),gb=got('b'),nGot=rk.filter(x=>x in gr).length+bg.filter(x=>x in gb).length;
   const bi=(n,k,i,G)=>`<div class="bi ${n in G?'got':'lockd'}"><div class="bw">${BADGE(n,k,i)}${n in G?'':`<span class="bl">${ic('lock')}</span>`}</div><b>${esc(n)}</b><small>${n in G?(G[n]?'ได้เมื่อ '+fmt(G[n]):'ได้แล้ว'):'ยังไม่ได้'}</small></div>`;
-  M(`<h1 class="sr">หน้าของฉัน</h1><div class="hero2">${art('sme',PC.me,'สวัสดี '+esc(fname(me.name))+'!',esc(c.school||df.school)+' · ภาคเรียนที่ '+esc(c.term))}
-  <div class="card sprof"><div class="who"><span class="av">${ic(ty=='c'?'cub':'scout')}</span><div><b>${esc(me.name)}</b><small>รหัส ${esc(me.code)} · ${esc(me.cls)}</small></div></div>
-   <div class="pfi"><div><small>กอง</small><b>${esc(me.unit)||'-'}</b></div><div><small>หมู่</small><b>${esc(me.patrol)||'-'}</b></div><div><small>ตำแหน่ง</small><b>${esc(me.role)}</b></div></div>
-   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>${newsCard()}<div data-inst></div><div id="spush"></div>
+  const td=j.todo||{},uS=String(me.unit||'').replace(/^กองลูกเสือ(สำรอง|สามัญ)?ที่\s*/,'กอง ');
+  const tile=(k,ico,n,lb,sub,done)=>`<button class="tdo t-${k}${done?' done':''}" onclick="sgo('${k}')"><span class="tdi">${ic(done?'ok':ico)}</span><b>${done?'':n}</b><span class="tdl">${lb}</span><small>${sub}</small></button>`;
+  const GS={none:['ยังไม่บันทึก','วันละ 1 ความดี',0],wait:['บันทึกแล้ว','รอครูรับรอง',1],pass:['ครูรับรองแล้ว',`ได้ +${c.goodStars||1} ดาว`,1],back:['ครูขอให้แก้','กดเพื่อแก้ไข',0]}[td.good||'none'];
+  M(`<h1 class="sr">หน้าของฉัน</h1><div class="shero">${SHDECO}
+   <button class="shav" onclick="avOpen()" aria-label="เปลี่ยนรูปโปรไฟล์">${avHTML(j.av,me.sex)}<span class="shcam">${ic('cam')}</span></button>
+   <div class="shtx"><small>${greet()}</small><h2>สวัสดี ${esc(fname(me.name))}!</h2><p>${esc(me.name)} · รหัส ${esc(me.code)} · ${esc(me.cls)}</p>
+    <div class="shch"><span>${ic(ty=='c'?'cub':'scout','sm')} ${esc(uS)||'ยังไม่มีกอง'}</span><span>${ic('flag','sm')} ${esc(me.patrol)||'รอครูจัดหมู่'}</span><span>${ic('leader','sm')} ${esc(me.role)}</span></div></div>
+   <button class="shst" onclick="sgo('board')" aria-label="ดาวสะสม ${j.stars} ดวง">${ic('star')}<b>${j.stars}</b><small>ดาวสะสม</small></button></div>
+  <h3 class="sth">${ic('target','sm')} วันนี้ทำอะไรดี?</h3><div class="todo">
+   ${tile('mis','flag',td.mis||0,td.back?'ภารกิจ (ครูขอให้แก้ '+td.back+')':'ภารกิจรอส่ง',td.mis?(td.soon?'ส่งภายใน '+fmt(td.soon):'ทำแล้วได้ดาว'):'ส่งครบแล้ว เยี่ยม!',!td.mis)}
+   ${tile('good','heart','',GS[0],GS[1],GS[2])}
+   ${tile('quiz','quiz',td.quiz||0,'แบบทดสอบที่ยังไม่ผ่าน',td.quiz?'ผ่านแล้วได้ดาว':'ผ่านครบทุกชุด',!td.quiz)}
+   ${tile('reg','ac',td.reg||0,'กิจกรรมเปิดรับสมัคร',td.reg?'กดดูแล้วสมัครได้เลย':'ยังไม่มีกิจกรรมใหม่',!td.reg)}</div>
+  ${newsCard()}<div data-inst></div><div id="spush"></div>
   <div class="g2"><div class="card"><h3>${ic('clock')} เวลาเรียน ภาคเรียน ${esc(c.term)}</h3><div class="attw">${ring(t.pct,t.pct!=null&&t.pct>=pp)}<div>
     ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
    <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>
@@ -147,6 +162,22 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
    <h4 class="bh">เครื่องหมายวิชาพิเศษ</h4><div class="bbook">${bg.map((n,i)=>bi(n,'b',i,gb)).join('')||'<p class="sub">-</p>'}</div></div>
   <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`);pushCardR()}
 
+// ---------- รูปโปรไฟล์: เลือกตัวการ์ตูน หรือถ่าย/เลือกรูปของตัวเอง ----------
+let AVN=null;
+function avOpen(){const me=SME.me;AVN=SME.av||'';const v=document.createElement('div');v.id='avm';v.className='mdl';v.onclick=e=>{if(e.target==v)v.remove()};
+  v.innerHTML=`<div class="card mdc avsh"><div class="ab"><h2 style="margin:0">รูปโปรไฟล์ของฉัน</h2><button class="btn sm ghost" onclick="$('#avm').remove()">${ic('close','sm')} ปิด</button></div>
+   <div class="avpv" id="avpv"></div>
+   <label class="drop sm">${ic('cam','lg')}<span><b>ถ่ายรูป / เลือกรูปของฉัน</b><small>ระบบตัดเป็นรูปสี่เหลี่ยมและย่อให้เล็กอัตโนมัติ</small></span><input type="file" accept="image/*" onchange="avPick(this)" hidden></label>
+   <p class="row1" style="margin:14px 0 8px">หรือเลือกตัวการ์ตูนลูกเสือ</p>
+   <div class="avgrid">${AVS.map((_,i)=>`<button class="avop" data-k="p${i}" onclick="avSel('p${i}')" aria-label="ตัวการ์ตูนแบบที่ ${i+1}">${avSVG(i)}</button>`).join('')}</div>
+   <p class="sub" style="margin:10px 0 0">${ic('warn','sm')} ใช้รูปที่สุภาพ ครูผู้กำกับเห็นรูปนี้และลบได้</p>
+   <div class="rva"><button class="btn big" id="avsv" onclick="avSave()">${ic('save','sm')} บันทึกรูปโปรไฟล์</button>${SME.av?`<button class="btn big ghost" onclick="avSel('')">ใช้รูปเริ่มต้น</button>`:''}</div></div>`;
+  document.body.appendChild(v);avSel(AVN)}
+function avSel(k){AVN=k;const me=SME.me;$('#avpv').innerHTML=avHTML(k,me.sex);$$('.avop').forEach(b=>b.classList.toggle('on',b.dataset.k==(k||'p'+avIdx('',me.sex))&&!avPhoto(k)))}
+async function avPick(inp){const f=inp.files[0];inp.value='';if(!f)return;$('#avpv').innerHTML='<p class="sub">กำลังย่อรูป…</p>';try{avSel(await toAvatar(f))}catch(e){toast(e.message);avSel(SME.av||'')}}
+async function avSave(){const b=$('#avsv');b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{const j=await sq('POST','avatar',{av:AVN});SME.av=j.av;$('#avm').remove();toast('เปลี่ยนรูปโปรไฟล์แล้ว!');sgo('me',0,1)}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('save','sm')} บันทึกรูปโปรไฟล์`}}
+
 // ---------- ภารกิจ ----------
 const MST={none:['ยังไม่ส่ง','mu'],wait:['รอครูตรวจ','wn'],pass:['ผ่านแล้ว','ok'],back:['ส่งกลับแก้ไข','bad']};
 const dLeft=(d,td)=>{const n=Math.round((new Date(d)-new Date(td))/864e5);return n<0?'เลยกำหนด':n==0?'วันนี้วันสุดท้าย':`อีก ${n} วัน`};
@@ -154,7 +185,7 @@ async function sMis(){const j=SDATA.mis=await sq('GET','missions'),td=j.today,or
   const L=j.list.map(z=>({...z,s:z.sub?z.sub.st:'none'})).sort((a,b)=>ord[a.s]-ord[b.s]||String(a.due||'9').localeCompare(String(b.due||'9'))||String(b.created).localeCompare(String(a.created)));
   M(sHead('ภารกิจลูกเสือ','ทำภารกิจแล้วส่งให้ครูตรวจ ผ่านแล้วได้ดาว','smis','mis','ไปลุยกัน!')+(L.length?L.map(z=>{const st=MST[z.s],od=z.due&&td>z.due,can=z.s=='back'||(z.s=='none'||z.s=='wait')&&!od;
     return `<div class="card smc s-${z.s}" id="sm_${z.id}"><div class="ab"><h3 style="margin:0">${ic('flag')} ${esc(z.title)}</h3><span class="bd ${st[1]}">${st[0]}</span></div>
-     ${z.body?`<p class="smb">${esc(z.body)}</p>`:''}<div class="smi"><span class="stg">${ic('star','sm')} ${z.stars} ดาว</span>${z.due?`<span class="${od&&z.s!='pass'?'od':''}">${ic('cal','sm')} ส่ง ${fmt(z.due)}${z.s=='pass'?'':' · '+dLeft(z.due,td)}</span>`:''}${z.photo?`<span>${ic('cam','sm')} แนบรูป</span>`:''}</div>
+     ${z.body?`<p class="smb">${esc(z.body)}</p>`:''}<div class="smi">${z.auto?`<span class="bd au">${z.auto=='y'?'📅 วันสำคัญ':'🔁 ประจำสัปดาห์'}</span>`:''}<span class="stg">${ic('star','sm')} ${z.stars} ดาว</span>${z.due?`<span class="${od&&z.s!='pass'?'od':''}">${ic('cal','sm')} ส่ง ${fmt(z.due)}${z.s=='pass'?'':' · '+dLeft(z.due,td)}</span>`:''}${z.photo?`<span>${ic('cam','sm')} แนบรูป</span>`:''}</div>
      ${z.sub&&z.sub.cmt&&z.s!='wait'?`<p class="note ${z.s=='back'?'warn':''}">${ic('leader','sm')} ครู: ${esc(z.sub.cmt)}</p>`:''}
      ${z.sub?`<div class="mysub">${z.sub.photo?`<img data-fid="${esc(z.sub.photo)}" alt="รูปที่ส่ง" onclick="zoom(this)">`:''}<div><small class="mu-t">งานที่ส่ง · ${esc(z.sub.at)}</small><p>${esc(z.sub.txt)||'<span class="mu-t">(ไม่มีข้อความ)</span>'}</p></div></div>`:''}
      ${can?`<div id="sf_${z.id}"><button class="btn w100" onclick="sForm('${z.id}')">${ic('send','sm')} ${z.sub?'แก้ไขแล้วส่งใหม่':'ส่งงาน'}</button></div>`:z.s=='none'&&od?'<p class="sub" style="margin:8px 0 0">หมดเวลาส่งแล้ว</p>':''}</div>`}).join('')

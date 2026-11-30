@@ -2,7 +2,7 @@
 // สิทธิ์: ผู้ดูแล = ADMIN_PASSWORD (หัว x-mode: admin) · ครูผู้กำกับ = TEACHER_PASSWORD (ถ้าไม่ตั้งไว้ ใช้รหัสเริ่มต้น 123456)
 // นักเรียน (ห้องลูกเสือ) = รหัสนักเรียน + PIN → token (หัว x-st-token) ใช้ได้เฉพาะ /api/st/* และ /api/img/* — ดู lib/room.js
 // ครูผู้กำกับ: เช็กชื่อ ประเมินผล มอบเครื่องหมาย บันทึกกิจกรรม แก้ข้อมูลลูกเสือ · ผู้ดูแล: ทำได้ทุกอย่าง (ตั้งค่า กองลูกเสือ ลบลูกเสือ กู้คืนข้อมูล)
-import{J,ROOM_SQL,seedRoom,stApi,twApi,imgApi,dropMember,roomAll,actNews,flushPush}from'../../lib/room.js';
+import{J,ROOM_SQL,seedRoom,stApi,twApi,imgApi,dropMember,roomAll,actNews,flushPush,autoTick}from'../../lib/room.js';
 const DEF_TEACHER_PW='123456';   // รหัสครูเริ่มต้น — เปลี่ยนได้โดยตั้งตัวแปร TEACHER_PASSWORD ใน Cloudflare
 const ch=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
 // ตาราง: [ชื่อตาราง, คอลัมน์, คอลัมน์ที่เก็บเป็น JSON, เฉพาะผู้ดูแลจึงเพิ่ม/แก้ได้, เฉพาะผู้ดูแลจึงลบได้]
@@ -14,7 +14,7 @@ const T={
   aw:['awards',['id','mid','kind','item','d','note','who'],[],0,0],
   ac:['acts',['id','title','kind','d1','d2','place','mids','note','link','info','who'],['mids','info'],0,0]};
 // ปรับโครงสร้างฐานข้อมูลอัตโนมัติ (ครั้งแรกที่เรียกใช้) — ไม่ต้องรัน SQL เพิ่มเอง
-let MIG=false;
+let MIG=false,TICK=0;
 async function migrate(db){if(MIG)return;
   for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT",
     "CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTEGER DEFAULT 0,data TEXT,th TEXT,who TEXT,created TEXT DEFAULT (datetime('now')))","ALTER TABLE photos ADD COLUMN th TEXT",
@@ -33,6 +33,9 @@ async function handle({request,env,params}){
   else if(mode==='teacher'){if(pw&&pw===(env.TEACHER_PASSWORD||DEF_TEACHER_PW))role='teacher'}
   const[a,b,c]=params.path||[],m=request.method;
   await migrate(db);
+  // ภารกิจอัตโนมัติ: /api/tick (Apps Script เรียกทุกชั่วโมง) หรือตรวจเองเมื่อมีคนใช้งาน ไม่เกินทุก 5 นาที
+  if(a==='tick'){const now=env.ALLOW_FAKE_NOW?new URL(request.url).searchParams.get('now')||'':'';TICK=Date.now();try{return J({ok:1,made:await autoTick(db,{now})})}catch(e){return J({error:e.message},500)}}
+  if(Date.now()-TICK>3e5){TICK=Date.now();try{await autoTick(db)}catch(e){}}
   try{
     if(a==='st')return await stApi({request,env,db,b,c});
     if(a==='img')return await imgApi({request,env,db,b,role});

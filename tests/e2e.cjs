@@ -61,7 +61,7 @@ async function run(){
   await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('text=ใช่เราไหม?');assert(await s.isVisible('text=ด.ช.ภูมิ ใจดี'));await shot(s,'m02_confirm');
   await s.click('text=ใช่ ฉันเอง');await s.fill('#p1','1111');await s.fill('#p2','1111');await s.waitForSelector('.err:has-text("เดาง่าย")');
   await s.fill('#p1','4826');await s.fill('#p2','4862');await s.click('text=บันทึก PIN');await s.waitForSelector('.err:has-text("ไม่ตรงกัน")');
-  await s.fill('#p2','4826');await s.waitForSelector('.sprof');log('ครั้งแรก: ยืนยันชื่อ → ตั้ง PIN (กัน PIN ง่าย/ไม่ตรงกัน) → เข้าห้อง');
+  await s.fill('#p2','4826');await s.waitForSelector('.shero');log('ครั้งแรก: ยืนยันชื่อ → ตั้ง PIN (กัน PIN ง่าย/ไม่ตรงกัน) → เข้าห้อง');
   const row=srv.db._db.prepare("SELECT * FROM st_auth WHERE mid='m1'").get();assert(row.hash&&row.salt&&!JSON.stringify(row).includes('4826'),'PIN ต้องเก็บเป็น hash');log('PIN ในฐานข้อมูลเป็น hash + salt (ไม่มีเลข PIN)');
   assert((await s.textContent('.attw')).includes('%'));assert(await s.isVisible('.bi.got'));assert(await s.isVisible('.bi.lockd'));
   await s.waitForSelector('#snews .sni');const nn=await s.$$eval('#snews .sni',e=>e.map(x=>x.textContent));assert(nn.some(t=>t.includes('ภารกิจใหม่'))&&nn.some(t=>t.includes('แบบทดสอบใหม่'))&&nn.some(t=>t.includes('เปิดรับสมัคร')),'ต้องมีแจ้งเตือนของใหม่');
@@ -118,7 +118,7 @@ async function run(){
   const n=await ctx(true);await n.goto(U+'/');await n.click('.stbtn');await n.fill('#sc','3001');await n.click('text=ถัดไป');await n.waitForSelector('.err:has-text("ยังไม่มีรหัสนี้")');
   await n.click('button:has-text("ลงทะเบียนครั้งแรก")');await n.waitForSelector('.sreg');assert.equal(await n.inputValue('#r1'),'3001');
   await n.click('.seg3 label:has-text("เด็กหญิง")');await n.fill('#r3','ด.ญ.ขวัญใจ');await n.fill('#r4','รักเรียน');await n.selectOption('#r5','ป.4');await n.fill('#p1','3958');await n.fill('#p2','3958');await shot(n,'m15_register');
-  await n.click('text=ลงทะเบียนและเข้าห้อง');await n.waitForSelector('.sprof');assert((await n.textContent('.sprof')).includes('กองลูกเสือสามัญที่ 1'));
+  await n.click('text=ลงทะเบียนและเข้าห้อง');await n.waitForSelector('.shero');assert((await n.textContent('.shero')).includes('กอง 1 (ป.4)'));
   const nm=srv.db._db.prepare("SELECT * FROM members WHERE code='3001'").get();assert.equal(nm.name,'ด.ญ.ขวัญใจ รักเรียน');assert.equal(nm.sex,'ญ');assert.equal(nm.unit,'u4');assert.equal(nm.patrol,'');
   assert.equal((await api('st/register',{m:'POST',h:{'content-type':'application/json'},b:{code:'3001',pre:'ด.ช.',first:'ก',last:'ข',cls:'ป.4',pin:'4826'}})).s,409);
   assert.equal((await api('st/register',{m:'POST',h:{'content-type':'application/json'},b:{code:'2001',pre:'ด.ช.',first:'ก',last:'ข',cls:'ป.4',pin:'4826'}})).s,409);
@@ -161,17 +161,17 @@ async function run(){
 
   // ---------- นักเรียนหลังครูตรวจ + รีเซ็ต PIN ----------
   await s.reload();await s.waitForSelector('#sc');log('PIN ถูกรีเซ็ต → token เดิมใช้ไม่ได้ กลับหน้าเข้าระบบนักเรียน');
-  await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('text=ใช่ ฉันเอง');await s.click('text=ใช่ ฉันเอง');await s.fill('#p1','5927');await s.fill('#p2','5927');await s.waitForSelector('.sprof');
-  assert.equal((await s.textContent('.sstar b')).trim(),'5');
+  await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('text=ใช่ ฉันเอง');await s.click('text=ใช่ ฉันเอง');await s.fill('#p1','5927');await s.fill('#p2','5927');await s.waitForSelector('.shero');
+  assert.equal((await s.textContent('.shst b')).trim(),'5');
   await s.waitForSelector('#snews .sni.ok:has-text("ภารกิจผ่านแล้ว")');await s.waitForSelector('#snews .sni.bad:has-text("แก้บันทึกความดี")');await shot(s,'m16_news');log('แจ้งเตือนผลตรวจจากครู (ผ่าน/ขอให้แก้) ขึ้นหน้าแรก');
   await s.click('.bnav button:has-text("ภารกิจ")');await s.waitForSelector('.smc.s-pass');await s.click('.bnav button:has-text("ความดี")');await s.waitForSelector('.note.warn:has-text("ถือของอะไร")');await shot(s,'m11_good_back');
-  await s.click('.bnav button:has-text("ฉัน")');await s.waitForSelector('.sprof');
+  await s.click('.bnav button:has-text("ฉัน")');await s.waitForSelector('.shero');
   // เข้าครั้งต่อไป: รหัส + PIN
-  await s.evaluate(()=>{localStorage.removeItem('sttok')});await s.reload();await s.click('.stbtn');await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('#sp');await shot(s,'m12_pin');await s.fill('#sp','5927');await s.waitForSelector('.sprof');
+  await s.evaluate(()=>{localStorage.removeItem('sttok')});await s.reload();await s.click('.stbtn');await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('#sp');await shot(s,'m12_pin');await s.fill('#sp','5927');await s.waitForSelector('.shero');
   log('เข้าครั้งถัดไปด้วยรหัส + PIN · เห็นผลตรวจ (ผ่านได้ดาว / ครูขอให้แก้พร้อมความเห็น)');
 
   // ---------- จอคอม: นักเรียน · มือถือ: ครู ----------
-  const sd=await ctx(false);await sd.goto(U+'/');await sd.click('.stbtn');await sd.fill('#sc','2001');await sd.click('text=ถัดไป');await sd.fill('#sp','5927');await sd.waitForSelector('.sprof');await sd.waitForTimeout(300);await shot(sd,'d09_student_home');
+  const sd=await ctx(false);await sd.goto(U+'/');await sd.click('.stbtn');await sd.fill('#sc','2001');await sd.click('text=ถัดไป');await sd.fill('#sp','5927');await sd.waitForSelector('.shero');await sd.waitForTimeout(300);await shot(sd,'d09_student_home');
   await sd.click('#nav button:has-text("กระดานดาว")');await sd.waitForSelector('.pb');await shot(sd,'d10_student_board');
   const tm=await ctx(true);await tm.goto(U+'/');await tm.click('.tbox summary');await tm.fill('#pw','123456');await tm.click('text=เข้าใช้งาน (ครู)');await tm.waitForSelector('.hero2');await tm.evaluate(()=>go('tw'));await tm.waitForSelector('.tabs');
   await sd.evaluate(()=>sgo('mis'));await sd.waitForSelector('.smc');

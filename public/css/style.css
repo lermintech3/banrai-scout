@@ -370,3 +370,48 @@ img[data-fid]:not([src]){background:linear-gradient(90deg,#EEF0FF 25%,#F7F8FF 50
 .isteps{text-align:left;margin-top:6px}.isteps .psteps{margin-top:4px}.shi{width:17px;height:17px;vertical-align:-3px;color:#0A84FF}
 .idone{margin:6px 0 0;font-size:13px;color:var(--mu)}.idone a{color:var(--pri)}
 .lg2 [data-inst="1"]{margin-top:12px}.lg2 .instc{margin:0;box-shadow:none;border:1.5px dashed #BDEBDD}
+
+/* ---------- หน้าของฉัน (ใหม่): หัวโปรไฟล์ + รูปโปรไฟล์ + วันนี้ทำอะไรดี ---------- */
+.avi{display:inline-block;border-radius:50%;overflow:hidden;background:#EEF0FF;flex-shrink:0;object-fit:cover}.avi svg{display:block;width:100%;height:100%}
+.shero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:20px 22px;margin-bottom:18px;border-radius:24px;color:#fff;
+ background:linear-gradient(135deg,#5B5FEF 0%,#7C5CF0 55%,#A35CE8 100%);box-shadow:0 16px 30px -18px rgba(91,95,239,.9),inset 0 -4px 0 rgba(0,0,0,.08)}
+.shdeco{position:absolute;right:0;bottom:0;height:100%;width:min(100%,420px);pointer-events:none}
+.shav{position:relative;z-index:1;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;line-height:0}
+.shav .avi{width:96px;height:96px;border:4px solid rgba(255,255,255,.9);box-shadow:0 8px 18px -8px rgba(20,24,40,.5)}
+.shcam{position:absolute;right:-2px;bottom:2px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 8px -2px rgba(20,24,40,.4)}.shcam .ic{width:22px;height:22px}
+.shav:active .avi{transform:scale(.96)}
+.shtx{position:relative;z-index:1;min-width:0}.shtx>small{opacity:.9;font-size:13.5px}.shtx h2{margin:0;font-size:28px;line-height:1.25;color:#fff}.shtx p{margin:2px 0 8px;opacity:.88;font-size:14px}
+.shch{display:flex;flex-wrap:wrap;gap:6px}.shch span{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px 3px 6px;font-size:13px;font-weight:600;backdrop-filter:blur(2px)}.shch .ic{width:18px;height:18px}
+.shst{position:relative;z-index:1;border:0;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:0;background:#fff;color:#7A5200;border-radius:20px;padding:10px 18px;box-shadow:0 8px 18px -10px rgba(20,24,40,.6)}
+.shst .ic{width:38px;height:38px}.shst b{font-family:'Mali',sans-serif;font-size:32px;line-height:1.05;color:#2B2F4A}.shst small{font-weight:600;font-size:12.5px}
+.sth{display:flex;align-items:center;gap:6px;margin:0 2px 10px;font-size:18px}
+.todo{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.tdo{--c:#FF8A3D;--bg:#FFF1E6;position:relative;border:0;cursor:pointer;font:inherit;text-align:left;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "l l" "s s";align-items:center;gap:2px 10px;
+ background:var(--bg);border-radius:20px;padding:14px;color:#2B2F4A;box-shadow:inset 0 -4px 0 rgba(0,0,0,.05);transition:transform .15s}
+.tdo:active{transform:scale(.97)}.tdo .tdi{grid-area:i;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center}.tdo .tdi .ic{width:32px;height:32px}
+.tdo b{grid-area:n;font-family:'Mali',sans-serif;font-size:30px;line-height:1;color:var(--c);text-align:right}.tdo .tdl{grid-area:l;font-weight:700;font-size:15px;margin-top:8px;line-height:1.3}.tdo small{grid-area:s;color:var(--mu);font-size:12.5px}
+.t-good{--c:#E8466B;--bg:#FFEAF0}.t-quiz{--c:#7C3AED;--bg:#F1EAFF}.t-reg{--c:#1F9D57;--bg:#E6F8EE}
+.tdo.done{background:#F4F5FA;box-shadow:none}.tdo.done .tdl{color:#6B7090}
+.fmav{display:flex;align-items:center;gap:8px;text-align:left}.fmav .avi{width:36px;height:36px}
+.bnav .avi.ic{width:30px;height:30px;border:2px solid #fff;box-shadow:0 0 0 1.5px #DDE0FF}.bnav button.on .avi.ic{box-shadow:0 0 0 2px #5B5FEF}
+.avsh{max-width:520px}.avpv{display:grid;place-items:center;margin:4px 0 14px;min-height:140px}.avpv .avi{width:140px;height:140px;border:5px solid #EEF0FF}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.avop{border:0;padding:0;background:none;cursor:pointer;border-radius:50%;line-height:0;aspect-ratio:1;overflow:hidden;box-shadow:0 0 0 2px transparent;transition:transform .15s}
+.avop svg{width:100%;height:100%}.avop.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #5B5FEF;transform:scale(.94)}
+.bd.au{background:#EAF0FF;color:#3D41C9}
+@media(max-width:800px){.todo{grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:600px){.shero{grid-template-columns:auto 1fr;padding:16px;gap:12px 14px;border-radius:22px}.shav .avi{width:78px;height:78px}.shcam{width:30px;height:30px}
+ .shtx h2{font-size:23px}.shtx p{font-size:13px}.shst{grid-column:1/-1;flex-direction:row;gap:10px;justify-content:center;padding:8px 14px;border-radius:16px}.shst b{font-size:26px}.shst .ic{width:30px;height:30px}
+ .avgrid{grid-template-columns:repeat(4,1fr)}.tdo{padding:12px}.tdo .tdl{font-size:14px}}
+/* ครู: ภารกิจอัตโนมัติ · รูปโปรไฟล์ในระเบียน */
+.aui .sph1 small{display:block;line-height:1.55;margin-top:2px}
+.aupk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}.aupk>.mu-t{font-size:13px;min-width:88px}
+.chip2{border:0;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;background:#F1F2FF;color:#3D41C9;border-radius:99px;padding:6px 12px}.chip2.on{background:#5B5FEF;color:#fff}
+.aud{display:flex;gap:6px}.aud select{flex:1}
+.aupv{background:#F6F7FF;border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-size:14px}.aupv ul{margin:6px 0 4px;padding-left:20px;line-height:1.7}
+.aunx{margin:10px 0 0;font-size:14px;line-height:1.7}
+.msoff{padding:12px 16px}.msoff>summary{cursor:pointer;font-weight:700;color:#4A4E6A}.msoff[open]>summary{margin-bottom:12px}.msoff .msc{box-shadow:none;border:1px solid #ECEEF8}
+.pfh{display:flex;align-items:center;gap:12px}.pfh .avi{width:64px;height:64px}
+/* โลโก้กิจการลูกเสือ (พื้นหลังโปร่งใส) */
+.brand .logo{background:none;box-shadow:none;padding:0;border-radius:0;width:52px;height:52px}.brand .logo img{filter:drop-shadow(0 2px 3px rgba(20,24,40,.18))}
+.lg2 .lgi{width:84px}
+.aui .sph1 small b{display:inline;font-size:inherit}

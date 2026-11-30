@@ -96,13 +96,13 @@ function pfClose(){const e=$('#pfm');if(e)e.remove()}
 function pf(id){const m=D.mb.find(x=>x.id==id);if(!m)return;pfClose();const u=uOf(m.unit),H=mHist(m),A=mAw(m),C=mAc(m);
   const inf=[['รหัส',m.code],['ชั้น',m.cls],['เพศ',m.sex=='ญ'?'หญิง':'ชาย'],['กอง',u?u.name:isG(m)?'จบการศึกษาแล้ว':'-'],['หมู่',m.patrol],['ตำแหน่ง',m.role||'ลูกหมู่'],['ดาวสะสม',String(D.stars[m.id]||0)],['PIN ห้องลูกเสือ',D.pins.includes(m.id)?'ตั้งแล้ว':'ยังไม่ตั้ง']];
   const v=document.createElement('div');v.id='pfm';v.className='mdl';v.onclick=e=>{if(e.target==v)pfClose()};
-  v.innerHTML=`<div class="card mdc"><div class="ab"><div><h2 style="margin:0">${u?TYI[u.ty]+' ':''}${esc(m.name)}</h2><small class="mu-t">${u?TY[u.ty]:''}</small></div><button class="btn sm ghost" onclick="pfClose()">${ic('close','sm')} ปิด</button></div>
+  v.innerHTML=`<div class="card mdc"><div class="ab"><div class="pfh"><span id="pfav">${typeof avHTML=='function'?avHTML('',m.sex):''}</span><div><h2 style="margin:0">${u?TYI[u.ty]+' ':''}${esc(m.name)}</h2><small class="mu-t">${u?TY[u.ty]:''}</small><div id="pfavx"></div></div></div><button class="btn sm ghost" onclick="pfClose()">${ic('close','sm')} ปิด</button></div>
   <div class="pfi">${inf.map(([k,x])=>`<div><small>${k}</small><b>${esc(x)||'-'}</b></div>`).join('')}</div>
   <h3>${ic('cal')} เวลาเรียนและผลการประเมินรายภาค</h3>${H.length?`<div class="wrap"><table class="tb"><thead><tr><th>ภาคเรียน</th><th>กอง</th><th>เวลาเรียน</th><th class="c">ขาด/ลา</th><th>ผล</th></tr></thead><tbody>${H.map(x=>`<tr><td>${esc(x.t)}</td><td><small>${esc(x.u?x.u.name:'-')}</small></td><td style="min-width:120px">${pctB(x.pct)}<small class="mu-t">${x.p+x.l}/${x.n} คาบ</small></td><td class="c">${x.a}/${x.e}</td><td>${rPill(x.r)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">ยังไม่มีข้อมูลการเช็กชื่อ</p>'}
   <h3>${ic('aw')} เครื่องหมายที่ได้รับ · ${A.length}</h3>${A.length?`<div class="pfb">${A.map(a=>`<span class="bd ${a.kind=='r'?'gd':'mu'}">${esc(a.item)} · ${fmt(a.d)}</span>`).join(' ')}</div>`:'<p class="sub">ยังไม่มี</p>'}
   <h3>${ic('ac')} กิจกรรม/ค่ายที่เข้าร่วม · ${C.length}</h3>${C.length?`<table class="tb">${C.map(a=>`<tr><td style="width:90px">${fmt(a.d1)}</td><td><b>${esc(a.title)}</b><br><small class="mu-t">${esc(a.kind)}${a.place?' · '+esc(a.place):''}</small></td></tr>`).join('')}</table>`:'<p class="sub">ยังไม่มี</p>'}
   <p style="margin-top:14px"><button class="btn gold" onclick="pfClose();go('rep',0,{t:'card',id:'${m.id}'})">${ic('print','sm')} พิมพ์ระเบียน A4</button>${D.pins.includes(m.id)?` <button class="btn ghost" onclick="pinReset('${m.id}')">${ic('key','sm')} รีเซ็ต PIN</button>`:''}</p></div>`;
-  document.body.appendChild(v)}
+  document.body.appendChild(v);pfAv(m.id)}
 document.addEventListener('keydown',e=>{if(e.key=='Escape')pfClose()});
 
 // ---------- เลื่อนชั้นขึ้นปีการศึกษาใหม่ (ผู้ดูแล) ----------
@@ -137,5 +137,10 @@ async function prun(){const nt=$('#pnt').value.trim(),yr=nt.split('/')[1]||'';if
   const c={...D.cfg,term:nt,promoted:yr};D.cfg=c;if(await call('PUT','cfg',c)){toast(`เลื่อนชั้นแล้ว ${P.out.length} คน · ภาคเรียนปัจจุบัน ${nt}`);go('un',1)}}
 
 // ---------- รีเซ็ต PIN ห้องลูกเสือ (ครู/ผู้ดูแล) ----------
+// รูปโปรไฟล์ที่นักเรียนตั้งเอง (ครูลบได้ถ้าไม่เหมาะสม)
+async function pfAv(id){if(MODE!='api'||!D.pins.includes(id))return;try{const r=await fetch('/api/tw/av/'+encodeURIComponent(id),{headers:HD()}),j=await r.json(),m=mOf(id),w=$('#pfav');if(!w||!r.ok)return;
+  w.innerHTML=avHTML(j.av,m.sex);if(avPhoto(j.av))$('#pfavx').innerHTML=`<button class="btn sm ghost red" style="margin-top:4px" onclick="pfAvDel('${id}')">${ic('del','sm')} ลบรูปโปรไฟล์</button>`}catch(e){}}
+async function pfAvDel(id){if(!confirm('ลบรูปโปรไฟล์ของนักเรียนคนนี้? (กลับเป็นตัวการ์ตูนเริ่มต้น นักเรียนตั้งใหม่ได้)'))return;
+  try{const r=await fetch('/api/tw/av/'+encodeURIComponent(id),{method:'DELETE',headers:HD()});if(!r.ok)throw 0;$('#pfav').innerHTML=avHTML('',mOf(id).sex);$('#pfavx').innerHTML='';toast('ลบรูปโปรไฟล์แล้ว')}catch(e){toast('ลบไม่สำเร็จ')}}
 async function pinReset(id){const m=mOf(id);if(!confirm(`รีเซ็ต PIN ห้องลูกเสือของ ${m.name}?\nนักเรียนจะตั้ง PIN ใหม่เองตอนเข้าห้องลูกเสือครั้งถัดไป`))return;
   if(await call('POST','tw/pin',{mid:id})){D.pins=D.pins.filter(x=>x!=id);toast('รีเซ็ต PIN แล้ว ให้นักเรียนเข้าด้วยรหัสนักเรียนแล้วตั้ง PIN ใหม่');if($('#pfm'))pf(id);else go(V,1)}}

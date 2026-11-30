@@ -1,6 +1,6 @@
 // งานนักเรียน (ฝั่งครู): ตรวจงาน · ภารกิจ · แบบทดสอบ · ใบสมัครกิจกรรม · กระดานดาว — ข้อมูลจาก /api/tw/*
 let TW=null,TWT='rv',TWK='',TWU='',ME=null,QE=null,TWO={};
-const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','star','กระดานดาว']];
+const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['au','clock','ภารกิจอัตโนมัติ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','star','กระดานดาว']];
 const PCL=['#4D7CFE','#FF6B8B','#22C3A6','#FF8A3D','#8B5CF6','#2FBF6A','#FFB020','#0EA5E9'];
 const SST={wait:['รอตรวจ','wn'],pass:['ผ่าน','ok'],back:['ส่งกลับแก้ไข','bad']};
 const stPill=s=>{const x=SST[s]||['-','mu'];return `<span class="bd ${x[1]}">${x[0]}</span>`};
@@ -9,7 +9,7 @@ const gStars=()=>D.cfg.goodStars==null||D.cfg.goodStars===''?1:+D.cfg.goodStars;
 let PDR=0;async function pushDrain(){if(PDR||MODE!='api')return;PDR=1;try{for(let i=0;i<40;i++){const r=await fetch('/api/tw/flush',{method:'POST',headers:HD()});if(!r.ok)break;if(!(await r.json()).left)break}}catch(e){}PDR=0}
 async function twq(m,p,b){let r;try{r=await fetch('/api/tw/'+p,{method:m,headers:HD(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่อไม่ได้')}
   let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'ทำรายการไม่สำเร็จ');if(m!='GET')setTimeout(pushDrain,50);return j}
-async function tw(t){if(t)TWT=t;ME=QE=null;
+async function tw(t){if(t)TWT=t;ME=QE=AUE=null;
   if(MODE!='api')return M(head('งานนักเรียน','')+`<div class="card empty">${art('stw',PC.tw,'ห้องลูกเสือ')}<p class="sub">ห้องลูกเสือใช้ได้เมื่อเชื่อมฐานข้อมูล Cloudflare D1 แล้ว (โหมดทดลองไม่รองรับ)</p></div>`);
   M(head('งานนักเรียน','ตรวจงานจากห้องลูกเสือ · สร้างภารกิจและแบบทดสอบ · ยืนยันใบสมัครกิจกรรม<span id="pcnt"></span>')+'<div id="twb"><div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div></div>');
   try{TW=await twq('GET','all')}catch(e){return $('#twb').innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p><button class="btn" onclick="tw()">ลองใหม่</button></div>`}
@@ -18,8 +18,8 @@ async function tw(t){if(t)TWT=t;ME=QE=null;
 const nwTodo=()=>(TW.nw||[]).map(x=>D.mb.find(m=>m.id==x.mid)).filter(m=>m&&(!m.patrol||!uOf(m.unit)));
 function twSync(){D.pend={s:TW.sb.filter(x=>x.st=='wait').length,g:TW.gd.filter(x=>x.st=='wait').length,r:TW.rg.filter(x=>x.st=='wait').length,n:nwTodo().length};D.stars=Object.fromEntries(TW.st.map(x=>[x.mid,x.t]));navR()}
 function twR(){const c={rv:D.pend.s+D.pend.g,rg:D.pend.r,nw:D.pend.n};
-  $('#twb').innerHTML=`<div class="tabs" role="tablist">${TWTAB.map(([k,i,t])=>`<button role="tab" class="${k==TWT?'on':''}" onclick="TWT='${k}';ME=QE=null;twR()">${ic(i,'sm')}<span>${t}</span>${c[k]?`<em class="nb">${c[k]}</em>`:''}</button>`).join('')}</div><div id="twc"></div>`;
-  ({rv:twRv,nw:twNw,ms:twMs,qz:twQz,rg:twRg,bd:twBd})[TWT]();imgs()}
+  $('#twb').innerHTML=`<div class="tabs" role="tablist">${TWTAB.map(([k,i,t])=>`<button role="tab" class="${k==TWT?'on':''}" onclick="TWT='${k}';ME=QE=AUE=null;twR()">${ic(i,'sm')}<span>${t}</span>${c[k]?`<em class="nb">${c[k]}</em>`:''}</button>`).join('')}</div><div id="twc"></div>`;
+  ({rv:twRv,nw:twNw,ms:twMs,au:twAu,qz:twQz,rg:twRg,bd:twBd})[TWT]();imgs()}
 const msOf=id=>TW.ms.find(x=>x.id==id);
 const who1=m=>{const u=uOf(m.unit);return `<b>${esc(m.name)}</b> <small class="mu-t">${esc(u?u.name:'ไม่มีกอง')}${m.patrol?' · '+esc(m.patrol):''}</small>`};
 const unitTxt=L=>!L||!L.length?'ทุกกอง':L.map(id=>(uOf(id)||{}).name||'(ลบแล้ว)').join(', ');
@@ -61,9 +61,9 @@ function twMs(){const e=ME||{title:'',body:'',units:[],stars:1,due:'',photo:1,ac
    <label>รูปภาพ<select id="q5">${opts([['1','ต้องแนบรูป'],['0','ไม่บังคับแนบรูป']],e.photo?'1':'0')}</select></label><label>สถานะ<select id="q6">${opts([['1','เปิดให้ทำ'],['0','ปิด (นักเรียนไม่เห็น)']],e.active?'1':'0')}</select></label></div>
    <div class="row1">กองที่ทำได้ <small>(ไม่เลือกเลย = ทุกกอง)</small></div><div class="uchips">${units().map(u=>`<label class="chip"><input type="checkbox" class="qU" value="${u.id}" ${U.has(u.id)?'checked':''}><span>${TYI[u.ty]||''} ${esc(u.name)}</span></label>`).join('')}</div>
    <p><button class="btn" onclick="msSave()">${ic('save','sm')} บันทึกภารกิจ</button>${ME?` <button class="btn ghost" onclick="ME=null;twR()">ยกเลิก</button>`:''}</p></div>
-  ${TW.ms.length?TW.ms.map(msCard).join(''):`<div class="card empty">${art('smis',PC.mis,'ภารกิจแรก!')}<p class="sub">ยังไม่มีภารกิจ — สร้างจากฟอร์มด้านบน</p></div>`}`}
+  ${TW.ms.length?TW.ms.filter(z=>z.active).map(msCard).join('')+(TW.ms.some(z=>!z.active)?`<details class="card msoff"><summary>${ic('list','sm')} ภารกิจที่ปิดแล้ว (${TW.ms.filter(z=>!z.active).length})</summary>${TW.ms.filter(z=>!z.active).map(msCard).join('')}</details>`:''):`<div class="card empty">${art('smis',PC.mis,'ภารกิจแรก!')}<p class="sub">ยังไม่มีภารกิจ — สร้างจากฟอร์มด้านบน</p></div>`}`}
 function msCard(z){const S=TW.sb.filter(s=>s.mission==z.id),n=st=>S.filter(s=>s.st==st).length,od=z.due&&today()>z.due;
-  return `<div class="card msc ${z.active?'':'off'}"><div class="ab"><div><h3 style="margin:0">${ic('flag')} ${esc(z.title)}</h3><small class="mu-t">${esc(unitTxt(z.units))}</small></div><span>${z.active?'<span class="bd ok">เปิดอยู่</span>':'<span class="bd mu">ปิด</span>'}</span></div>
+  return `<div class="card msc ${z.active?'':'off'}"><div class="ab"><div><h3 style="margin:0">${ic('flag')} ${esc(z.title)}</h3><small class="mu-t">${z.auto?`<span class="bd au">${z.auto[0]=='y'?'📅 วันสำคัญ':'🔁 อัตโนมัติ'}</span> `:''}${esc(unitTxt(z.units))}</small></div><span>${z.active?'<span class="bd ok">เปิดอยู่</span>':'<span class="bd mu">ปิด</span>'}</span></div>
    ${z.body?`<p class="smb">${esc(z.body)}</p>`:''}<div class="smi"><span>${ic('star','sm')} ${z.stars} ดาว</span>${z.due?`<span class="${od?'od':''}">${ic('cal','sm')} ส่งภายใน ${fmt(z.due)}</span>`:''}${z.photo?`<span>${ic('cam','sm')} ต้องแนบรูป</span>`:''}<span>ส่งแล้ว ${S.length} · รอตรวจ ${n('wait')} · ผ่าน ${n('pass')}${n('back')?` · แก้ไข ${n('back')}`:''}</span></div>
    <div class="acx" style="padding:8px 0 0"><button class="btn sm ghost" onclick="msEdit('${z.id}')">${ic('edit','sm')} แก้ไข</button><button class="btn sm ghost" onclick="msOn('${z.id}')">${z.active?'ปิดภารกิจ':'เปิดภารกิจ'}</button>${S.length?`<button class="btn sm ghost" onclick="TWO['${z.id}']=!TWO['${z.id}'];twR()">${ic('list','sm')} งานที่ส่ง (${S.length})</button>`:''}<button class="btn sm ghost red" onclick="msDel('${z.id}')">${ic('del','sm')} ลบ</button></div>
    ${TWO[z.id]&&S.length?`<div class="sbl">${S.sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(s=>`<div class="sbi">${s.photo?`<img data-fid="${esc(s.photo)}" alt="" onclick="zoom(this)">`:`<span class="nop">${ic('list')}</span>`}<div>${who1(mOf(s.mid))} ${stPill(s.st)}<p>${esc(s.txt)||'<span class="mu-t">(ไม่มีข้อความ)</span>'}</p><small class="mu-t">ส่ง ${esc(s.at)}${s.cmt?' · ครู: '+esc(s.cmt):''}</small></div></div>`).join('')}</div>`:''}</div>`}
@@ -138,3 +138,81 @@ async function nwSet(id,k,v){const m={...D.mb.find(x=>x.id==id)};m[k]=v;if(k=='u
   if(k=='patrol'&&!uOf(m.unit)){const au=autoU(m.cls);if(au)m.unit=au}
   if(await put('mb',m)){toast(k=='unit'?'จัดเข้ากองแล้ว':'จัดหมู่แล้ว');twSync();twR()}}
 async function nwDel(id){const m=mOf(id);if(!confirm(`ลบ ${m.name} ออกจากทะเบียน?\nงานที่ส่ง ดาว และรูปของคนนี้จะถูกลบด้วย`))return;if(await del('mb',id)){TW.nw=TW.nw.filter(x=>x.mid!=id);toast('ลบแล้ว');twSync();twR()}}
+
+// ---------- ภารกิจอัตโนมัติ: กิจวัตรรายสัปดาห์ / วาระวันสำคัญรายปี (ระบบสร้างภารกิจ + แจ้งเตือนให้เองตามรอบ) ----------
+const WDN=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],WDS=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+// แม่แบบให้เลือก (ครูแก้ข้อความได้ก่อนบันทึก)
+const AUP=[
+ {kind:'week',title:'ทำความดีที่บ้านวันหยุด',body:'วันเสาร์–อาทิตย์นี้ทำความดีที่บ้านอย่างน้อย 1 อย่าง เช่น ช่วยพ่อแม่ทำอาหาร ดูแลน้อง ไหว้ขอบคุณผู้ใหญ่ แล้วเล่าว่าทำอะไร ใครได้ประโยชน์ พร้อมรูปถ่าย',stars:2,photo:1,wd:6,span:2},
+ {kind:'week',title:'ช่วยงานบ้านวันหยุด',body:'ช่วยงานบ้านอย่างน้อย 1 อย่าง เช่น กวาดบ้าน ล้างจาน พับผ้า ตากผ้า ถ่ายรูปตอนทำส่งครู',stars:2,photo:1,wd:6,span:2},
+ {kind:'week',title:'ดูแลต้นไม้และสัตว์เลี้ยง',body:'ลูกเสือมีความเมตตากรุณาต่อสัตว์ — วันหยุดนี้รดน้ำต้นไม้ หรือให้อาหาร/อาบน้ำสัตว์เลี้ยง ถ่ายรูปส่งครู',stars:1,photo:1,wd:6,span:2},
+ {kind:'week',title:'ลูกเสือรักษ์บ้าน: เก็บและคัดแยกขยะ',body:'เก็บขยะรอบบ้านและคัดแยก (ขวด กระป๋อง เศษอาหาร) ถ่ายรูปก่อนและหลังทำส่งครู',stars:2,photo:1,wd:0,span:1},
+ {kind:'week',title:'ออมเงินประจำสัปดาห์',body:'ลูกเสือเป็นผู้มัธยัสถ์ — สัปดาห์นี้เก็บออมได้เท่าไร และใช้เงินกับอะไรบ้าง เขียนเล่าสั้น ๆ',stars:1,photo:0,wd:5,span:3},
+ {kind:'year',title:'วันสงกรานต์: รดน้ำขอพรผู้ใหญ่',body:'รดน้ำขอพรพ่อแม่ ปู่ย่าตายาย หรือผู้ใหญ่ที่เคารพ ถ่ายรูปส่งครู',stars:3,photo:1,md:'04-13',pre:0,span:3},
+ {kind:'year',title:'วันสิ่งแวดล้อมโลก: ปลูกต้นไม้หรือเก็บขยะ',body:'ปลูกต้นไม้ 1 ต้น หรือเก็บขยะในชุมชน ถ่ายรูปส่งครู',stars:2,photo:1,md:'06-05',pre:0,span:3},
+ {kind:'year',title:'วันสถาปนาลูกเสือแห่งชาติ',body:'ทำความดีเพื่อผู้อื่น 1 อย่างในวันลูกเสือ หรือเขียนเล่าว่าเราภูมิใจอะไรที่ได้เป็นลูกเสือ',stars:2,photo:0,md:'07-01',pre:0,span:3},
+ {kind:'year',title:'วันแม่แห่งชาติ: ทำการ์ดหรือช่วยงานแม่',body:'ทำการ์ดให้แม่ (หรือผู้ที่ดูแลเรา) หรือช่วยงานบ้านแทนแม่ 1 วัน ถ่ายรูปส่งครู',stars:3,photo:1,md:'08-12',pre:1,span:3},
+ {kind:'year',title:'วันพระมหาธีรราชเจ้า: ระลึกถึงผู้ก่อตั้งลูกเสือไทย',body:'เขียนเล่าหรือวาดภาพสิ่งที่รู้เกี่ยวกับรัชกาลที่ 6 ผู้ทรงตั้งกองลูกเสือไทย',stars:2,photo:0,md:'11-25',pre:0,span:3},
+ {kind:'year',title:'วันพ่อแห่งชาติ: ทำการ์ดหรือช่วยงานพ่อ',body:'ทำการ์ดให้พ่อ (หรือผู้ที่ดูแลเรา) หรือช่วยงานพ่อ 1 อย่าง ถ่ายรูปส่งครู',stars:3,photo:1,md:'12-05',pre:1,span:3}];
+let AUE=null;
+const auD=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),auW=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const auMd=md=>{const[m,d]=String(md||'').split('-').map(Number);return m?`${d} ${MON[m-1]}`:'-'};
+const auRange=(a,b)=>a==b?`${WDS[auW(a)]} ${fmt(a)}`:`${WDS[auW(a)]} ${fmt(a)} – ${WDS[auW(b)]} ${fmt(b)}`;
+// รอบที่เปิดอยู่ตอนนี้ + รอบถัดไป (คำนวณแบบเดียวกับ autoOcc ฝั่งเซิร์ฟเวอร์)
+function auOcc(a,td){const sp=Math.max(1,+a.span||1);let O=null;
+  if(a.kind=='year'){const y=+td.slice(0,4);for(const Y of[y-1,y,y+1]){const o=auD(Y+'-'+a.md,-(+a.pre||0));if(o<=td&&td<=auD(o,sp-1))O=o}}
+  else for(let k=0;k<Math.min(sp,7);k++){const o=auD(td,-k);if(auW(o)==+a.wd){O=o;break}}
+  return !O||(a.d1&&O<a.d1)||(a.d2&&O>a.d2)?null:{open:O,due:auD(O,sp-1)}}
+function auNext(a,now){const td=now.slice(0,10),hr=+now.slice(11,13);
+  for(let k=0;k<400;k++){const d=auD(td,k),o=auOcc(a,d);if(o&&o.open==d&&!(k==0&&hr>=(+a.hr||0))){if(a.d2&&d>a.d2)return null;return o}}return null}
+const auSched=a=>a.kind=='year'?`📅 ทุกปี วันที่ ${auMd(a.md)}${+a.pre?` (เปิดก่อน ${a.pre} วัน)`:''} · ส่งได้ ${a.span} วัน`:`🔁 ทุกวัน${WDN[+a.wd]} · ส่งได้ ${a.span} วัน${+a.span>1?` (ถึงวัน${WDN[(+a.wd+ +a.span-1)%7]})`:''}`;
+const auHr=h=>String(+h||0).padStart(2,'0')+':00 น.';
+function twAu(){const now=TW.now||today()+' 00:00',e=AUE;
+  $('#twc').innerHTML=`<div class="card aui"><div class="sph1">${ic('clock')}<div><b>ภารกิจอัตโนมัติ</b><small>ตั้งครั้งเดียว ระบบสร้างภารกิจให้นักเรียนเองตามรอบ พร้อมแจ้งเตือนบนมือถือ · <b>ทุกสัปดาห์</b> เช่น ทำความดีที่บ้านวันเสาร์–อาทิตย์ · <b>ทุกปี</b> ตามวันสำคัญ เช่น วันแม่ วันพ่อ</small></div></div>
+   ${e?'':`<p style="margin:12px 0 0"><button class="btn" onclick="auOpen()">${ic('plus','sm')} ตั้งภารกิจอัตโนมัติ</button></p>`}</div>
+  ${e?auForm(e,now):''}
+  ${TW.au.length?TW.au.map(a=>auCard(a,now)).join(''):e?'':`<div class="card empty">${art('smis',PC.mis,'ตั้งครั้งเดียว ใช้ได้ทั้งปี')}<p class="sub">ยังไม่มีภารกิจอัตโนมัติ — กด “ตั้งภารกิจอัตโนมัติ” แล้วเลือกแม่แบบ เช่น “ทำความดีที่บ้านวันหยุด”</p></div>`}`;
+  if(e)auPrev()}
+function auCard(a,now){const nx=a.active&&auNext(a,now),L=TW.ms.filter(z=>String(z.auto||'').slice(2)==a.id),cur=L.find(z=>z.active);
+  return `<div class="card msc ${a.active?'':'off'}"><div class="ab"><div><h3 style="margin:0">${ic(a.kind=='year'?'cal':'clock')} ${esc(a.title)}</h3><small class="mu-t">${esc(unitTxt(a.units))}</small></div>${a.active?'<span class="bd ok">ใช้งานอยู่</span>':'<span class="bd mu">หยุดไว้</span>'}</div>
+   <div class="smi"><span class="bd au">${auSched(a)}</span><span>${ic('bell','sm')} เปิด+แจ้งเตือน ${auHr(a.hr)}</span><span>${ic('star','sm')} ${a.stars} ดาว</span>${a.photo?`<span>${ic('cam','sm')} ต้องแนบรูป</span>`:''}${a.d1||a.d2?`<span>${ic('cal','sm')} ใช้ช่วง ${a.d1?fmt(a.d1):'…'} – ${a.d2?fmt(a.d2):'…'}</span>`:''}</div>
+   <p class="aunx">${cur?`${ic('flag','sm')} รอบนี้: <b>${esc(cur.title)}</b> · ส่งแล้ว ${TW.sb.filter(s=>s.mission==cur.id).length} คน`:''}${nx?`${cur?'<br>':''}${ic('clock','sm')} รอบถัดไป: <b>${auRange(nx.open,nx.due)}</b> เวลา ${auHr(a.hr)}`:a.active&&!cur?'ไม่มีรอบถัดไปในช่วงที่กำหนด':''}${L.length?` <small class="mu-t">· สร้างแล้ว ${L.length} ครั้ง</small>`:''}</p>
+   <div class="acx" style="padding:8px 0 0"><button class="btn sm ghost" onclick="auOpen('${a.id}')">${ic('edit','sm')} แก้ไข</button><button class="btn sm ghost" onclick="auOn('${a.id}')">${a.active?'หยุดชั่วคราว':'เปิดใช้งาน'}</button>${L.length?`<button class="btn sm ghost" onclick="TWT='ms';twR()">${ic('list','sm')} ดูภารกิจที่สร้าง</button>`:''}<button class="btn sm ghost red" onclick="auDel('${a.id}')">${ic('del','sm')} ลบ</button></div></div>`}
+function auOpen(id){const a=id&&TW.au.find(x=>x.id==id);AUE=a?JSON.parse(JSON.stringify(a)):{...AUP[0],units:[],hr:7,d1:'',d2:'',active:1,pre:0,md:'12-05'};twR();scrollTo(0,0)}
+function auPick(i){const p=AUP[i];Object.assign(AUE,{pre:0,md:AUE.md||'12-05',wd:AUE.wd??6},p);twR()}
+function auForm(e,now){const U=new Set(e.units||[]),yr=e.kind=='year',[mm,dd]=String(e.md||'12-05').split('-').map(Number),post=Math.max(0,(+e.span||1)-(+e.pre||0)-1);
+  const num=(id,a,b,v,f)=>`<select id="${id}" onchange="auSync()">${Array.from({length:b-a+1},(_,i)=>a+i).map(n=>`<option value="${n}"${n==v?' selected':''}>${f?f(n):n}</option>`).join('')}</select>`;
+  return `<div class="card" id="auf"><h3>${ic(e.id?'edit':'plus')} ${e.id?'แก้ไขภารกิจอัตโนมัติ':'ตั้งภารกิจอัตโนมัติ'}</h3>
+   ${e.id?'':`<div class="row1">เลือกแม่แบบ <small>(แก้ข้อความต่อได้)</small></div><div class="aupk"><span class="mu-t">กิจวัตรวันหยุด</span>${AUP.map((p,i)=>p.kind=='week'?`<button class="chip2 ${e.title==p.title?'on':''}" onclick="auPick(${i})">${esc(p.title)}</button>`:'').join('')}</div>
+    <div class="aupk"><span class="mu-t">วันสำคัญ</span>${AUP.map((p,i)=>p.kind=='year'?`<button class="chip2 ${e.title==p.title?'on':''}" onclick="auPick(${i})">${esc(p.title.split(':')[0])} · ${auMd(p.md)}</button>`:'').join('')}</div>`}
+   <div class="fm"><label class="w">ชื่อภารกิจ<input id="a1" value="${esc(e.title)}" oninput="auSync(1)" placeholder="เช่น ทำความดีที่บ้านวันหยุด"></label>
+    <label class="w">รายละเอียด / สิ่งที่ต้องทำ<textarea id="a2" rows="3" oninput="auSync(1)">${esc(e.body)}</textarea></label>
+    <label>รอบ<select id="a3" onchange="auSync()">${opts([['week','ทุกสัปดาห์ (กิจวัตร)'],['year','ทุกปี (วันสำคัญ)']],e.kind)}</select></label>
+    ${yr?`<label>วันสำคัญ<span class="aud">${num('a4d',1,31,dd)}${`<select id="a4m" onchange="auSync()">${MON.map((m,i)=>`<option value="${i+1}"${i+1==mm?' selected':''}>${m}</option>`).join('')}</select>`}</span></label>
+      <label>เปิดก่อนวันสำคัญ${num('a5',0,14,+e.pre||0,n=>n?n+' วัน':'ไม่ต้อง (เปิดวันนั้นเลย)')}</label><label>ส่งได้ถึงหลังวันสำคัญ${num('a6',0,14,post,n=>n?n+' วัน':'วันนั้นวันเดียว')}</label>`
+     :`<label>เปิดทุกวัน${num('a4',0,6,+e.wd,n=>WDN[n])}</label><label>ส่งได้กี่วัน${num('a5',1,7,+e.span||1,n=>n+' วัน'+(n>1?` (ถึงวัน${WDN[(+e.wd+n-1)%7]})`:' (วันเดียว)'))}</label>`}
+    <label>เวลาเปิด + แจ้งเตือน${num('a7',5,20,+e.hr||7,auHr)}</label>
+    <label>จำนวนดาวเมื่อผ่าน<input id="a8" type="number" min="0" max="50" value="${esc(e.stars)}" oninput="auSync(1)"></label>
+    <label>รูปภาพ<select id="a9" onchange="auSync()">${opts([['1','ต้องแนบรูป'],['0','ไม่บังคับแนบรูป']],e.photo?'1':'0')}</select></label>
+    <label>เริ่มใช้ (ไม่บังคับ)<input id="a10" type="date" value="${esc(e.d1||'')}" onchange="auSync()"></label><label>ใช้ถึง (ไม่บังคับ เช่น วันปิดภาคเรียน)<input id="a11" type="date" value="${esc(e.d2||'')}" onchange="auSync()"></label></div>
+   <div class="row1">กองที่ทำได้ <small>(ไม่เลือกเลย = ทุกกอง)</small></div><div class="uchips">${units().map(u=>`<label class="chip"><input type="checkbox" class="aU" value="${u.id}" ${U.has(u.id)?'checked':''} onchange="auSync(1)"><span>${TYI[u.ty]||''} ${esc(u.name)}</span></label>`).join('')}</div>
+   <div class="aupv" id="aupv"></div>
+   <p><button class="btn" onclick="auSave()">${ic('save','sm')} บันทึก</button> <button class="btn ghost" onclick="AUE=null;twR()">ยกเลิก</button></p></div>`}
+// อ่านค่าจากฟอร์ม (soft = ไม่ต้องวาดฟอร์มใหม่ แค่อัปเดตตัวอย่าง)
+function auSync(soft){const e=AUE,v=id=>{const x=$('#'+id);return x?x.value:''};e.title=v('a1');e.body=v('a2');e.stars=+v('a8')||0;e.photo=v('a9')=='1'?1:0;e.hr=+v('a7');e.d1=v('a10');e.d2=v('a11');e.units=$$('.aU:checked').map(i=>i.value);
+  const k=v('a3');if(k!=e.kind){e.kind=k;if(k=='year'){e.md=e.md||'12-05';e.pre=0;e.span=3}else{e.wd=e.wd??6;e.span=2}return twR()}
+  if(k=='year'){const m=+v('a4m'),d=Math.min(+v('a4d'),new Date(Date.UTC(2026,m,0)).getUTCDate());e.md=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');e.pre=+v('a5');e.span=e.pre+ +v('a6')+1}
+  else{e.wd=+v('a4');e.span=+v('a5')}
+  if(soft)return auPrev();twR()}
+function auPrev(){const e=AUE,now=TW.now||today()+' 00:00',td=now.slice(0,10),o=auOcc(e,td),hr=+now.slice(11,13),N=[];let d=td;
+  for(let i=0;i<3;i++){const x=auNext(e,(i?auD(d,1):d)+(i?' 00':now.slice(10,13))+':00');if(!x)break;N.push(x);d=x.open}
+  const nowOpen=o&&(o.open<td||hr>=(+e.hr||0))&&!(e.id&&e.last&&e.last>=o.open);
+  $('#aupv').innerHTML=`<b>${ic('cal','sm')} ตัวอย่างรอบ</b> ${auSched(e)} · เปิด ${auHr(e.hr)}
+   ${nowOpen?`<p class="okt" style="margin:6px 0 0">${ic('ok','sm')} ตอนนี้อยู่ในช่วงเปิด — บันทึกแล้วจะสร้างภารกิจรอบนี้ (${auRange(o.open,o.due)}) และแจ้งเตือนนักเรียนทันที</p>`:''}
+   <ul>${N.map(x=>`<li>${auRange(x.open,x.due)}</li>`).join('')||'<li>ไม่มีรอบในช่วงวันที่กำหนด</li>'}</ul>
+   ${(x=>`<small class="mu-t">นักเรียนจะเห็นชื่อ: “${esc(e.title||'…')} (${x?fmtS(x.open)+(x.due!=x.open?'–'+fmtS(x.due):''):'…'})”</small>`)(nowOpen?o:N[0])}`}
+async function auSave(){auSync(1);const e=AUE;if(!e.title.trim())return toast('กรุณาใส่ชื่อภารกิจ');
+  try{const j=await twq('POST','auto',e);AUE=null;toast(j.made?'บันทึกแล้ว · สร้างภารกิจรอบนี้และแจ้งเตือนนักเรียนแล้ว':'บันทึกแล้ว · ระบบจะสร้างภารกิจให้เองตามรอบ');tw('au')}catch(x){toast(x.message)}}
+async function auOn(id){const a=TW.au.find(x=>x.id==id);try{const j=await twq('POST','auto',{...a,active:a.active?0:1});toast(a.active?'หยุดไว้ชั่วคราว':j.made?'เปิดใช้งาน · สร้างภารกิจรอบนี้แล้ว':'เปิดใช้งานแล้ว');tw('au')}catch(x){toast(x.message)}}
+async function auDel(id){const a=TW.au.find(x=>x.id==id);if(!confirm(`ลบภารกิจอัตโนมัติ "${a.title}"?\nภารกิจที่สร้างไปแล้วและงานที่นักเรียนส่งยังอยู่ (ลบเองได้ที่แท็บ ภารกิจ)`))return;
+  try{await twq('DELETE','auto/'+encodeURIComponent(id));toast('ลบแล้ว');tw('au')}catch(x){toast(x.message)}}
