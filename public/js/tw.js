@@ -131,7 +131,7 @@ function twNw(){const L=(TW.nw||[]).map(x=>({x,m:D.mb.find(m=>m.id==x.mid)})).fi
    <div class="wrap"><table class="tb nwt"><thead><tr><th>ชื่อ-สกุล</th><th>รหัส</th><th>ชั้น</th><th>กอง</th><th>หมู่</th><th></th></tr></thead><tbody>${L.map(o=>({...o,q:!o.m.patrol||!uOf(o.m.unit)?0:1})).sort((a,b)=>a.q-b.q||String(b.x.updated).localeCompare(String(a.x.updated))).map(({x,m})=>{const u=uOf(m.unit),ty=u?u.ty:(+String(m.cls).replace(/\D/g,'').slice(0,1)<=3?'c':'s'),au=u?m.unit:autoU(m.cls);
     return `<tr class="${!m.patrol||!u?'nwq':''}"><td data-l=""><b>${esc(m.name)}</b><br><small class="mu-t">ลงทะเบียน ${esc(x.updated)}</small></td><td data-l="รหัส">${esc(m.code)}</td><td data-l="ชั้น">${esc(m.cls)}</td>
      <td data-l="กอง"><select class="mini" onchange="nwSet('${m.id}','unit',this.value)"><option value="">— เลือกกอง —</option>${opts(units().map(z=>[z.id,z.name]),u?m.unit:au)}</select></td>
-     <td data-l="หมู่"><select class="mini" onchange="nwSet('${m.id}','patrol',this.value)"><option value="">— เลือกหมู่ —</option>${opts([...new Set([...(PATROLS[ty]||[]),...(m.patrol?[m.patrol]:[])])],m.patrol)}</select></td>
+     <td data-l="หมู่">${patSel(u||uOf(autoU(m.cls))||{ty},m.patrol,`(v=>v!=null&&nwSet('${m.id}','patrol',v))(patAsk(this))`)}</td>
      <td style="white-space:nowrap">${ADM()?`<button class="btn sm ghost red" onclick="nwDel('${m.id}')">${ic('del','sm')} ลบ</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`
    :`<div class="card empty">${art('smb',PC.mb,'ยังไม่มีใครลงทะเบียน')}<p class="sub">ให้นักเรียนเปิดเว็บ → “ฉันเป็นนักเรียน” → “ลงทะเบียนครั้งแรก”</p></div>`}`}
 async function nwSet(id,k,v){const m={...D.mb.find(x=>x.id==id)};m[k]=v;if(k=='unit'&&!v)return;

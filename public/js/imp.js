@@ -41,19 +41,21 @@ function csvRows(t){t=t.replace(/^﻿/,'');const d=t.split('\n')[0].includes('\t
   if(f||r.length){r.push(f.trim());R.push(r)}return R.filter(x=>x.some(v=>v))}
 // ---------- ผู้กำกับลูกเสือ (เก็บในการตั้งค่า cfg.leaders) ----------
 const QUAL=['B.T.C. (ขั้นความรู้เบื้องต้น)','A.T.C. (ขั้นความรู้ชั้นสูง)','W.B. (วูดแบดจ์)','A.L.T. (ผู้ช่วยผู้ให้การฝึกอบรม)','L.T. (ผู้ให้การฝึกอบรม)','ยังไม่ผ่านการฝึกอบรม'];
-const SPOS=['ผู้กำกับลูกเสือ','รองผู้กำกับลูกเสือ','ผู้กำกับกลุ่มลูกเสือ','รองผู้กำกับกลุ่มลูกเสือ','ผู้ช่วยผู้กำกับลูกเสือ'];
+const SPOS=['ผู้อำนวยการลูกเสือโรงเรียน','รองผู้อำนวยการลูกเสือโรงเรียน','ผู้กำกับกลุ่มลูกเสือ','รองผู้กำกับกลุ่มลูกเสือ','ผู้กำกับลูกเสือ','รองผู้กำกับลูกเสือ','ผู้ช่วยผู้กำกับลูกเสือ'];
+// เรียงทำเนียบตามตำแหน่ง (ผอ. ขึ้นก่อน) แล้วตามชื่อ
+const spOrd=l=>{const i=SPOS.indexOf(l.spos||'ผู้กำกับลูกเสือ');return i<0?99:i},ldSort=L=>[...L].sort((a,b)=>spOrd(a)-spOrd(b)||byTh(a.name,b.name));
 const LDS=()=>D.cfg.leaders||[];
 // ชื่อผู้กำกับของกอง: จากทำเนียบ (ถ้ามี) ไม่เช่นนั้นใช้ชื่อที่พิมพ์ไว้ในกอง
 const ldN=u=>{if(!u)return'';const L=LDS().filter(l=>(l.units||[]).includes(u.id));return L.length?L.map(l=>l.name).join(', '):(u.leader||'')};
 const ld1=u=>{if(!u)return'';const L=LDS().filter(l=>(l.units||[]).includes(u.id)).sort((a,b)=>(a.spos=='ผู้กำกับลูกเสือ'?0:1)-(b.spos=='ผู้กำกับลูกเสือ'?0:1));return L.length?L[0].name:String(u.leader||'').split(',')[0].trim()};
 async function saveLds(L){if(!ADM())return toast('เฉพาะผู้ดูแลระบบ');const c={...D.cfg,leaders:L};D.cfg=c;return call('PUT','cfg',c)}
-function ldCard(){const L=LDS();return `<div class="card"><div class="ab"><h3 style="margin:0">${ic('leader')} ทำเนียบผู้กำกับลูกเสือ · ${L.length} คน</h3>${ADM()?`<span><button class="btn sm ghost" onclick="ldEd()">${ic('plus','sm')} เพิ่มผู้กำกับ</button> <button class="btn sm ghost" onclick="IMK='ld';go('imp')">${ic('imp','sm')} นำเข้าจาก Excel</button></span>`:''}</div>
+function ldCard(){const L=ldSort(LDS());return `<div class="card"><div class="ab"><h3 style="margin:0">${ic('leader')} ทำเนียบผู้กำกับลูกเสือ · ${L.length} คน</h3>${ADM()?`<span><button class="btn sm ghost" onclick="ldEd()">${ic('plus','sm')} เพิ่มผู้กำกับ</button> <button class="btn sm ghost" onclick="IMK='ld';go('imp')">${ic('imp','sm')} นำเข้าจาก Excel</button></span>`:''}</div>
   <div id="ldf"></div>${L.length?`<div class="ldg">${L.map(l=>`<div class="ldc">${ic('leader','lg')}<div><b>${esc(l.name)}</b><small>${esc(l.spos||'ผู้กำกับลูกเสือ')}${l.pos?' · '+esc(l.pos):''}</small><div class="pfb">${l.qual?`<span class="bd gd">${esc(String(l.qual).split(' (')[0])}</span>`:''}${(l.units||[]).map(uOf).filter(Boolean).map(u=>`<span class="bd mu">${esc(u.cls||u.name)}</span>`).join('')}${l.tel?`<span class="bd ok">${esc(l.tel)}</span>`:''}</div></div>${ADM()?`<span class="ldb"><button class="btn sm ghost" onclick="ldEd('${l.id}')" aria-label="แก้ไข">${ic('edit','sm')}</button><button class="btn sm ghost red" onclick="ldDel('${l.id}')" aria-label="ลบ">${ic('del','sm')}</button></span>`:''}</div>`).join('')}</div>`:`<p class="sub">ยังไม่มีรายชื่อผู้กำกับ — เพิ่มทีละคน หรือนำเข้าจาก Excel ได้</p>`}</div>`}
 function ldEd(id){const l=LDS().find(x=>x.id==id)||{units:[]};$('#ldf').innerHTML=`<div class="ldform"><div class="fm"><label>ชื่อ-สกุล (มีคำนำหน้า)<input id="l1" value="${esc(l.name)}" placeholder="นายสมชาย ใจดี"></label><label>ตำแหน่งทางลูกเสือ<input id="l2" list="spl" value="${esc(l.spos||'ผู้กำกับลูกเสือ')}"><datalist id="spl">${opts(SPOS)}</datalist></label><label>ตำแหน่งงาน<input id="l3" value="${esc(l.pos)}" placeholder="ครู ค.ศ.1"></label><label>วุฒิทางลูกเสือ<input id="l4" list="qul" value="${esc(l.qual)}"><datalist id="qul">${opts(QUAL)}</datalist></label><label>เบอร์โทร<input id="l5" value="${esc(l.tel)}" inputmode="tel"></label></div>
   <p class="sub" style="margin:10px 0 4px">กองที่รับผิดชอบ</p><div class="chk">${units().map(u=>`<label class="ck"><input type="checkbox" value="${u.id}" ${(l.units||[]).includes(u.id)?'checked':''}><span>${esc(u.name)}<small>${esc(u.cls)}</small></span></label>`).join('')}</div>
   <p><button class="btn" onclick="ldSv('${l.id||''}')">${ic('save','sm')} บันทึกผู้กำกับ</button> <button class="btn ghost" onclick="$('#ldf').innerHTML=''">ยกเลิก</button></p></div>`;$('#l1').focus()}
 async function ldSv(id){const n=$('#l1').value.trim();if(!n)return toast('กรุณาใส่ชื่อผู้กำกับ');const x={id:id||uid(),name:n,spos:$('#l2').value.trim(),pos:$('#l3').value.trim(),qual:$('#l4').value.trim(),tel:$('#l5').value.trim(),units:$$('#ldf .chk input:checked').map(i=>i.value)};
-  const L=LDS().filter(l=>l.id!=x.id);L.push(x);L.sort((a,b)=>byTh(a.name,b.name));if(await saveLds(L)){toast('บันทึกผู้กำกับแล้ว');un()}}
+  const L=LDS().filter(l=>l.id!=x.id);L.push(x);if(await saveLds(ldSort(L))){toast('บันทึกผู้กำกับแล้ว');un()}}
 async function ldDel(id){const l=LDS().find(x=>x.id==id);if(!confirm(`ลบ ${l.name} ออกจากทำเนียบผู้กำกับ?`))return;if(await saveLds(LDS().filter(x=>x.id!=id))){toast('ลบแล้ว');un()}}
 // ---------- หน้านำเข้าข้อมูล ----------
 let IMK='mb',IMR=null;
@@ -99,5 +101,5 @@ function imPrev(){const P=imPlan(),e=$('#imv');if(!e||!IMR)return;const n=P.filt
     :`<td>${esc(x.code)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.cls)}</td><td>${x.sex=='ญ'?'หญิง':'ชาย'}</td><td>${esc((uOf(x.unit)||{}).name||'-')}</td><td>${esc(x.patrol)}</td><td>${esc(x.role)}</td>`)+`</tr>`}).join('')}</tbody></table></div>
   <div class="savebar"><button class="btn big" onclick="imGo()" ${n+u?'':'disabled'}>${ic('ok','sm')} นำเข้า ${n+u} รายการ</button></div></div>`}
 async function imGo(){const P=imPlan().filter(p=>p.st!='skip');if(!P.length)return;
-  if(IMK=='ld'){const L=[...LDS()];P.forEach(p=>{const i=L.findIndex(l=>l.id==p.x.id);i<0?L.push(p.x):L[i]=p.x});L.sort((a,b)=>byTh(a.name,b.name));if(await saveLds(L)){toast(`นำเข้าผู้กำกับ ${P.length} คนแล้ว`);go('un',1)}return}
+  if(IMK=='ld'){const L=[...LDS()];P.forEach(p=>{const i=L.findIndex(l=>l.id==p.x.id);i<0?L.push(p.x):L[i]=p.x});if(await saveLds(ldSort(L))){toast(`นำเข้าผู้กำกับ ${P.length} คนแล้ว`);go('un',1)}return}
   if(await put('mb',P.map(p=>p.x))){toast(`นำเข้าลูกเสือ ${P.length} คนแล้ว`);const u=P.map(p=>p.x.unit).find(Boolean);if(u)CU=u;go('mb',1)}}

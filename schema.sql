@@ -1,7 +1,7 @@
 -- ฐานข้อมูลระบบลูกเสือ (Cloudflare D1) — วางทั้งไฟล์ในแท็บ Console ของ D1 แล้วกด Execute
 CREATE TABLE IF NOT EXISTS cfg(key TEXT PRIMARY KEY,value TEXT);
 -- กองลูกเสือ: ty = c (สำรอง) / s (สามัญ) · cls = ชั้นที่อยู่ในกอง เช่น "ป.4" หรือ "ป.4,ป.5"
-CREATE TABLE IF NOT EXISTS units(id TEXT PRIMARY KEY,name TEXT NOT NULL,ty TEXT,cls TEXT,leader TEXT,ord INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS units(id TEXT PRIMARY KEY,name TEXT NOT NULL,ty TEXT,cls TEXT,leader TEXT,ord INTEGER DEFAULT 0,patrols TEXT);  -- patrols = ชื่อหมู่ของกอง (JSON)
 -- ลูกเสือ (สมาชิก): unit = รหัสกอง · patrol = หมู่ · role = นายหมู่/รองนายหมู่/ลูกหมู่
 CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,code TEXT,name TEXT NOT NULL,cls TEXT,sex TEXT,unit TEXT,patrol TEXT,role TEXT);
 CREATE INDEX IF NOT EXISTS ix_mb_unit ON members(unit);
