@@ -1,5 +1,5 @@
 // ห้องลูกเสือ (นักเรียน): เข้าระบบด้วยรหัสนักเรียน + PIN · หน้าของฉัน ภารกิจ บันทึกความดี แบบทดสอบ สมัครกิจกรรม กระดานดาว
-let STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
+let SNEWS={items:[],count:{},total:0},STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
 const STH=()=>({'Content-Type':'application/json','x-st-token':STK});
 const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว']];
 async function sq(m,p,b){let r;try{r=await fetch('/api/st/'+p,{method:m,headers:STH(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง')}
@@ -75,16 +75,28 @@ async function stIn(){const p=$('#sp').value;if(!/^\d{4}$/.test(p))return stErr(
 function stSave(t){STK=t;LS('sttok',t)}
 async function stOut(silent){if(!silent){if(!confirm('ออกจากห้องลูกเสือ?'))return;try{await fetch('/api/st/logout',{method:'POST',headers:STH()})}catch(e){}}
   STK='';LS('sttok',null);MD='';SME=null;$('#bnav').innerHTML='';document.body.classList.remove('stu');if(!silent)loginUI()}
-async function stBoot(){MD='student';try{SME=await sq('GET','me')}catch(e){if(!STK)return stLogin(e.message);return errUI(e.message)}sgo('me',0,1)}
+async function stBoot(){MD='student';try{SME=await sq('GET','me')}catch(e){if(!STK)return stLogin(e.message);return errUI(e.message)}
+  await sNews();sgo('me',0,1);if(SNEWS.total)setTimeout(()=>toast(`มีเรื่องใหม่ ${SNEWS.total} รายการ ดูได้ที่ “มีอะไรใหม่” หน้าแรก`),600)}
+// ---------- แจ้งเตือน: ตัวเลขบนเมนู + รายการ “มีอะไรใหม่” ----------
+async function sNews(){try{SNEWS=await sq('GET','news')}catch(e){}sNav()}
+async function sSeen(sec){if(!(SNEWS.count||{})[sec]&&sec!='all')return;try{await sq('POST','seen',{sec})}catch(e){}await sNews()}
+function sNav(){const c=SNEWS.count||{},nb=k=>c[k]?`<em class="nb">${c[k]>9?'9+':c[k]}</em>`:'';
+  $('#nav').innerHTML=SNAV.map(([k,i,s,t])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')"><span>${ic(i)}</span>${t}${nb(k)}</button>`).join('');
+  $('#bnav').innerHTML=SNAV.map(([k,i,s])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')" aria-label="${s}${c[k]?' มีของใหม่ '+c[k]:''}">${ic(i)}<small>${s}</small>${nb(k)}</button>`).join('');
+  const w=$('#snews');if(w)w.outerHTML=newsCard()}
+const NIC={mis:'flag',quiz:'quiz',reg:'ac',good:'heart'};
+const ago=t=>{const d=(Date.now()+7*36e5-Date.parse(String(t).replace(' ','T')+'Z'))/6e4;return d<60?Math.max(1,Math.round(d))+' นาทีที่แล้ว':d<1440?Math.round(d/60)+' ชั่วโมงที่แล้ว':fmt(String(t).slice(0,10))};
+function newsCard(){const L=SNEWS.items||[];if(!L.length)return '<div id="snews"></div>';
+  return `<div class="card snews" id="snews"><div class="ab"><h3 style="margin:0">${ic('bulb')} มีอะไรใหม่ <em class="nb">${SNEWS.total}</em></h3><button class="btn sm ghost" onclick="sSeen('all')">อ่านแล้วทั้งหมด</button></div>
+  ${L.map(i=>`<button class="sni ${i.ok>0?'ok':i.ok<0?'bad':''}" onclick="sgo('${i.sec}')"><span class="snic">${ic(i.ok>0?'ok':i.ok<0?'warn':NIC[i.sec])}</span><span class="snt"><b>${esc(i.t)}${i.n?` <span class="stg">+${i.n} ${ic('star','sm')}</span>`:''}</b><small>${esc(i.x)}${i.d?' · ปิดรับ '+fmt(i.d):''}</small></span><small class="sna">${ago(i.at)}</small></button>`).join('')}</div>`}
 
 // ---------- โครงหน้านักเรียน ----------
 function sgo(v,arg,have){SV=v;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
-  $('#nav').innerHTML=SNAV.map(([k,i,s,t])=>`<button class="${k==v?'on':''}" onclick="sgo('${k}')"><span>${ic(i)}</span>${t}</button>`).join('');
-  $('#bnav').innerHTML=SNAV.map(([k,i,s])=>`<button class="${k==v?'on':''}" onclick="sgo('${k}')" aria-label="${s}">${ic(i)}<small>${s}</small></button>`).join('');
+  sNav();
   const me=SME.me;$('#tt').textContent=SNAV.find(n=>n[0]==v)[3];$('#bs').textContent=SME.cfg.school||DEFCFG().school;
   $('#fm').innerHTML=`<b>${esc(me.name)}</b><br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
   M('<div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div>');scrollTo(0,0);
-  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard})[v](arg,have).then(()=>imgs()).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
+  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
 const sHead=(t,s,sc,k,lb)=>`<div class="phead"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(sc,PC[k],lb)}</div>`;
 const fname=n=>String(n||'').replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง)\s*/,'').split(/\s+/)[0];
 
@@ -97,7 +109,7 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
   M(`<h1 class="sr">หน้าของฉัน</h1><div class="hero2">${art('sme',PC.me,'สวัสดี '+esc(fname(me.name))+'!',esc(c.school||df.school)+' · ภาคเรียนที่ '+esc(c.term))}
   <div class="card sprof"><div class="who"><span class="av">${ic(ty=='c'?'cub':'scout')}</span><div><b>${esc(me.name)}</b><small>รหัส ${esc(me.code)} · ${esc(me.cls)}</small></div></div>
    <div class="pfi"><div><small>กอง</small><b>${esc(me.unit)||'-'}</b></div><div><small>หมู่</small><b>${esc(me.patrol)||'-'}</b></div><div><small>ตำแหน่ง</small><b>${esc(me.role)}</b></div></div>
-   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>
+   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>${newsCard()}
   <div class="g2"><div class="card"><h3>${ic('clock')} เวลาเรียน ภาคเรียน ${esc(c.term)}</h3><div class="attw">${ring(t.pct,t.pct!=null&&t.pct>=pp)}<div>
     ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
    <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>

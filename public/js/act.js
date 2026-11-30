@@ -43,7 +43,7 @@ function ccount(){const b=$$('#acf input[data-u]');$('#cn').textContent=b.filter
 async function csv(){const t=$('#c1').value.trim();if(!t)return toast('กรุณาใส่ชื่อกิจกรรม');const lk=$('#c6').value.trim(),I={...(AE?AE.info:{})};
   AIF.forEach(([k])=>I[k]=$('#ci_'+k).value.trim());I.lead=$('#cL').value.trim();I.bud=$('#cB').value.trim();I.src=$('#cS').value.trim();I.sat=$('#cP').value.trim();
   I.staff=[...$$('#acf input.stf:checked').map(i=>i.value),...$('#cO').value.split(',').map(x=>x.trim()).filter(Boolean)];
-  I.reg={on:$('#rgOn').checked?1:0,close:$('#rgC').value,max:Math.max(0,Math.round(+$('#rgM').value)||0),units:$$('.rgU:checked').map(i=>i.value)};if(!I.reg.on&&!I.reg.close&&!I.reg.max&&!I.reg.units.length&&!(AE&&AE.info&&AE.info.reg))delete I.reg;
+  I.reg={on:$('#rgOn').checked?1:0,close:$('#rgC').value,max:Math.max(0,Math.round(+$('#rgM').value)||0),units:$$('.rgU:checked').map(i=>i.value)};{const o=(AE&&AE.info&&AE.info.reg)||{};if(I.reg.on)I.reg.at=o.on&&o.at?o.at:today()+' '+new Date().toTimeString().slice(0,5)}if(!I.reg.on&&!I.reg.close&&!I.reg.max&&!I.reg.units.length&&!(AE&&AE.info&&AE.info.reg))delete I.reg;
   const a={...(AE||{}),id:AE?AE.id:uid(),title:t,kind:$('#c2').value,d1:$('#c3').value,d2:$('#c4').value,place:$('#c5').value.trim(),link:/^https?:\/\//i.test(lk)?lk:'',note:(I.res||'').slice(0,1000),info:I,mids:$$('#acf input[data-u]:checked').map(i=>i.value),who:AE?AE.who:WHO};
   const btn=$('#csb');btn.disabled=true;
   try{if(!await put('ac',a))return;

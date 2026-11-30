@@ -351,3 +351,10 @@ img[data-fid]:not([src]){background:linear-gradient(90deg,#EEF0FF 25%,#F7F8FF 50
 .stbtn.new{background:linear-gradient(135deg,#6EE7C8,#22C3A6);color:#063D33;box-shadow:0 10px 22px -10px rgba(20,150,120,.8),inset 0 -4px 0 rgba(0,0,0,.08);margin-top:10px}
 .tbox{margin-top:22px;border-top:1px dashed #E3E5F6;padding-top:12px;text-align:left}.tbox summary{list-style:none;cursor:pointer;color:var(--mu);font-size:14px;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px}
 .tbox summary::-webkit-details-marker{display:none}.tbox summary span{color:#5B5FEF;text-decoration:underline}.tbox[open] summary span{display:none}.tbox[open] summary{margin-bottom:8px}
+/* แจ้งเตือนนักเรียน */
+.bnav button{position:relative}.bnav .nb{position:absolute;top:0;right:calc(50% - 26px);min-width:19px;height:19px;font-size:11px;padding:0 5px;margin:0;border:2px solid #fff}
+.snews{border-bottom-color:#FFE08A;background:linear-gradient(180deg,#FFFBEB,#fff)}.snews h3 .nb{margin-left:4px}
+.sni{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;font:inherit;text-align:left;cursor:pointer;border-radius:14px;padding:10px 12px;margin-top:8px;box-shadow:0 1px 2px rgba(20,24,40,.06),0 6px 14px -10px rgba(20,24,40,.3);color:var(--tx)}
+.sni .snic{width:42px;height:42px;border-radius:12px;background:#F3F4FF;display:grid;place-items:center;flex-shrink:0}.sni .snic .ic{width:28px;height:28px;vertical-align:0}
+.sni.ok .snic{background:#E8FAF0}.sni.bad .snic{background:#FFECEF}.sni .snt{flex:1;min-width:0;display:flex;flex-direction:column}.sni .snt small{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sni .sna{color:var(--mu);font-size:11.5px;white-space:nowrap}.sni .stg{color:#B7791F;font-size:13px}

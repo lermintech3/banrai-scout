@@ -21,8 +21,8 @@ CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTE
 CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act);
 -- ===== ห้องลูกเสือ (นักเรียน) — ระบบสร้างตารางเหล่านี้ให้อัตโนมัติ ไม่ต้องรันเอง =====
 -- PIN นักเรียน: เก็บ hash (PBKDF2-SHA256) + salt ไม่เก็บตัวเลข PIN · fails/lock = ใส่ผิด 5 ครั้ง ล็อก 10 นาที
--- self = 1 นักเรียนลงทะเบียนเอง (ครูจัดกอง/หมู่ให้ที่ งานนักเรียน → ลงทะเบียนใหม่)
-CREATE TABLE IF NOT EXISTS st_auth(mid TEXT PRIMARY KEY,salt TEXT,hash TEXT,it INTEGER,fails INTEGER DEFAULT 0,lock INTEGER DEFAULT 0,updated TEXT,self INTEGER DEFAULT 0);
+-- seen = JSON เวลาที่เปิดดูแต่ละหมวดล่าสุด (ใช้นับแจ้งเตือน) · self = 1 นักเรียนลงทะเบียนเอง (ครูจัดกอง/หมู่ให้ที่ งานนักเรียน → ลงทะเบียนใหม่)
+CREATE TABLE IF NOT EXISTS st_auth(mid TEXT PRIMARY KEY,salt TEXT,hash TEXT,it INTEGER,fails INTEGER DEFAULT 0,lock INTEGER DEFAULT 0,updated TEXT,self INTEGER DEFAULT 0,seen TEXT);
 -- token จำการเข้าระบบ 30 วัน (เก็บเป็น SHA-256 ของ token)
 CREATE TABLE IF NOT EXISTS st_tok(tok TEXT PRIMARY KEY,mid TEXT,exp INTEGER);
 CREATE INDEX IF NOT EXISTS ix_tok_mid ON st_tok(mid);
@@ -39,10 +39,10 @@ CREATE INDEX IF NOT EXISTS ix_sub_mid ON subs(mid);
 CREATE TABLE IF NOT EXISTS goods(id TEXT PRIMARY KEY,mid TEXT,d TEXT,txt TEXT,photo TEXT,st TEXT,cmt TEXT,rv TEXT,at TEXT,rat TEXT);
 CREATE INDEX IF NOT EXISTS ix_gd_mid ON goods(mid);
 -- แบบทดสอบ: ty = c สำรอง / s สามัญ / ว่าง = ทุกประเภท · qs = JSON [{q,c:[4 ตัวเลือก],a:ข้อที่ถูก 0-3}] · pass = เกณฑ์ร้อยละ
-CREATE TABLE IF NOT EXISTS quizzes(id TEXT PRIMARY KEY,title TEXT,ty TEXT,qs TEXT,pass INTEGER DEFAULT 60,stars INTEGER DEFAULT 1,active INTEGER DEFAULT 0,sample INTEGER DEFAULT 0,who TEXT,created TEXT);
+CREATE TABLE IF NOT EXISTS quizzes(id TEXT PRIMARY KEY,title TEXT,ty TEXT,qs TEXT,pass INTEGER DEFAULT 60,stars INTEGER DEFAULT 1,active INTEGER DEFAULT 0,sample INTEGER DEFAULT 0,who TEXT,created TEXT,opened TEXT);
 -- คะแนนสอบ (เก็บคะแนนสูงสุด)
 CREATE TABLE IF NOT EXISTS qtries(id TEXT PRIMARY KEY,quiz TEXT,mid TEXT,best INTEGER,total INTEGER,tries INTEGER,passed INTEGER DEFAULT 0,last TEXT);
 CREATE INDEX IF NOT EXISTS ix_qt_mid ON qtries(mid);
 -- ใบสมัครกิจกรรม/ค่าย: st = wait รอครูยืนยัน / ok ยืนยันแล้ว (ชื่อเข้า acts.mids) · การเปิดรับสมัครเก็บใน acts.info.reg
-CREATE TABLE IF NOT EXISTS regs(id TEXT PRIMARY KEY,act TEXT,mid TEXT,st TEXT,at TEXT,who TEXT);
+CREATE TABLE IF NOT EXISTS regs(id TEXT PRIMARY KEY,act TEXT,mid TEXT,st TEXT,at TEXT,who TEXT,okat TEXT);
 CREATE INDEX IF NOT EXISTS ix_rg_act ON regs(act);

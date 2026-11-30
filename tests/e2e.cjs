@@ -16,7 +16,7 @@ async function seed(){
   const ss=[0,1,2,3,4,5].map(w=>({id:'s'+w,unit:'u4',term:'2/2569',d:`2026-11-${String(2+w*4).padStart(2,'0')}`,topic:'คาบที่ '+(w+1),hrs:1,marks:Object.fromEntries(N.map((n,i)=>['m'+(i+1),(i+w)%7==0?'a':w==2&&i==0?'l':'p'])),who:'ครู'}));
   await api('ss',{m:'POST',b:ss});
   await api('aw',{m:'POST',b:[{id:'a1',mid:'m1',kind:'r',item:'ลูกเสือตรี',d:'2026-09-20',note:'',who:''},{id:'a2',mid:'m1',kind:'b',item:'นักบริการ',d:'2026-10-02',note:'',who:''},{id:'a3',mid:'m1',kind:'b',item:'นักปฐมพยาบาล',d:'2026-11-12',note:'',who:''}]});
-  await api('ac',{m:'POST',b:[{id:'ac1',title:'เข้าค่ายพักแรมลูกเสือสามัญ',kind:'เข้าค่ายพักแรม',d1:'2026-12-18',d2:'2026-12-19',place:'ค่ายลูกเสือดอยเต่า',mids:[],note:'',link:'',info:{reg:{on:1,close:'2026-12-31',max:30,units:['u4']}},who:'ครู'},
+  await api('ac',{m:'POST',b:[{id:'ac1',title:'เข้าค่ายพักแรมลูกเสือสามัญ',kind:'เข้าค่ายพักแรม',d1:'2026-12-18',d2:'2026-12-19',place:'ค่ายลูกเสือดอยเต่า',mids:[],note:'',link:'',info:{reg:{on:1,close:'2026-12-31',max:30,units:['u4'],at:'2026-11-29 08:00'}},who:'ครู'},
     {id:'ac2',title:'บำเพ็ญประโยชน์วันพ่อ',kind:'บำเพ็ญประโยชน์',d1:'2026-12-05',d2:'',place:'วัดบ้านไร่',mids:[],note:'',link:'',info:{reg:{on:1,close:'',max:0,units:[]}},who:'ครู'}]});
   // ภารกิจ + เปิดข้อสอบตัวอย่าง + ดาวของเพื่อนในกอง (เพื่อให้กระดานดาวมีข้อมูล)
   const m1=(await api('tw/mission',{m:'POST',b:{title:'ผูกเงื่อนพิรอดแล้วถ่ายรูปส่งครู',body:'ผูกเงื่อนพิรอดกับเชือก 2 เส้น ถ่ายรูปให้เห็นเงื่อนชัด ๆ',units:['u4'],stars:3,due:'2026-12-15',photo:1}})).j;
@@ -52,9 +52,12 @@ async function run(){
   await s.fill('#p2','4826');await s.waitForSelector('.sprof');log('ครั้งแรก: ยืนยันชื่อ → ตั้ง PIN (กัน PIN ง่าย/ไม่ตรงกัน) → เข้าห้อง');
   const row=srv.db._db.prepare("SELECT * FROM st_auth WHERE mid='m1'").get();assert(row.hash&&row.salt&&!JSON.stringify(row).includes('4826'),'PIN ต้องเก็บเป็น hash');log('PIN ในฐานข้อมูลเป็น hash + salt (ไม่มีเลข PIN)');
   assert((await s.textContent('.attw')).includes('%'));assert(await s.isVisible('.bi.got'));assert(await s.isVisible('.bi.lockd'));
+  await s.waitForSelector('#snews .sni');const nn=await s.$$eval('#snews .sni',e=>e.map(x=>x.textContent));assert(nn.some(t=>t.includes('ภารกิจใหม่'))&&nn.some(t=>t.includes('แบบทดสอบใหม่'))&&nn.some(t=>t.includes('เปิดรับสมัคร')),'ต้องมีแจ้งเตือนของใหม่');
+  assert.equal((await s.textContent('.bnav button:has-text("ภารกิจ") .nb')).trim(),'2');log('แจ้งเตือน: “มีอะไรใหม่” หน้าแรก + ตัวเลขบนเมนู (ภารกิจใหม่ แบบทดสอบใหม่ กิจกรรมเปิดรับสมัคร)');
   await s.waitForTimeout(400);await shot(s,'m03_home');log('หน้าของฉัน: เวลาเรียน % · กอง หมู่ ตำแหน่ง ดาว · สมุดเครื่องหมาย (ได้แล้วเป็นสี/ยังไม่ได้เป็นเงาล็อก)');
 
   await s.click('.bnav button:has-text("ภารกิจ")');await s.waitForSelector('.smc');await shot(s,'m04_missions');
+  await s.waitForSelector('.bnav button:has-text("ภารกิจ") .nb',{state:'detached',timeout:8000});log('เปิดดูหมวดแล้ว ตัวเลขแจ้งเตือนของหมวดนั้นหายไป');
   await s.click(`#sf_${MID} button`);await s.fill(`#st_${MID}`,'ผูกเงื่อนพิรอดได้แล้วครับ ใช้เชือก 2 เส้น');
   await s.click(`#sb_${MID}`);await s.waitForSelector('.toast:has-text("ต้องแนบรูป")');
   await s.setInputFiles(`#sf_${MID} input[type=file]`,img);await s.waitForSelector(`#ph_${MID} .pvw img`);await shot(s,'m05_mission_form');
@@ -137,6 +140,7 @@ async function run(){
   await s.reload();await s.waitForSelector('#sc');log('PIN ถูกรีเซ็ต → token เดิมใช้ไม่ได้ กลับหน้าเข้าระบบนักเรียน');
   await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('text=ใช่ ฉันเอง');await s.click('text=ใช่ ฉันเอง');await s.fill('#p1','5927');await s.fill('#p2','5927');await s.waitForSelector('.sprof');
   assert.equal((await s.textContent('.sstar b')).trim(),'5');
+  await s.waitForSelector('#snews .sni.ok:has-text("ภารกิจผ่านแล้ว")');await s.waitForSelector('#snews .sni.bad:has-text("แก้บันทึกความดี")');await shot(s,'m16_news');log('แจ้งเตือนผลตรวจจากครู (ผ่าน/ขอให้แก้) ขึ้นหน้าแรก');
   await s.click('.bnav button:has-text("ภารกิจ")');await s.waitForSelector('.smc.s-pass');await s.click('.bnav button:has-text("ความดี")');await s.waitForSelector('.note.warn:has-text("ถือของอะไร")');await shot(s,'m11_good_back');
   await s.click('.bnav button:has-text("ฉัน")');await s.waitForSelector('.sprof');
   // เข้าครั้งต่อไป: รหัส + PIN
