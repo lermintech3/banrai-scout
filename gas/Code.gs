@@ -1,0 +1,66 @@
+/**
+ * ที่เก็บรูป "ห้องลูกเสือ" (Google Apps Script → Google Drive)
+ * ระบบลูกเสือส่งรูปงานนักเรียนมาเก็บในโฟลเดอร์ Drive ที่ไม่เปิดแชร์ · ฐานข้อมูล D1 เก็บแค่รหัสไฟล์ (fileId)
+ *
+ * Script properties ที่ต้องตั้ง (Project Settings → Script Properties):
+ *   KEY        รหัสลับยาว ๆ (ต้องตรงกับ GAS_KEY ใน Cloudflare)
+ *   FOLDER_ID  รหัสโฟลเดอร์ Drive ที่ใช้เก็บรูป (ส่วนท้ายของลิงก์โฟลเดอร์)
+ *
+ * Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone
+ * (ทุกคำสั่งต้องมี KEY ที่ถูกต้อง และอ่าน/ลบได้เฉพาะไฟล์ในโฟลเดอร์ FOLDER_ID เท่านั้น)
+ */
+var MAX_BYTES = 300 * 1024;   // กันไฟล์ใหญ่ผิดปกติ (ระบบย่อรูปให้ไม่เกิน 100 KB ก่อนส่งอยู่แล้ว)
+
+function doPost(e) {
+  try {
+    var p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var props = PropertiesService.getScriptProperties();
+    var key = props.getProperty('KEY');
+    if (!key || p.key !== key) return out_({ ok: false, error: 'รหัส KEY ไม่ถูกต้อง' });
+    var folder = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
+
+    if (p.action === 'save') {
+      var bytes = Utilities.base64Decode(String(p.data || ''));
+      if (!bytes.length) return out_({ ok: false, error: 'ไม่มีข้อมูลรูป' });
+      if (bytes.length > MAX_BYTES) return out_({ ok: false, error: 'ไฟล์ใหญ่เกินไป' });
+      var mime = /^image\/(jpeg|png|webp)$/.test(p.mime) ? p.mime : 'image/jpeg';
+      var name = String(p.name || 'photo.jpg').replace(/[^\w.\-]/g, '_').slice(0, 120);
+      var file = folder.createFile(Utilities.newBlob(bytes, mime, name));
+      return out_({ ok: true, id: file.getId() });
+    }
+
+    if (p.action === 'get' || p.action === 'del') {
+      var f = DriveApp.getFileById(String(p.id || ''));
+      if (!inFolder_(f, folder)) return out_({ ok: false, error: 'ไม่พบไฟล์' });
+      if (p.action === 'del') { f.setTrashed(true); return out_({ ok: true }); }
+      var blob = f.getBlob();
+      return out_({ ok: true, mime: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) });
+    }
+    return out_({ ok: false, error: 'ไม่รู้จักคำสั่ง' });
+  } catch (err) {
+    return out_({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+// เปิดลิงก์ Web app ในเบราว์เซอร์เพื่อเช็กว่าใช้งานได้ (ไม่แสดงข้อมูลใด ๆ)
+function doGet() {
+  return out_({ ok: true, msg: 'ที่เก็บรูปห้องลูกเสือ พร้อมใช้งาน' });
+}
+
+// กด Run ฟังก์ชันนี้ 1 ครั้งในหน้าแก้ไขสคริปต์ เพื่ออนุญาตสิทธิ์ Drive และตรวจการตั้งค่า
+function testSetup() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('KEY')) throw new Error('ยังไม่ได้ตั้ง Script property ชื่อ KEY');
+  var folder = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
+  Logger.log('พร้อมใช้งาน: เก็บรูปในโฟลเดอร์ "' + folder.getName() + '" · การแชร์: ' + folder.getSharingAccess());
+}
+
+function inFolder_(file, folder) {
+  var it = file.getParents(), id = folder.getId();
+  while (it.hasNext()) if (it.next().getId() === id) return true;
+  return false;
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}

@@ -1,7 +1,9 @@
 // API ระบบลูกเสือ (Cloudflare Pages Function + D1)
-// สิทธิ์: ผู้ดูแล = ADMIN_PASSWORD (หัว x-mode: admin) · ครูผู้กำกับ = TEACHER_PASSWORD (ถ้าไม่ตั้งไว้ เข้าได้โดยไม่ต้องใช้รหัส)
+// สิทธิ์: ผู้ดูแล = ADMIN_PASSWORD (หัว x-mode: admin) · ครูผู้กำกับ = TEACHER_PASSWORD (ถ้าไม่ตั้งไว้ ใช้รหัสเริ่มต้น 123456)
+// นักเรียน (ห้องลูกเสือ) = รหัสนักเรียน + PIN → token (หัว x-st-token) ใช้ได้เฉพาะ /api/st/* และ /api/img/* — ดู lib/room.js
 // ครูผู้กำกับ: เช็กชื่อ ประเมินผล มอบเครื่องหมาย บันทึกกิจกรรม แก้ข้อมูลลูกเสือ · ผู้ดูแล: ทำได้ทุกอย่าง (ตั้งค่า กองลูกเสือ ลบลูกเสือ กู้คืนข้อมูล)
-const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
+import{J,ROOM_SQL,seedRoom,stApi,twApi,imgApi,dropMember,roomAll}from'../../lib/room.js';
+const DEF_TEACHER_PW='123456';   // รหัสครูเริ่มต้น — เปลี่ยนได้โดยตั้งตัวแปร TEACHER_PASSWORD ใน Cloudflare
 const ch=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
 // ตาราง: [ชื่อตาราง, คอลัมน์, คอลัมน์ที่เก็บเป็น JSON, เฉพาะผู้ดูแลจึงเพิ่ม/แก้ได้, เฉพาะผู้ดูแลจึงลบได้]
 const T={
@@ -16,7 +18,8 @@ let MIG=false;
 async function migrate(db){if(MIG)return;
   for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT",
     "CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTEGER DEFAULT 0,data TEXT,th TEXT,who TEXT,created TEXT DEFAULT (datetime('now')))","ALTER TABLE photos ADD COLUMN th TEXT",
-    "CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act)"])try{await db.prepare(q).run()}catch(e){}
+    "CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act)",...ROOM_SQL])try{await db.prepare(q).run()}catch(e){}
+  try{await seedRoom(db)}catch(e){}
   MIG=true}
 export async function onRequest({request,env,params}){
   const db=env.DB;if(!db)return J({error:'ยังไม่ได้ผูกฐานข้อมูล D1 (ตัวแปร DB) ในโปรเจกต์ Cloudflare Pages'},500);
@@ -24,17 +27,24 @@ export async function onRequest({request,env,params}){
   let who='';try{who=decodeURIComponent(request.headers.get('x-who')||'').slice(0,100)}catch(e){}
   let role=null;
   if(mode==='admin'){if(env.ADMIN_PASSWORD&&pw===env.ADMIN_PASSWORD)role='admin'}
-  else if(mode==='teacher'){if(!env.TEACHER_PASSWORD||pw===env.TEACHER_PASSWORD)role='teacher'}
-  if(!role)return J({error:'unauthorized'},401);
+  else if(mode==='teacher'){if(pw&&pw===(env.TEACHER_PASSWORD||DEF_TEACHER_PW))role='teacher'}
+  const[a,b,c]=params.path||[],m=request.method;
   await migrate(db);
-  const adm=role==='admin',[a,b]=params.path||[],m=request.method;
+  try{
+    if(a==='st')return await stApi({request,env,db,b,c});
+    if(a==='img')return await imgApi({request,env,db,b,role});
+    if(a==='tw'&&role)return await twApi({request,env,db,b,c,who:role==='admin'?(who||'ผู้ดูแล'):(who||'ครู')});
+  }catch(e){return J({error:e.message||'เกิดข้อผิดพลาด'},502)}
+  if(!role)return J({error:'unauthorized'},401);
+  const adm=role==='admin';
   const V=(k,v,js)=>{if(js){const s=JSON.stringify(v==null?(k==='marks'||k==='info'?{}:[]):v);return s.length>60000?(k==='info'?'{}':s.slice(0,60000)):s}if(k==='hrs'||k==='ord')return +v||0;return String(v==null?'':v).slice(0,1000)};
   const ins=(t,x)=>{const[n,c,js]=T[t];const r={...x};if(t!=='un'&&t!=='mb')r.who=adm?(x.who||who||'ผู้ดูแล'):(who||x.who||'');
     return db.prepare(`INSERT OR REPLACE INTO ${n}(${c.join(',')}) VALUES(${c.map(()=>'?').join(',')})`).bind(...c.map(k=>V(k,r[k],js.includes(k))))};
   if(a==='all'&&m==='GET'){
-    const ks=Object.keys(T),q=[db.prepare("SELECT value FROM cfg WHERE key='main'"),...ks.map(k=>db.prepare(`SELECT * FROM ${T[k][0]}`)),db.prepare('SELECT id,act,cap,ord FROM photos ORDER BY ord,created')];
-    const r=await db.batch(q),o={role,teacherPw:!!env.TEACHER_PASSWORD,cfg:r[0].results[0]?JSON.parse(r[0].results[0].value):null};
-    o.ph=r[ks.length+1].results;
+    const ks=Object.keys(T),q=[db.prepare("SELECT value FROM cfg WHERE key='main'"),...ks.map(k=>db.prepare(`SELECT * FROM ${T[k][0]}`)),db.prepare('SELECT id,act,cap,ord FROM photos ORDER BY ord,created'),...roomAll(db)];
+    const r=await db.batch(q),o={role,cfg:r[0].results[0]?JSON.parse(r[0].results[0].value):null};
+    o.ph=r[ks.length+1].results;const R=r.slice(ks.length+2).map(x=>x.results);
+    o.pend=R[0][0]||{s:0,g:0,r:0};o.pins=R[1].map(x=>x.mid);o.stars=Object.fromEntries(R[2].map(x=>[x.mid,x.t]));
     ks.forEach((k,i)=>o[k]=r[i+1].results.map(x=>{for(const f of T[k][2])try{x[f]=JSON.parse(x[f]||'null')}catch(e){x[f]=null}delete x.created;return x}));
     return J(o)}
   if(a==='cfg'&&m==='PUT'){if(!adm)return J({error:'forbidden'},403);await db.prepare("INSERT OR REPLACE INTO cfg(key,value) VALUES('main',?)").bind(JSON.stringify(await request.json()).slice(0,100000)).run();return J({ok:1})}
@@ -60,8 +70,8 @@ export async function onRequest({request,env,params}){
     L=L.filter(x=>x&&x.id);for(const g of ch(L,50))await db.batch(g.map(x=>ins(a,x)));return J({ok:1})}
   if(m==='DELETE'&&b){if(t[4]&&!adm)return J({error:'forbidden'},403);
     const q=[db.prepare(`DELETE FROM ${t[0]} WHERE id=?`).bind(b)];
-    if(a==='mb')q.push(db.prepare('DELETE FROM evals WHERE mid=?').bind(b),db.prepare('DELETE FROM awards WHERE mid=?').bind(b));
-    if(a==='ac')q.push(db.prepare('DELETE FROM photos WHERE act=?').bind(b));
+    if(a==='mb'){q.push(db.prepare('DELETE FROM evals WHERE mid=?').bind(b),db.prepare('DELETE FROM awards WHERE mid=?').bind(b));await dropMember(db,env,b)}
+    if(a==='ac')q.push(db.prepare('DELETE FROM photos WHERE act=?').bind(b),db.prepare('DELETE FROM regs WHERE act=?').bind(b));
     if(a==='un')q.push(db.prepare("UPDATE members SET unit='' WHERE unit=?").bind(b));
     await db.batch(q);return J({ok:1})}
   return J({error:'not found'},404);

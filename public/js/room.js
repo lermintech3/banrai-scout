@@ -1,0 +1,162 @@
+// ห้องลูกเสือ (นักเรียน): เข้าระบบด้วยรหัสนักเรียน + PIN · หน้าของฉัน ภารกิจ บันทึกความดี แบบทดสอบ สมัครกิจกรรม กระดานดาว
+let STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
+const STH=()=>({'Content-Type':'application/json','x-st-token':STK});
+const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว']];
+async function sq(m,p,b){let r;try{r=await fetch('/api/st/'+p,{method:m,headers:STH(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง')}
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status==401&&j.relogin){stOut(1);throw new Error('กรุณาเข้าระบบใหม่')}
+  if(!r.ok)throw Object.assign(new Error(j.error||'ทำรายการไม่สำเร็จ'),{j});return j}
+
+// ---------- รูปภาพ (ใช้ทั้งครูและนักเรียน): โหลดผ่าน /api/img/<fileId> พร้อมสิทธิ์ ----------
+const IMGC={};
+function imgs(root){(root||document).querySelectorAll('img[data-fid]:not([src])').forEach(async el=>{const f=el.dataset.fid;
+  try{if(!IMGC[f])IMGC[f]=fetch('/api/img/'+encodeURIComponent(f),{headers:MD=='student'?STH():HD()}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b));el.src=await IMGC[f]}
+  catch(e){delete IMGC[f];el.classList.add('imgerr');el.alt='โหลดรูปไม่ได้';el.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#EEF0FF"/></svg>')}})}
+function zoom(el){if(!el.src||el.classList.contains('imgerr'))return;const v=document.createElement('div');v.className='zm';v.innerHTML=`<img src="${el.src}" alt="${esc(el.alt||'')}"><button class="btn ghost">${ic('close','sm')} ปิด</button>`;v.onclick=()=>v.remove();document.body.appendChild(v)}
+// ย่อรูปในเบราว์เซอร์: JPEG ด้านยาวไม่เกิน 1024px ลดคุณภาพทีละขั้นจนไม่เกิน 100 KB
+const jpgBytes=d=>{const n=d.length-d.indexOf(',')-1;return Math.floor(n*3/4)-(d.endsWith('==')?2:d.endsWith('=')?1:0)};
+function toJpeg(file,max=100*1024){return new Promise((ok,no)=>{if(file.type&&!/^image\//.test(file.type))return no(new Error('เลือกไฟล์รูปภาพนะ'));
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);let mx=1024,q=.9,d='';
+    for(let i=0;i<24;i++){const k=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);
+      if(jpgBytes(d)<=max)return ok(d);if(q>.36)q=Math.round((q-.08)*100)/100;else{mx=Math.round(mx*.8);q=.7}}
+    no(new Error('ย่อรูปไม่สำเร็จ ลองเลือกรูปอื่น'))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('เปิดไฟล์รูปนี้ไม่ได้ ลองเลือกรูปอื่น'))};im.src=u})}
+// ช่องเลือกรูป + ตัวอย่าง (key = ฟอร์มไหน)
+const phBox=(key,old,need)=>`<div class="sph" id="ph_${key}">${old?`<div class="pvw"><img data-fid="${esc(old)}" alt="รูปเดิม" onclick="zoom(this)"><small>รูปเดิม</small></div>`:''}</div>
+  <label class="drop sm">${ic('cam','lg')}<span><b>${old?'เปลี่ยนรูป':'ถ่ายรูป / เลือกรูป'}</b><small>${need?'ต้องแนบรูป':'ไม่บังคับ'} · ระบบย่อรูปให้อัตโนมัติ</small></span><input type="file" accept="image/*" onchange="sPick(this,'${key}')" hidden></label>`;
+async function sPick(inp,key){const f=inp.files[0];inp.value='';if(!f)return;const b=$('#ph_'+key);b.innerHTML='<p class="sub">กำลังย่อรูป…</p>';
+  try{const d=await toJpeg(f);SPH[key]=d;b.innerHTML=`<div class="pvw"><img src="${d}" alt="รูปที่เลือก" onclick="zoom(this)"><small>${Math.max(1,Math.round(jpgBytes(d)/1024))} KB</small><button type="button" class="x" onclick="delete SPH['${key}'];this.closest('.pvw').remove()" aria-label="เอารูปออก">✕</button></div>`}
+  catch(e){b.innerHTML='';toast(e.message)}}
+
+// ---------- เข้าระบบนักเรียน ----------
+function stCard(h){document.body.classList.add('lg');document.body.classList.remove('stu');M(`<div class="card login slog">${art('sme',PC.me,'ห้องลูกเสือ','สำหรับนักเรียน')}${h}</div>`)}
+function stErr(t){const e=$('.slog .err');if(e)e.textContent=t||''}
+function stLogin(msg,code){SLK=null;stCard(`<h1>ห้องลูกเสือ</h1><p class="sub">พิมพ์รหัสนักเรียนของเรา</p>
+  <input id="sc" class="bigin" inputmode="numeric" autocomplete="username" placeholder="รหัสนักเรียน" value="${esc(code||'')}" onkeydown="if(event.key=='Enter')stFind()">
+  <p class="err">${esc(msg||'')}</p><button class="btn big w100" onclick="stFind()">ถัดไป ›</button>
+  <p><button class="btn ghost w100" onclick="loginUI()">${ic('back','sm')} กลับ</button></p>`)}
+async function stFind(){const code=$('#sc').value.trim();if(!code)return stErr('พิมพ์รหัสนักเรียนก่อนนะ');if(SBUSY)return;SBUSY=1;
+  try{const j=await sq('POST','lookup',{code});SLK={code,...j};j.hasPin?stPin():stConfirm()}catch(e){stErr(e.message)}finally{SBUSY=0}}
+const whoCard=()=>`<div class="who"><span class="av">${ic(SLK.ty=='c'?'cub':'scout')}</span><div><b>${esc(SLK.name)}</b><small>${esc([SLK.cls,SLK.unit,SLK.patrol].filter(Boolean).join(' · '))}</small></div></div>`;
+const pinIn=(id,ph,f)=>`<input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${ph}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4)${f?`;if(this.value.length==4)${f}`:''}" onkeydown="if(event.key=='Enter')${f||'0'}">`;
+function stPin(msg){stCard(`<h1>ใส่ PIN</h1>${whoCard()}${pinIn('sp','PIN 4 หลัก','stIn()')}<p class="err">${esc(msg||(SLK.lock?`ใส่ PIN ผิดหลายครั้ง ลองใหม่ในอีก ${SLK.lock} นาที`:''))}</p>
+  <button class="btn big w100" onclick="stIn()">${ic('key','sm')} เข้าห้องลูกเสือ</button><p class="sub" style="margin:12px 0 6px">ลืม PIN? บอกครูผู้กำกับให้กด “รีเซ็ต PIN” แล้วตั้งใหม่</p>
+  <p><button class="btn ghost w100" onclick="stLogin('','')">ไม่ใช่ฉัน / เปลี่ยนรหัส</button></p>`);setTimeout(()=>{const e=$('#sp');e&&e.focus()},60)}
+function stConfirm(){stCard(`<h1>ใช่เราไหม?</h1><p class="sub">เข้าห้องลูกเสือครั้งแรก ตรวจชื่อให้ถูกก่อนนะ</p>${whoCard()}
+  <button class="btn big w100" onclick="stNew()">${ic('ok','sm')} ใช่ ฉันเอง</button><p><button class="btn ghost w100" onclick="stLogin('ถ้าชื่อไม่ถูก ลองพิมพ์รหัสอีกครั้ง หรือแจ้งครูผู้กำกับ',SLK.code)">ไม่ใช่</button></p>`)}
+function stNew(msg){stCard(`<h1>ตั้ง PIN ของเรา</h1>${whoCard()}<p class="sub">ตั้งตัวเลข 4 หลักที่จำได้ <b>ห้ามบอกเพื่อน</b> ใช้ทุกครั้งที่เข้าห้องลูกเสือ</p>
+  ${pinIn('p1','ตั้ง PIN 4 หลัก',"$('#p2').focus()")}${pinIn('p2','พิมพ์ PIN อีกครั้ง','stSet()')}<p class="err">${esc(msg||'')}</p>
+  <button class="btn big w100" onclick="stSet()">${ic('save','sm')} บันทึก PIN และเข้าห้อง</button><p><button class="btn ghost w100" onclick="stLogin('',SLK.code)">ยกเลิก</button></p>`);setTimeout(()=>{const e=$('#p1');e&&e.focus()},60)}
+async function stSet(){const a=$('#p1').value,b=$('#p2').value;if(!/^\d{4}$/.test(a))return stErr('PIN ต้องเป็นตัวเลข 4 หลัก');if(a!==b){$('#p2').value='';return stErr('PIN 2 ช่องไม่ตรงกัน ลองพิมพ์ช่องที่ 2 ใหม่')}
+  if(SBUSY)return;SBUSY=1;try{const j=await sq('POST','setpin',{code:SLK.code,pin:a});stSave(j.token);toast('ตั้ง PIN แล้ว ยินดีต้อนรับสู่ห้องลูกเสือ!');stBoot()}
+  catch(e){if(e.j&&e.j.hasPin){SLK.hasPin=true;return stPin(e.message)}stNew(e.message)}finally{SBUSY=0}}
+async function stIn(){const p=$('#sp').value;if(!/^\d{4}$/.test(p))return stErr('PIN ต้องเป็นตัวเลข 4 หลัก');if(SBUSY)return;SBUSY=1;
+  try{const j=await sq('POST','login',{code:SLK.code,pin:p});stSave(j.token);stBoot()}
+  catch(e){if(e.j&&e.j.setup){SLK.hasPin=false;return stConfirm()}SLK.lock=e.j&&e.j.lock||0;stPin(e.message)}finally{SBUSY=0}}
+function stSave(t){STK=t;LS('sttok',t)}
+async function stOut(silent){if(!silent){if(!confirm('ออกจากห้องลูกเสือ?'))return;try{await fetch('/api/st/logout',{method:'POST',headers:STH()})}catch(e){}}
+  STK='';LS('sttok',null);MD='';SME=null;$('#bnav').innerHTML='';document.body.classList.remove('stu');if(!silent)loginUI()}
+async function stBoot(){MD='student';try{SME=await sq('GET','me')}catch(e){if(!STK)return stLogin(e.message);return errUI(e.message)}sgo('me',0,1)}
+
+// ---------- โครงหน้านักเรียน ----------
+function sgo(v,arg,have){SV=v;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
+  $('#nav').innerHTML=SNAV.map(([k,i,s,t])=>`<button class="${k==v?'on':''}" onclick="sgo('${k}')"><span>${ic(i)}</span>${t}</button>`).join('');
+  $('#bnav').innerHTML=SNAV.map(([k,i,s])=>`<button class="${k==v?'on':''}" onclick="sgo('${k}')" aria-label="${s}">${ic(i)}<small>${s}</small></button>`).join('');
+  const me=SME.me;$('#tt').textContent=SNAV.find(n=>n[0]==v)[3];$('#bs').textContent=SME.cfg.school||DEFCFG().school;
+  $('#fm').innerHTML=`<b>${esc(me.name)}</b><br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
+  M('<div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div>');scrollTo(0,0);
+  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard})[v](arg,have).then(()=>imgs()).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
+const sHead=(t,s,sc,k,lb)=>`<div class="phead"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(sc,PC[k],lb)}</div>`;
+const fname=n=>String(n||'').replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง)\s*/,'').split(/\s+/)[0];
+
+// ---------- หน้าของฉัน ----------
+const ring=(p,ok)=>`<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#EEF0FF" stroke-width="12"/>${p?`<circle cx="50" cy="50" r="42" fill="none" stroke="${ok?'#22C3A6':'#FF6B8B'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(p*2.639).toFixed(1)} 264" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="58" text-anchor="middle" font-size="22" font-weight="700" font-family="Mali,Sarabun,sans-serif" fill="#2B2F4A">${p==null?'-':p+'%'}</text></svg>`;
+async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.me,t=j.att,c=j.cfg,ty=me.ty=='c'?'c':'s',df=DEFCFG(),pp=c.passPct||80;
+  const rk=[...new Set(lines(c.rank??df.rank[ty]).map(l=>{const i=l.indexOf('=');return(i<0?l:l.slice(i+1)).trim()}))],bg=lines(c.badge??df.badge[ty]);
+  const got=k=>Object.fromEntries(j.aw.filter(x=>x.kind==k).map(x=>[x.item,x.d])),gr=got('r'),gb=got('b'),nGot=rk.filter(x=>x in gr).length+bg.filter(x=>x in gb).length;
+  const bi=(n,k,i,G)=>`<div class="bi ${n in G?'got':'lockd'}"><div class="bw">${BADGE(n,k,i)}${n in G?'':`<span class="bl">${ic('lock')}</span>`}</div><b>${esc(n)}</b><small>${n in G?(G[n]?'ได้เมื่อ '+fmt(G[n]):'ได้แล้ว'):'ยังไม่ได้'}</small></div>`;
+  M(`<h1 class="sr">หน้าของฉัน</h1><div class="hero2">${art('sme',PC.me,'สวัสดี '+esc(fname(me.name))+'!',esc(c.school||df.school)+' · ภาคเรียนที่ '+esc(c.term))}
+  <div class="card sprof"><div class="who"><span class="av">${ic(ty=='c'?'cub':'scout')}</span><div><b>${esc(me.name)}</b><small>รหัส ${esc(me.code)} · ${esc(me.cls)}</small></div></div>
+   <div class="pfi"><div><small>กอง</small><b>${esc(me.unit)||'-'}</b></div><div><small>หมู่</small><b>${esc(me.patrol)||'-'}</b></div><div><small>ตำแหน่ง</small><b>${esc(me.role)}</b></div></div>
+   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>
+  <div class="g2"><div class="card"><h3>${ic('clock')} เวลาเรียน ภาคเรียน ${esc(c.term)}</h3><div class="attw">${ring(t.pct,t.pct!=null&&t.pct>=pp)}<div>
+    ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
+   <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>
+  <div class="card"><div class="ab"><h3 style="margin:0">${ic('book')} สมุดสะสมเครื่องหมาย</h3><span class="bd gd">ได้แล้ว ${nGot}/${rk.length+bg.length}</span></div>
+   <h4 class="bh">เครื่องหมายชั้น · ${TY[ty]}</h4><div class="bbook">${rk.map((n,i)=>bi(n,'r',i,gr)).join('')||'<p class="sub">-</p>'}</div>
+   <h4 class="bh">เครื่องหมายวิชาพิเศษ</h4><div class="bbook">${bg.map((n,i)=>bi(n,'b',i,gb)).join('')||'<p class="sub">-</p>'}</div></div>
+  <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`)}
+
+// ---------- ภารกิจ ----------
+const MST={none:['ยังไม่ส่ง','mu'],wait:['รอครูตรวจ','wn'],pass:['ผ่านแล้ว','ok'],back:['ส่งกลับแก้ไข','bad']};
+const dLeft=(d,td)=>{const n=Math.round((new Date(d)-new Date(td))/864e5);return n<0?'เลยกำหนด':n==0?'วันนี้วันสุดท้าย':`อีก ${n} วัน`};
+async function sMis(){const j=SDATA.mis=await sq('GET','missions'),td=j.today,ord={back:0,none:1,wait:2,pass:3};
+  const L=j.list.map(z=>({...z,s:z.sub?z.sub.st:'none'})).sort((a,b)=>ord[a.s]-ord[b.s]||String(a.due||'9').localeCompare(String(b.due||'9'))||String(b.created).localeCompare(String(a.created)));
+  M(sHead('ภารกิจลูกเสือ','ทำภารกิจแล้วส่งให้ครูตรวจ ผ่านแล้วได้ดาว','smis','mis','ไปลุยกัน!')+(L.length?L.map(z=>{const st=MST[z.s],od=z.due&&td>z.due,can=z.s=='back'||(z.s=='none'||z.s=='wait')&&!od;
+    return `<div class="card smc s-${z.s}" id="sm_${z.id}"><div class="ab"><h3 style="margin:0">${ic('flag')} ${esc(z.title)}</h3><span class="bd ${st[1]}">${st[0]}</span></div>
+     ${z.body?`<p class="smb">${esc(z.body)}</p>`:''}<div class="smi"><span class="stg">${ic('star','sm')} ${z.stars} ดาว</span>${z.due?`<span class="${od&&z.s!='pass'?'od':''}">${ic('cal','sm')} ส่ง ${fmt(z.due)}${z.s=='pass'?'':' · '+dLeft(z.due,td)}</span>`:''}${z.photo?`<span>${ic('cam','sm')} แนบรูป</span>`:''}</div>
+     ${z.sub&&z.sub.cmt&&z.s!='wait'?`<p class="note ${z.s=='back'?'warn':''}">${ic('leader','sm')} ครู: ${esc(z.sub.cmt)}</p>`:''}
+     ${z.sub?`<div class="mysub">${z.sub.photo?`<img data-fid="${esc(z.sub.photo)}" alt="รูปที่ส่ง" onclick="zoom(this)">`:''}<div><small class="mu-t">งานที่ส่ง · ${esc(z.sub.at)}</small><p>${esc(z.sub.txt)||'<span class="mu-t">(ไม่มีข้อความ)</span>'}</p></div></div>`:''}
+     ${can?`<div id="sf_${z.id}"><button class="btn w100" onclick="sForm('${z.id}')">${ic('send','sm')} ${z.sub?'แก้ไขแล้วส่งใหม่':'ส่งงาน'}</button></div>`:z.s=='none'&&od?'<p class="sub" style="margin:8px 0 0">หมดเวลาส่งแล้ว</p>':''}</div>`}).join('')
+   :`<div class="card empty">${art('smis',PC.mis,'ยังไม่มีภารกิจ')}<p class="sub">ตอนนี้ยังไม่มีภารกิจ รอครูผู้กำกับมอบหมายนะ</p></div>`))}
+function sForm(id){const z=SDATA.mis.list.find(x=>x.id==id),s=z.sub;delete SPH[id];
+  $('#sf_'+id).innerHTML=`<div class="sform"><label class="row1">เล่าสิ่งที่ทำ${z.photo?'':' (หรือแนบรูป)'}<textarea id="st_${id}" rows="3" placeholder="เช่น วันนี้ฉันผูกเงื่อนพิรอดได้แล้ว">${esc(s?s.txt:'')}</textarea></label>${phBox(id,s&&s.photo,z.photo)}
+   <div class="rva"><button class="btn big" id="sb_${id}" onclick="sSend('${id}')">${ic('send','sm')} ส่งงาน</button><button class="btn big ghost" onclick="sMis()">ยกเลิก</button></div></div>`;imgs($('#sf_'+id))}
+async function sSend(id){const z=SDATA.mis.list.find(x=>x.id==id),s=z.sub,txt=$('#st_'+id).value.trim(),ph=SPH[id],keep=!!(s&&s.photo&&!ph&&$('#ph_'+id+' img[data-fid]'));
+  if(z.photo&&!ph&&!keep)return toast('ภารกิจนี้ต้องแนบรูปด้วยนะ');if(!txt&&!ph&&!keep)return toast('เขียนเล่าหรือแนบรูปก่อนส่งนะ');
+  const b=$('#sb_'+id);b.disabled=true;b.textContent='กำลังส่ง…';
+  try{await sq('POST','sub',{mission:id,txt,photo:ph||'',keep:keep?1:0});delete SPH[id];toast('ส่งงานแล้ว! รอครูตรวจนะ');sgo('mis')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('send','sm')} ส่งงาน`}}
+
+// ---------- บันทึกความดี (วันละ 1 ครั้ง) ----------
+async function sGood(){const j=SDATA.good=await sq('GET','goods'),td=j.list.find(g=>g.d==j.today),pass=j.list.filter(g=>g.st=='pass').length;
+  M(sHead('บันทึกความดี','วันละ 1 ความดี ครูรับรองแล้วได้ดาว','sgood','good','วันนี้ทำดีอะไร?')+
+  `<div class="card"><div class="ab"><h3 style="margin:0">${ic('heart')} ความดีวันนี้ · ${fmtL(j.today)}</h3><span class="bd gd">${ic('star','sm')} ครูรับรอง +${j.stars} ดาว</span></div>
+   ${td&&td.st=='pass'?`<p class="okt">${ic('ok','sm')} ครูรับรองความดีวันนี้แล้ว เก่งมาก! พรุ่งนี้มาบันทึกใหม่นะ</p>${gItem(td)}`
+   :td&&!SDATA.gedit?`${gItem(td)}<button class="btn ghost w100" onclick="SDATA.gedit=1;sgo('good')">${ic('edit','sm')} แก้ไขบันทึกวันนี้</button>`
+   :gForm(j.today,td)}</div>
+  ${j.list.filter(g=>g.st=='back'&&g.d!=j.today).map(g=>`<div class="card">${gItem(g)}<div id="gf_${g.d}"><button class="btn w100" onclick="$('#gf_${g.d}').innerHTML=gForm('${g.d}',SDATA.good.list.find(x=>x.d=='${g.d}'));imgs()">${ic('edit','sm')} แก้ไขแล้วส่งใหม่</button></div></div>`).join('')}
+  <div class="card"><div class="ab"><h3 style="margin:0">${ic('hist')} ความดีที่ผ่านมา</h3><span class="bd ok">ครูรับรองแล้ว ${pass} ครั้ง</span></div>${j.list.filter(g=>g.d!=j.today).length?`<div class="glist">${j.list.filter(g=>g.d!=j.today).map(g=>gItem(g,1)).join('')}</div>`:'<p class="sub">ยังไม่มี — เริ่มบันทึกวันนี้เลย!</p>'}</div>`);SDATA.gedit=0}
+const gItem=(g,sm)=>`<div class="gi ${sm?'sm':''}">${g.photo?`<img data-fid="${esc(g.photo)}" alt="" onclick="zoom(this)">`:`<span class="nop">${ic('heart')}</span>`}<div><div class="ab" style="margin:0"><b>${fmtL(g.d)}</b><span class="bd ${MST[g.st]?MST[g.st][1]:'mu'}">${g.st=='pass'?'ครูรับรองแล้ว':g.st=='back'?'ครูขอให้แก้ไข':'รอครูรับรอง'}</span></div><p>${esc(g.txt)}</p>${g.cmt&&g.st!='wait'?`<p class="note ${g.st=='back'?'warn':''}">${ic('leader','sm')} ครู: ${esc(g.cmt)}</p>`:''}</div></div>`;
+function gForm(d,g){const k='g'+d.replace(/\D/g,'');delete SPH[k];return `<div class="sform"><label class="row1">วันนี้ฉันทำความดีอะไร<textarea id="gt_${k}" rows="3" placeholder="เช่น ช่วยแม่ล้างจาน · เก็บขยะในห้องเรียน · แบ่งขนมให้น้อง">${esc(g?g.txt:'')}</textarea></label>${phBox(k,g&&g.photo,0)}
+  <button class="btn big w100" id="gb_${k}" onclick="gSend('${d}')">${ic('heart','sm')} บันทึกความดี</button></div>`}
+async function gSend(d){const k='g'+d.replace(/\D/g,''),g=SDATA.good.list.find(x=>x.d==d),txt=$('#gt_'+k).value.trim(),ph=SPH[k],keep=!!(g&&g.photo&&!ph&&$('#ph_'+k+' img[data-fid]'));
+  if(txt.length<3)return toast('เล่าความดีที่ทำสักหน่อยนะ');const b=$('#gb_'+k);b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{await sq('POST','good',{d,txt,photo:ph||'',keep:keep?1:0});delete SPH[k];toast('บันทึกความดีแล้ว รอครูรับรองนะ');sgo('good')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('heart','sm')} บันทึกความดี`}}
+
+// ---------- แบบทดสอบ ----------
+async function sQuiz(){const j=await sq('GET','quizzes');
+  M(sHead('แบบทดสอบความรู้','ทำได้หลายครั้ง ระบบเก็บคะแนนสูงสุด ผ่านครั้งแรกได้ดาว','squiz','quiz','ลองดูไหม?')+(j.list.length?`<div class="qgrid">${j.list.map(z=>{const m=z.my;
+    return `<div class="card qz ${m&&m.passed?'done':''}"><h3>${ic('quiz')} ${esc(z.title)}</h3><div class="smi"><span>${z.n} ข้อ</span><span>ผ่าน ${z.pass}%</span><span class="stg">${ic('star','sm')} ${z.stars} ดาว</span></div>
+     ${m?`<p class="qbest">คะแนนสูงสุด <b>${m.best}/${m.total}</b> · ทำแล้ว ${m.tries} ครั้ง ${m.passed?`<span class="bd ok">${ic('ok','sm')} ผ่านแล้ว</span>`:'<span class="bd wn">ยังไม่ผ่าน</span>'}</p>`:'<p class="qbest mu-t">ยังไม่เคยทำ</p>'}
+     <button class="btn w100 ${m?'ghost':''}" onclick="sTake('${z.id}')">${m?'ทำอีกครั้ง':'เริ่มทำ ›'}</button></div>`}).join('')}</div>`
+   :`<div class="card empty">${art('squiz',PC.quiz,'ยังไม่มีแบบทดสอบ')}<p class="sub">ตอนนี้ยังไม่มีแบบทดสอบ รอครูเปิดให้ทำนะ</p></div>`))}
+async function sTake(id){let q;try{q=SQZ=await sq('GET','quiz/'+encodeURIComponent(id))}catch(e){return toast(e.message)}SQA=q.qs.map(()=>null);
+  M(`<div class="card qhead"><div class="ab"><h2 style="margin:0">${ic('quiz')} ${esc(q.title)}</h2><button class="btn sm ghost" onclick="sgo('quiz')">${ic('close','sm')} ออก</button></div><p class="sub" style="margin:0">ตอบให้ครบ ${q.qs.length} ข้อ · ผ่านเมื่อได้ ${q.pass}% ขึ้นไป</p><div class="qprog"><i id="qpi"></i></div></div>
+  ${q.qs.map((x,i)=>`<div class="card sqq" id="qq${i}"><p class="qt"><span class="qn">${i+1}</span>${esc(x.q)}</p><div class="qc">${x.c.map((t,k)=>`<button class="qo" onclick="sAns(${i},${k},this)"><span>${'กขคง'[k]}</span>${esc(t)}</button>`).join('')}</div></div>`).join('')}
+  <div class="savebar"><button class="btn big gold" id="qsb" onclick="sSubmitQ()" disabled>${ic('send','sm')} ส่งคำตอบ (<span id="qn">0</span>/${q.qs.length})</button></div>`);scrollTo(0,0)}
+function sAns(i,k,b){SQA[i]=k;b.parentNode.querySelectorAll('.qo').forEach(x=>x.classList.toggle('on',x==b));const n=SQA.filter(x=>x!=null).length;$('#qn').textContent=n;$('#qsb').disabled=n<SQA.length;$('#qpi').style.width=Math.round(n/SQA.length*100)+'%';
+  const nx=$('#qq'+(i+1));if(nx&&SQA[i+1]==null&&innerWidth<900)setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'center'}),180)}
+async function sSubmitQ(){if(SQA.some(x=>x==null))return toast('ตอบให้ครบทุกข้อก่อนนะ');const b=$('#qsb');b.disabled=true;let r;try{r=await sq('POST','quiz/'+encodeURIComponent(SQZ.id),{ans:SQA})}catch(e){b.disabled=false;return toast(e.message)}
+  M(`<div class="card qres ${r.pass?'pass':''}">${art(r.pass?'saw':'squiz',r.pass?PC.aw:PC.quiz,r.pass?'เก่งมาก!':'สู้ ๆ นะ!')}<h2>${esc(SQZ.title)}</h2><div class="qsc"><b>${r.score}</b>/${r.total}<small>${r.pct}%</small></div>
+   <p class="${r.pass?'okt':'badt'}">${r.pass?`${ic('ok','sm')} ผ่านเกณฑ์ ${SQZ.pass}%`:`ยังไม่ถึงเกณฑ์ ${SQZ.pass}% ลองอีกครั้งนะ`}</p>${r.got?`<p class="gotst">${ic('star')} ได้รับ ${r.got} ดาว!</p>`:''}
+   <p class="mu-t">คะแนนสูงสุดของเรา ${r.best}/${r.total}</p>${r.wrong.length?`<p>ข้อที่ยังตอบไม่ถูก: <b>${r.wrong.map(i=>i+1).join(', ')}</b></p>`:`<p class="okt">ถูกทุกข้อ!</p>`}
+   <div class="rva" style="justify-content:center"><button class="btn big" onclick="sTake('${SQZ.id}')">ทำอีกครั้ง</button><button class="btn big ghost" onclick="sgo('quiz')">กลับ</button></div></div>`);scrollTo(0,0)}
+
+// ---------- สมัครกิจกรรม/ค่าย ----------
+async function sReg(){const j=await sq('GET','acts');
+  M(sHead('สมัครกิจกรรม/ค่าย','กดสมัคร แล้วรอครูยืนยันรายชื่อ','sreg','reg','ไปค่ายกัน!')+(j.list.length?`<div class="acg">${j.list.map(a=>{const m=a.my,full=a.max&&a.count>=a.max;
+    return `<div class="card sra"><div class="acd2"><b>${(pd(a.d1)||{}).d||''}</b>${pd(a.d1)?MONS[pd(a.d1).m]:''}</div><div class="acb" style="padding:0"><b>${esc(a.title)}</b><small>${esc(a.kind)} · ${fmt(a.d1)}${a.d2&&a.d2!=a.d1?' – '+fmt(a.d2):''}</small>${a.place?`<small>${ic('pin','sm')} ${esc(a.place)}</small>`:''}
+     <small>${ic('users','sm')} สมัครแล้ว ${a.count}${a.max?'/'+a.max:''} คน${a.close?` · ปิดรับ ${fmt(a.close)}`:''}</small></div>
+     <div class="srx">${m?(m.st=='ok'?`<span class="bd ok big">${ic('party','sm')} ครูยืนยันแล้ว</span>`:`<span class="bd wn big">รอครูยืนยัน</span><button class="btn sm ghost red" onclick="sCancel('${a.id}')">ยกเลิกการสมัคร</button>`)
+       :a.open&&!full?`<button class="btn w100" onclick="sApply(this,'${a.id}')">${ic('plus','sm')} สมัครเข้าร่วม</button>`:`<span class="bd mu big">${full?'ที่นั่งเต็มแล้ว':'ปิดรับสมัครแล้ว'}</span>`}</div></div>`}).join('')}</div>`
+   :`<div class="card empty">${art('sreg',PC.reg,'ยังไม่เปิดรับ')}<p class="sub">ตอนนี้ยังไม่มีกิจกรรมที่เปิดรับสมัคร</p></div>`))}
+async function sApply(b,id){b.disabled=true;try{await sq('POST','reg',{act:id});toast('สมัครแล้ว! รอครูยืนยันนะ');sgo('reg')}catch(e){toast(e.message);b.disabled=false}}
+async function sCancel(id){if(!confirm('ยกเลิกการสมัครกิจกรรมนี้?'))return;try{await sq('DELETE','reg/'+encodeURIComponent(id));toast('ยกเลิกการสมัครแล้ว');sgo('reg')}catch(e){toast(e.message)}}
+
+// ---------- กระดานดาว ----------
+async function sBoard(){const j=await sq('GET','board');
+  M(sHead('กระดานดาว','ดาวรวมของแต่ละหมู่ในกอง ช่วยกันสะสมนะ!','sboard','board','หมู่ไหนดาวเยอะ?')+
+  `<div class="card mystar">${ic('star')}<div><small>ดาวของฉัน</small><b>${j.mine}</b></div><p class="sub" style="margin:0">ได้ดาวจาก ภารกิจ · บันทึกความดี · แบบทดสอบ</p></div>
+  <div class="card">${j.unit?pBoard(j.unit,j.list.map(x=>({p:x.p||'ยังไม่มีหมู่',n:x.n,t:x.t})),j.patrol):'<p class="sub">ยังไม่ได้อยู่ในกองลูกเสือ แจ้งครูผู้กำกับนะ</p>'}<p class="sub" style="margin:12px 0 0">แสดงเฉพาะยอดรวมของแต่ละหมู่ ไม่แสดงดาวรายคน</p></div>`)}

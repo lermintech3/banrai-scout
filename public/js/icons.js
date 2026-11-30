@@ -52,9 +52,44 @@ const IC=(()=>{const Y='#FFC93C',P='#FF6B8B',T='#22C3A6',B='#4D7CFE',K='#2B2F4A'
   list:`${paper(B)}${[0,1,2].map(i=>`<circle cx="17" cy="${18+i*8}" r="2.4" fill="${[N,Y,P][i]}"/><rect x="22" y="${16.6+i*8}" width="${i==1?9:12}" height="2.8" rx="1.4" fill="${G}"/>`).join('')}`,
   bulb:`<circle cx="24" cy="19" r="14" fill="${Y}"/><rect x="18" y="30" width="12" height="7" rx="2" fill="${G}"/><rect x="19" y="38" width="10" height="5" rx="2.5" fill="#8A94B8"/><path d="M20 20q4 5 8 0" fill="none" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/>`,
   users:`${face(16,18,8,'#3B2B3A')}${face(32,18,8,'#2B2F4A','#F1C29A')}<path d="M4 44V38A12 10 0 0 1 28 38V44Z" fill="${B}"/><path d="M20 44V38A12 10 0 0 1 44 38V44Z" fill="${KH}"/>`,
-  back:`<circle cx="24" cy="24" r="19" fill="${G}"/><path d="M27 15l-9 9 9 9" fill="none" stroke="${K}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`
+  back:`<circle cx="24" cy="24" r="19" fill="${G}"/><path d="M27 15l-9 9 9 9" fill="none" stroke="${K}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  // ห้องลูกเสือ
+  lock:`<path d="M16 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="${G}" stroke-width="4.6" stroke-linecap="round"/><rect x="10" y="21" width="28" height="22" rx="6" fill="${Y}"/><rect x="10" y="21" width="28" height="6" rx="3" fill="${W}" opacity=".3"/><circle cx="24" cy="30.5" r="3.4" fill="${K}"/><rect x="22.5" y="31" width="3" height="6.5" rx="1.5" fill="${K}"/>`,
+  heart:`<path d="M24 42C11.5 33 5.5 26.5 5.5 18.5a9.2 9.2 0 0 1 18.5-3.2 9.2 9.2 0 0 1 18.5 3.2c0 8-6 14.5-18.5 23.5Z" fill="${P}"/><path d="M12.5 15.5a5.4 5.4 0 0 1 6.4-2.6" stroke="${W}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".75"/>${st(39,8,4.2,Y)}`,
+  flag:`<ellipse cx="14" cy="43" rx="9" ry="2.4" fill="${G}"/><rect x="11" y="4" width="3.6" height="39" rx="1.8" fill="${BR}"/><path d="M14.6 6.5h24l-5.4 7.5 5.4 7.5h-24z" fill="${O}"/><path d="M14.6 6.5h24l-1.8 2.5h-22.2z" fill="${W}" opacity=".3"/>${st(25,14,3.6,W)}`,
+  quiz:`${paper(V)}${[0,1,2].map(i=>`<circle cx="18" cy="${17+i*8}" r="3" fill="${i==1?N:G}"/><rect x="23.5" y="${15.6+i*8}" width="${i==1?11:9}" height="2.8" rx="1.4" fill="${i==1?V:G}"/>`).join('')}<circle cx="36" cy="37" r="8" fill="${Y}"/><text x="36" y="40.6" text-anchor="middle" font-size="10" font-weight="800" font-family="Arial,sans-serif" fill="${K}">?</text>`,
+  inbox:`<path d="M5 27l6.5-16h25L43 27v11a4.5 4.5 0 0 1-4.5 4.5h-29A4.5 4.5 0 0 1 5 38z" fill="${B}"/><rect x="14" y="13" width="20" height="13" rx="2" fill="${W}"/><rect x="17" y="16.5" width="11" height="2.4" rx="1.2" fill="${G}"/><rect x="17" y="20.8" width="8" height="2.4" rx="1.2" fill="${G}"/><path d="M5 27h11.5l2.5 5h10l2.5-5H43v11a4.5 4.5 0 0 1-4.5 4.5h-29A4.5 4.5 0 0 1 5 38z" fill="#3A63E0"/>${ck(37,11,6.4,N)}`,
+  send:`<path d="M4 22.5L44 5 33.5 42.5 23 29.5Z" fill="${B}"/><path d="M23 29.5L44 5 16.5 25.5Z" fill="#3A63E0"/><path d="M23 29.5l-1.6 10.5 6.2-5.8z" fill="${T}"/>`,
+  book:`<rect x="9" y="6" width="31" height="37" rx="5" fill="${T}"/><rect x="9" y="6" width="7" height="37" rx="3.5" fill="#169C85"/><circle cx="28" cy="20" r="8" fill="${Y}"/>${fl(28,20,.2,W)}<rect x="20" y="32" width="15" height="3" rx="1.5" fill="${W}" opacity=".75"/>`,
+  kid:`<path d="M9 44V37A15 12 0 0 1 39 37V44Z" fill="${KH}"/><path d="M19 30.5L24 39 29 30.5Z" fill="${P}"/>${face(24,19,11,'#3B2B3A')}`
 }})();
 const ic=(n,c)=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 48 48" aria-hidden="true">${IC[n]||IC.star}</svg>`;
 // ภาพประกอบการ์ด (ใช้ illus.js) — สีประจำหน้า
-const PC={dash:'#22C3A6',att:'#4D7CFE',ev:'#8B5CF6',aw:'#FFB020',ac:'#2FBF6A',mb:'#FF6B8B',un:'#22C3A6',rep:'#4D7CFE',set:'#8A94B8',imp:'#FF8A3D',lead:'#22C3A6',promo:'#4D7CFE',photo:'#FF6B8B',cert:'#8B5CF6'};
+const PC={dash:'#22C3A6',att:'#4D7CFE',ev:'#8B5CF6',aw:'#FFB020',ac:'#2FBF6A',mb:'#FF6B8B',un:'#22C3A6',rep:'#4D7CFE',set:'#8A94B8',imp:'#FF8A3D',lead:'#22C3A6',promo:'#4D7CFE',photo:'#FF6B8B',tw:'#4D7CFE',me:'#5B5FEF',mis:'#FF8A3D',good:'#FF6B8B',quiz:'#8B5CF6',reg:'#2FBF6A',board:'#FFB020',cert:'#8B5CF6'};
 const art=(scene,c,label,sub)=>`<div class="art" style="background:${illusBg(c)}">${illusArt(scene,c)}${label?`<span class="art-tag" style="color:${illusInk(c)}">${label}${sub?`<small>${sub}</small>`:''}</span>`:''}</div>`;
+
+// ---------- เครื่องหมาย (สมุดสะสมเครื่องหมาย) — วาด SVG แบบแบน: เครื่องหมายชั้น + วิชาพิเศษ ----------
+const BADGE=(()=>{const W='#fff',K='#2B2F4A',CL=['#4D7CFE','#FF6B8B','#22C3A6','#FF8A3D','#8B5CF6','#2FBF6A','#FFB020','#0EA5E9'];
+  const sh=(c,k)=>{const h=c.replace('#',''),n=[0,2,4].map(i=>parseInt(h.substr(i,2),16)).map(v=>Math.round(v*(1-k)));return '#'+n.map(v=>v.toString(16).padStart(2,'0')).join('')};
+  const star=(x,y,r,c)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="${c}"/>`};
+  const fleur=(x,y,s,c)=>`<g transform="translate(${x-24*s} ${y-24*s}) scale(${s})"><path d="M24 4C30 12 30 20 24 27C18 20 18 12 24 4Z" fill="${c}"/><path d="M21.5 25C14 27 7 22 10.5 14C13 19 17 21.5 21.5 22.5ZM26.5 25C34 27 41 22 37.5 14C35 19 31 21.5 26.5 22.5Z" fill="${c}"/><rect x="15" y="26" width="18" height="4.5" rx="2.2" fill="${c}"/><path d="M20 31L24 42L28 31Z" fill="${c}"/></g>`;
+  const SY=[[/ว่ายน้ำ|ทางน้ำ|เรือ/,()=>`<path d="M17 30q3.75-4 7.5 0t7.5 0 7.5 0 7.5 0M17 38q3.75-4 7.5 0t7.5 0 7.5 0 7.5 0" fill="none" stroke="${W}" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="21" r="4" fill="${W}"/>`],
+    [/ดนตรี|เพลง/,()=>`<path d="M28 20l12-3v16" fill="none" stroke="${W}" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="25" cy="40" rx="5" ry="4" fill="${W}"/><ellipse cx="37" cy="36" rx="5" ry="4" fill="${W}"/><path d="M30 40V20" stroke="${W}" stroke-width="3.2"/>`],
+    [/ปฐมพยาบาล|พยาบาล|อนามัย/,()=>`<rect x="27" y="17" width="10" height="30" rx="2" fill="${W}"/><rect x="17" y="27" width="30" height="10" rx="2" fill="${W}"/>`],
+    [/ดารา|ดาว|อวกาศ/,()=>`<path d="M30 17a15 15 0 1 0 13 22 12 12 0 1 1-13-22z" fill="${W}"/>${star(40,22,5,'#FFE08A')}`],
+    [/ธรรมชาติ|ต้นไม้|พืช|สิ่งแวดล้อม|เกษตร/,()=>`<path d="M20 44C20 26 32 18 46 18C46 34 36 44 20 44Z" fill="${W}"/><path d="M22 42L40 24" stroke="#22C3A6" stroke-width="2.2" stroke-linecap="round"/>`],
+    [/ผจญภัย|เดินทาง|ปีนเขา|สำรวจ/,()=>`<path d="M14 44L27 22l7 11 5-7 11 18z" fill="${W}"/><path d="M27 22l3.6 6-3.6 2.4-3.6-2.4z" fill="#C9D3E6"/>`],
+    [/สะกดรอย|ร่องรอย|แผนที่|เข็มทิศ/,()=>`<ellipse cx="25" cy="38" rx="4.5" ry="6.5" fill="${W}"/><ellipse cx="38" cy="27" rx="4.5" ry="6.5" fill="${W}"/>${[0,1,2].map(i=>`<circle cx="${21.5+i*3.4}" cy="${29.5-(i==1?1:0)}" r="1.5" fill="${W}"/><circle cx="${34.5+i*3.4}" cy="${18.5-(i==1?1:0)}" r="1.5" fill="${W}"/>`).join('')}`],
+    [/ค่าย|เต็นท์|พักแรม/,()=>`<path d="M14 44L32 18 50 44z" fill="${W}"/><path d="M32 30L38 44H26z" fill="#2B2F4A" opacity=".55"/>`],
+    [/บริการ|ช่วย|จิตอาสา|อาสา/,()=>`<path d="M32 46C21 38 16 33 16 26a7.5 7.5 0 0 1 16-3 7.5 7.5 0 0 1 16 3c0 7-5 12-16 20Z" fill="${W}"/>`],
+    [/สะสม/,()=>`<rect x="18" y="20" width="28" height="24" rx="3" fill="${W}"/><rect x="18" y="20" width="28" height="7" rx="3" fill="#E7E8F6"/><rect x="29" y="18" width="6" height="12" rx="2" fill="#FFC93C"/>`],
+    [/กรีฑา|กีฬา|วิ่ง|ฟุตบอล/,()=>`<path d="M35 15L23 34h9l-3 15 13-21h-9z" fill="${W}"/>`],
+    [/อาหาร|ทำครัว|ครัว/,()=>`<path d="M18 30h28a14 14 0 0 1-28 0z" fill="${W}"/><path d="M26 25q-2-4 0-7M32 25q-2-4 0-7M38 25q-2-4 0-7" fill="none" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/>`],
+    [/คอมพิวเตอร์|ไฟฟ้า|ช่าง/,()=>`<rect x="17" y="19" width="30" height="20" rx="3" fill="${W}"/><rect x="27" y="40" width="10" height="4" fill="${W}"/><rect x="22" y="44" width="20" height="3" rx="1.5" fill="${W}"/>`]];
+  return(name,kind,i)=>{name=String(name||'');let body;
+    if(kind=='r'){const m=name.match(/(\d)/),n=m?+m[1]:/เอก/.test(name)?3:/โท/.test(name)?2:1;
+      if(/ดาว/.test(name)){const c='#FFB020';body=`<circle cx="32" cy="32" r="30" fill="${sh(c,.25)}"/><circle cx="32" cy="32" r="25" fill="${c}"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="${W}" stroke-width="1.4" stroke-dasharray="3 3" opacity=".75"/>`+[[[32,32]],[[24,32],[40,32]],[[32,23],[23,38],[41,38]]][Math.min(3,n)-1].map(([x,y])=>star(x,y,n==1?13:n==2?9:8.5,W)).join('')}
+      else{const c=['#2FBF6A','#22C3A6','#4D7CFE'][Math.min(3,n)-1];body=`<path d="M32 2L58 11V31C58 46 46 56 32 62C18 56 6 46 6 31V11Z" fill="${sh(c,.3)}"/><path d="M32 7L53 14.5V31C53 43 43.5 51.5 32 56.5C20.5 51.5 11 43 11 31V14.5Z" fill="${c}"/>${fleur(32,26,.5,'#FFE08A')}`+Array.from({length:n},(_,k)=>`<path d="M21 ${41+k*5}l11-4 11 4" fill="none" stroke="${W}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}}
+    else{const c=CL[(i||0)%CL.length],s=SY.find(([r])=>r.test(name));
+      body=`<circle cx="32" cy="32" r="30" fill="${sh(c,.28)}"/><circle cx="32" cy="32" r="25.5" fill="${c}"/><circle cx="32" cy="32" r="22" fill="none" stroke="${W}" stroke-width="1.4" stroke-dasharray="3 3" opacity=".7"/>`+(s?s[1]():fleur(32,32,.62,W))}
+    return `<svg class="bdg" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`}})();

@@ -1,12 +1,15 @@
 // การเชื่อมต่อข้อมูล: ใช้ /api (Cloudflare D1) · เปิดไฟล์ในเครื่อง (file://) หรือต่อท้าย ?demo จะเป็นโหมดทดลอง (เก็บในเบราว์เซอร์)
+// สิทธิ์: ผู้ดูแล (รหัสผู้ดูแล จำเฉพาะแท็บนี้) · ครู (รหัสครู จำไว้ในเครื่องจนกดออกจากระบบ) · นักเรียน (ห้องลูกเสือ ดู room.js)
 let D=null,MODE='api',ROLE='admin',PW='',MD='',WHO='';
-try{PW=sessionStorage.getItem('pw')||'';MD=sessionStorage.getItem('md')||'';WHO=localStorage.getItem('who')||''}catch(e){}
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ''};
+try{PW=sessionStorage.getItem('pw')||'';MD=sessionStorage.getItem('md')||'';WHO=localStorage.getItem('who')||'';if(MD!='admin'){MD='';PW=''}}catch(e){}
 const KS=['un','mb','ss','ev','aw','ac'];
 const EMPTY=()=>({cfg:DEFCFG(),un:[],mb:[],ss:[],ev:[],aw:[],ac:[]});
 const DEMO=location.protocol=='file:'||/[?&]demo\b/.test(location.search);
 const HD=()=>({'Content-Type':'application/json','x-app-password':PW,'x-mode':MD,'x-who':encodeURIComponent(WHO)});
 function fix(x){const c=DEFCFG(),g=x.cfg||{};D={...x,cfg:{...c,...g,rank:{...c.rank,...(g.rank||{})},badge:{...c.badge,...(g.badge||{})}}};KS.forEach(k=>D[k]=D[k]||[]);
-  D.ss.forEach(s=>s.marks=s.marks||{});D.ac.forEach(a=>{a.mids=a.mids||[];a.info=a.info&&typeof a.info=='object'?a.info:{}});D.ph=Array.isArray(x.ph)?x.ph:[]}
+  D.ss.forEach(s=>s.marks=s.marks||{});D.ac.forEach(a=>{a.mids=a.mids||[];a.info=a.info&&typeof a.info=='object'?a.info:{}});D.ph=Array.isArray(x.ph)?x.ph:[];
+  D.pend=x.pend||{s:0,g:0,r:0};D.pins=Array.isArray(x.pins)?x.pins:[];D.stars=x.stars&&typeof x.stars=='object'?x.stars:{}}
 async function load(){
   if(MODE=='local'){let x=null;try{x=JSON.parse(localStorage.getItem('brscout'))}catch(e){}fix(x||demoData());ROLE='admin';return true}
   let r;try{r=await fetch('/api/all',{headers:HD()})}catch(e){r=null}
@@ -24,24 +27,27 @@ async function call(m,p,b){
 // เพิ่ม/แก้ในข้อมูลที่โหลดไว้ แล้วส่งขึ้นเซิร์ฟเวอร์
 async function put(k,L){L=Array.isArray(L)?L:[L];L.forEach(x=>{if(k!='un'&&k!='mb'&&!x.who)x.who=WHO||(ROLE=='admin'?'ผู้ดูแล':'');const i=D[k].findIndex(y=>y.id==x.id);i<0?D[k].push(x):D[k][i]=x});return call('POST',k,L)}
 async function del(k,id){D[k]=D[k].filter(x=>x.id!=id);if(k=='mb'){D.ev=D.ev.filter(x=>x.mid!=id);D.aw=D.aw.filter(x=>x.mid!=id)}if(k=='un')D.mb.forEach(x=>{if(x.unit==id)x.unit=''});return call('DELETE',k+'/'+encodeURIComponent(id))}
-function loginUI(msg,adm){document.body.classList.add('lg');M(`<div class="card login">${art('sdash',PC.dash,'จงเตรียมพร้อม')}<img class="lgi" src="assets/logo.png" alt=""><div class="lgbadge">${ic('scout','sm')} ลูกเสือ</div><h1>ระบบกิจกรรมลูกเสือ</h1><p class="sub">${esc(D?D.cfg.school:'โรงเรียนบ้านไร่')}</p>
+function loginUI(msg,adm){document.body.classList.add('lg');document.body.classList.remove('stu');M(`<div class="card login">${art('sdash',PC.dash,'จงเตรียมพร้อม')}<img class="lgi" src="assets/logo.png" alt=""><div class="lgbadge">${ic('scout','sm')} ลูกเสือ</div><h1>ระบบกิจกรรมลูกเสือ</h1><p class="sub">${esc(D?D.cfg.school:'โรงเรียนบ้านไร่')}</p>
 ${adm?`<input type="password" id="pw" placeholder="รหัสผ่านผู้ดูแล" onkeydown="if(event.key=='Enter')doLogin('admin')"><p class="err">${msg||''}</p><button class="btn" style="width:100%" onclick="doLogin('admin')">${ic('key','sm')} เข้าสู่ระบบผู้ดูแล</button><p><button class="btn ghost" style="width:100%" onclick="asTeacher()">ย้อนกลับ</button></p>`
-:`<input id="who" placeholder="ชื่อครูผู้กำกับ (ไม่บังคับ)" value="${esc(WHO)}"><input type="password" id="pw" placeholder="รหัสครู" style="margin-top:8px" onkeydown="if(event.key=='Enter')doLogin('teacher')"><p class="err">${msg||''}</p><button class="btn" style="width:100%;margin-bottom:10px" onclick="doLogin('teacher')">${ic('leader','sm')} เข้าใช้งาน</button><button class="btn ghost" style="width:100%" onclick="loginUI('',1)">${ic('key','sm')} เข้าสู่ระบบผู้ดูแล</button>`}</div>`);
-  setTimeout(()=>{const e=$(adm?'#pw':'#who');e&&e.focus()},50)}
+:`${DEMO?'':`<button class="stbtn" onclick="stLogin()"><span class="sti">${ic('kid')}</span><span><b>ฉันเป็นนักเรียน</b><small>เข้าห้องลูกเสือ · ส่งภารกิจ · สะสมดาว</small></span><span class="sta">›</span></button>`}
+<div class="lgor"><span>${ic('leader','sm')} สำหรับครูผู้กำกับ</span></div><input type="password" id="pw" placeholder="รหัสครู" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin('teacher')"><p class="err">${msg||''}</p><button class="btn" style="width:100%;margin-bottom:10px" onclick="doLogin('teacher')">${ic('leader','sm')} เข้าใช้งาน (ครู)</button><button class="btn ghost" style="width:100%" onclick="loginUI('',1)">${ic('key','sm')} เข้าสู่ระบบผู้ดูแล</button>`}</div>`);
+  if(adm)setTimeout(()=>{const e=$('#pw');e&&e.focus()},50)}
 function errUI(m){document.body.classList.add('lg');M(`<div class="card login">${art('sset',PC.set,'ขอโทษนะ')}<h1>เชื่อมต่อฐานข้อมูลไม่ได้</h1><p class="err">${esc(m)}</p><p class="sub">ตรวจสอบอินเทอร์เน็ต หรือการผูกฐานข้อมูล D1 (ตัวแปร DB) ใน Cloudflare Pages แล้วลองใหม่</p><button class="btn" onclick="boot()">ลองใหม่</button></div>`)}
-async function doLogin(mode){
-  if(mode=='teacher'){WHO=($('#who').value||'').trim();try{localStorage.setItem('who',WHO)}catch(e){}}
-  MD=mode;PW=$('#pw').value||'';let ok;try{ok=await load()}catch(e){return errUI(e.message)}
-  if(ok){try{sessionStorage.setItem('pw',PW);sessionStorage.setItem('md',MD)}catch(e){}if(mode=='admin')toast('เข้าสู่ระบบผู้ดูแลแล้ว');go('dash',1)}else loginUI('รหัสผ่านไม่ถูกต้อง',mode=='admin')}
-// เข้าใช้งานแบบครูทันที (ไม่ต้องล็อกอิน) — ถ้าโรงเรียนตั้ง TEACHER_PASSWORD ไว้ จะแสดงช่องใส่รหัสแทน
-async function asTeacher(){MD='teacher';PW='';try{sessionStorage.removeItem('pw');sessionStorage.setItem('md','teacher')}catch(e){}
-  let ok;try{ok=await load()}catch(e){return errUI(e.message)}ok?go('dash',1):loginUI()}
-function logout(){try{sessionStorage.removeItem('pw');sessionStorage.removeItem('md')}catch(e){}PW='';MD='';if(ROLE=='admin'){ROLE='teacher';toast('ออกจากโหมดผู้ดูแลแล้ว');return asTeacher()}loginUI()}
+async function doLogin(mode){MD=mode;PW=$('#pw').value||'';if(!PW)return loginUI(mode=='admin'?'กรุณาใส่รหัสผ่าน':'กรุณาใส่รหัสครู',mode=='admin');
+  let ok;try{ok=await load()}catch(e){return errUI(e.message)}
+  if(ok){try{if(mode=='admin'){sessionStorage.setItem('pw',PW);sessionStorage.setItem('md',MD)}else LS('tpw',PW)}catch(e){}if(mode=='admin')toast('เข้าสู่ระบบผู้ดูแลแล้ว');go('dash',1)}else loginUI('รหัสผ่านไม่ถูกต้อง',mode=='admin')}
+// เข้าโหมดครูด้วยรหัสครูที่จำไว้ในเครื่อง (ถ้าไม่มี/ไม่ถูก จะแสดงหน้าเข้าสู่ระบบ)
+async function asTeacher(){MD='teacher';PW=LS('tpw');try{sessionStorage.removeItem('pw');sessionStorage.removeItem('md')}catch(e){}
+  if(!PW&&!DEMO)return loginUI();let ok;try{ok=await load()}catch(e){return errUI(e.message)}
+  if(ok)return go('dash',1);LS('tpw',null);PW='';loginUI()}
+function logout(){const adm=ROLE=='admin';try{sessionStorage.removeItem('pw');sessionStorage.removeItem('md')}catch(e){}
+  if(adm){ROLE='teacher';toast('ออกจากโหมดผู้ดูแลแล้ว');return asTeacher()}LS('tpw',null);PW='';MD='';loginUI()}
 function setWho(){const n=prompt('ชื่อผู้บันทึก (แสดงในประวัติการเช็กชื่อ/กิจกรรม)',WHO);if(n==null)return;WHO=n.trim();try{localStorage.setItem('who',WHO)}catch(e){}go(V,1)}
 async function boot(){
   if(DEMO){let ok=false;try{ok=await load()}catch(e){}if(MODE=='local'||ok)return go('dash',1)}
-  if(!MD||MD=='teacher'&&!PW)return asTeacher();let ok;try{ok=await load()}catch(e){return errUI(e.message)}
-  ok?go('dash',1):MD=='admin'?asTeacher():loginUI()}
+  if(MD!='admin'&&LS('sttok'))return stBoot();
+  if(MD=='admin'){let ok;try{ok=await load()}catch(e){return errUI(e.message)}return ok?go('dash',1):asTeacher()}
+  asTeacher()}
 // ข้อมูลตัวอย่างสำหรับโหมดทดลอง
 function demoData(){const x=EMPTY(),fn=['ด.ช.ภูมิ','ด.ญ.ใบเตย','ด.ช.ธนกร','ด.ญ.ปุณณดา','ด.ช.กันต์','ด.ญ.มินตรา','ด.ช.ณัฐวุฒิ','ด.ญ.พิมพ์ชนก','ด.ช.อาทิตย์','ด.ญ.ขวัญข้าว'],ln=['ใจดี','สุขสวัสดิ์','แก้วมณี','ทองคำ','ศรีสุข','บุญมา'];
   ['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6'].forEach((c,i)=>{const ty=i<3?'c':'s',u={id:'u'+(i+1),name:`กองลูกเสือ${TY[ty].replace('ลูกเสือ','')}ที่ ${i<3?i+1:i-2} (${c})`,ty,cls:c,leader:'',ord:i+1};x.un.push(u);

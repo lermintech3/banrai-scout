@@ -420,6 +420,36 @@
    + at(86, 88, .66, false, scout({sc: B, open: true, aR: [[10, -44], [12, -56]]})) + at(60, 88, 1, false, leader({g: true, open: true, aR: [[12, -36], [18, -42]]})) + confetti([[100, 10, P, 20], [190, 16, T, -30], [104, 64, Y, 40]])
  });
 
+ /* ===== ฉากห้องลูกเสือ (นักเรียน) + งานนักเรียน (ครู) ===== */
+ const heartP = (x, y, s, c) => `<path d="M${x} ${y + s * .9}C${x - s * 1.3} ${y} ${x - s * 1.1} ${y - s * .9} ${x} ${y - s * .35}C${x + s * 1.1} ${y - s * .9} ${x + s * 1.3} ${y} ${x} ${y + s * .9}Z" fill="${c}"/>`;
+ const flagPole = (x, h, c, n) => `<rect x="${x - 1.2}" y="${86 - h}" width="2.4" height="${h}" rx="1" fill="#9B6A4C"/><path d="M${x + 1.2} ${88 - h}h22l-4 5 4 5h-22z" fill="${c}"/>` + Array.from({length: n}, (_, i) => sp(x + 7 + i * 6, 93 - h, 2.4, W)).join("");
+ Object.assign(SC, {
+  // หน้าของฉัน: ลูกเสือโบกมือ + เหรียญดาว
+  sme: (a, d) => sky(a, [172, 14]) + tree(18, 60, 11) + medal(150, 40, 10) + confetti([[128, 18, P, 20], [170, 30, T, -30], [118, 40, Y, 40], [184, 52, B, 10]])
+   + at(62, 88, .7, false, scout({sc: Y, open: true, aR: [[10, -44], [14, -58]]})) + at(86, 88, .7, true, scout({sc: P, g: true, hi: 1, sk: 1, open: true, aR: [[10, -44], [14, -58]]})) + at(110, 88, .7, false, scout({sc: B, hi: 3, sk: 2, aR: salute})),
+  // ภารกิจ: ลูกเสือปักธงบนเนิน
+  smis: (a, d) => sky(a, [30, 14]) + `<path d="M70 86Q120 34 182 86Z" fill="${mix(GN, W, .25)}"/><path d="M120 50Q150 58 182 86H140Z" fill="${mix(GN, K, .1)}" opacity=".5"/>` + flagPole(126, 46, "#FF8A3D", 3) + tree(190, 64, 9)
+   + at(104, 70, .62, false, scout({sc: B, open: true, aR: [[10, -40], [18, -46]]})) + at(56, 88, 1, false, leader({aR: [[12, -36], [18, -44]], hold: clip})),
+  // บันทึกความดี: ลูกเสือรดน้ำต้นไม้ + หัวใจ
+  sgood: (a, d) => sky(a, [172, 14]) + `<rect x="118" y="74" width="16" height="12" rx="2" fill="#C26A3D"/><path d="M126 74V58" stroke="${GN}" stroke-width="2.2"/><ellipse cx="120" cy="62" rx="6" ry="3.4" fill="${GN}" transform="rotate(-30 120 62)"/><ellipse cx="132" cy="58" rx="6" ry="3.4" fill="#4CC38A" transform="rotate(30 132 58)"/>`
+   + `<path d="M104 52h8l6 6" fill="none" stroke="#7FB8FF" stroke-width="1.6" stroke-dasharray="2 2"/>` + heartP(150, 34, 7, P) + heartP(166, 22, 4.5, mix(P, W, .3)) + heartP(138, 18, 3.5, Y)
+   + at(88, 88, .7, false, scout({sc: Y, g: true, hi: 1, open: true, aR: [[10, -34], [16, -38]], hold: `<g transform="translate(14 -44)"><rect width="10" height="8" rx="2" fill="${B}"/><path d="M10 2l6 -3" stroke="${B}" stroke-width="2" stroke-linecap="round"/></g>`})) + tree(30, 62, 12),
+  // แบบทดสอบ: กระดาน ก ข ค ง + ลูกเสือยกมือ
+  squiz: (a, d) => room(a) + board(96, 10, 92, 46) + ["ก", "ข", "ค", "ง"].map((t, i) => `<circle cx="${112 + i * 20}" cy="26" r="6.5" fill="${i === 1 ? GN : W}" opacity="${i === 1 ? 1 : .9}"/><text x="${112 + i * 20}" y="29.4" text-anchor="middle" font-size="9" font-weight="700" font-family="Mali,Sarabun,sans-serif" fill="${i === 1 ? W : "#2E5E4E"}">${t}</text>`).join("")
+   + `<rect x="106" y="40" width="54" height="3" rx="1.5" fill="${W}" opacity=".6"/><rect x="106" y="46" width="36" height="3" rx="1.5" fill="${W}" opacity=".4"/>`
+   + at(70, 88, .7, false, scout({sc: P, open: true, aR: [[10, -44], [12, -60]]})) + at(42, 88, .7, true, scout({sc: B, g: true, hi: 1, sk: 1})) + sp(178, 70, 4, Y),
+  // สมัครกิจกรรม: เต็นท์ + คลิปบอร์ดรายชื่อ
+  sreg: (a, d) => sky(a, [26, 14]) + tent(126, 56, 38, "#FF8A3D") + tree(192, 60, 10)
+   + `<g transform="translate(30 22)"><rect width="30" height="38" rx="3" fill="#9B6A4C"/><rect x="3" y="5" width="24" height="30" rx="2" fill="${W}"/><rect x="9" y="1" width="12" height="6" rx="2" fill="${G}"/>` + [0, 1, 2].map(i => `<circle cx="9" cy="${13 + i * 8}" r="2.6" fill="${i < 2 ? GN : G}"/><rect x="14" y="${11.8 + i * 8}" width="10" height="2.4" rx="1.2" fill="${G}"/>`).join("") + `</g>`
+   + at(88, 88, .7, false, scout({sc: Y, open: true, aR: [[10, -42], [6, -52]]})) + at(108, 88, .7, true, scout({sc: T, g: true, hi: 2, sk: 1, aR: salute})),
+  // กระดานดาวของหมู่: เสาธงหมู่ 3 ต้น สูงไม่เท่ากัน + ดาว
+  sboard: (a, d) => sky(a, [172, 14]) + flagPole(70, 50, P, 2) + flagPole(104, 62, B, 3) + flagPole(138, 42, T, 2) + confetti([[90, 14, Y, 20], [124, 12, P, -30], [160, 26, T, 30]])
+   + at(46, 88, .66, false, scout({sc: P, aR: salute})) + at(88, 88, .66, true, scout({sc: B, g: true, hi: 1, sk: 1, open: true, aR: [[10, -44], [12, -56]]})) + at(160, 88, .66, false, scout({sc: T, hi: 3, sk: 2})),
+  // งานนักเรียน (ครู): ผู้กำกับตรวจงาน + รูปงาน + เครื่องหมายถูก
+  stw: (a, d) => room(a) + [0, 1, 2].map(i => `<g transform="translate(${104 + i * 30} ${14 + (i % 2) * 6}) rotate(${[-6, 4, -3][i]})"><rect width="26" height="22" rx="2" fill="${W}"/><rect x="2.5" y="2.5" width="21" height="13" rx="1" fill="${[mix(GN, W, .4), mix(B, W, .5), mix(P, W, .5)][i]}"/><path d="M2.5 15.5l7-6 5 4 3-2 6 4z" fill="${[GN, B, P][i]}"/></g>`).join("")
+   + bubble(120, 54, GN) + bubble(150, 60, Y) + at(70, 88, 1, true, leader({g: true, hi: 0, sk: 0, sc: P, aR: [[12, -36], [16, -40]], hold: clip})) + sp(186, 70, 4, Y)
+ });
+
  window.illusArt = function(icon, color){
   const a = /^#[0-9a-f]{6}$/i.test(color || "") ? color : "#8A6CFF", d = mix(a, K, .28);
   const ca = hex(a); Y = (Math.abs(ca[0] - 255) + Math.abs(ca[1] - 201) + Math.abs(ca[2] - 60) < 150) ? "#FF8A3D" : "#FFC93C";   // ปุ่มสีเหลือง → ใช้ส้มแทนให้ตัดกัน
