@@ -54,8 +54,14 @@ function stReg(code,msg,v){v=v||{};stCard(`<h1>ลงทะเบียนคร
 async function stRegGo(){const v={code:$('#r1').value.trim(),pre:($$('input[name=r2]').find(i=>i.checked)||{}).value||'',first:$('#r3').value.trim().replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง)\s*/,''),last:$('#r4').value.trim(),cls:$('#r5').value},a=$('#p1').value,b=$('#p2').value;
   if(!v.code)return stErr('กรอกรหัสนักเรียน');if(!v.pre)return stErr('เลือก เด็กชาย หรือ เด็กหญิง');if(!v.first||!v.last)return stErr('กรอกชื่อและนามสกุล');if(!v.cls)return stErr('เลือกชั้นเรียน');
   if(!/^\d{4}$/.test(a))return stErr('PIN ต้องเป็นตัวเลข 4 หลัก');if(a!==b){$('#p2').value='';return stErr('PIN 2 ช่องไม่ตรงกัน ลองพิมพ์ช่องที่ 2 ใหม่')}
-  if(SBUSY)return;SBUSY=1;try{const j=await sq('POST','register',{...v,pin:a});stSave(j.token);toast(j.claimed?`พบชื่อของเราในทะเบียนแล้ว${j.patrol?' · อยู่'+j.patrol:''} ยินดีต้อนรับ!`:'ลงทะเบียนแล้ว ยินดีต้อนรับสู่ห้องลูกเสือ!');stBoot()}
-  catch(e){if(e.j&&e.j.exists)return stLogin(e.message,v.code);stReg('',e.message,v)}finally{SBUSY=0}}
+  if(SBUSY)return;SBUSY=1;stRegSend({...v,pin:a}).finally(()=>SBUSY=0)}
+let SRV=null;
+// ส่งลงทะเบียน · ถ้าเจอชื่อใกล้เคียงในทะเบียน ให้นักเรียนยืนยันก่อนว่าใช่ตัวเองไหม (ไม่เพิ่มคนซ้ำ)
+async function stRegSend(v){SRV=v;const{pin,...vv}=v;try{const j=await sq('POST','register',v);stSave(j.token);toast(j.claimed?`พบชื่อของเราในทะเบียนแล้ว${j.patrol?' · อยู่'+j.patrol:''} ยินดีต้อนรับ!`:'ลงทะเบียนแล้ว ยินดีต้อนรับสู่ห้องลูกเสือ!');stBoot()}
+  catch(e){if(e.j&&e.j.maybe)return stMaybe(e.j.maybe);if(e.j&&e.j.exists)return stLogin(e.message,v.code);stReg('',e.message,vv)}}
+function stMaybe(L){stCard(`<h1>ใช่เราไหม?</h1><p class="sub">ในทะเบียนมีชื่อที่คล้ายกับที่พิมพ์ ถ้าเป็นเรา กดชื่อนั้นได้เลย (ครูจัดหมู่ไว้ให้แล้ว)</p>
+  <div class="mby">${L.map(m=>`<button class="stbtn" onclick="stRegSend({...SRV,claim:'${m.id}'})"><span class="sti">${ic('kid')}</span><span><b>${esc(m.name)}</b><small>${esc(m.cls)}${m.patrol?' · '+esc(m.patrol):''}</small></span><span class="sta">›</span></button>`).join('')}</div>
+  <p><button class="btn ghost w100" onclick="stRegSend({...SRV,nomatch:1})">ไม่ใช่ชื่อเรา · ลงทะเบียนเป็นคนใหม่</button></p><p><button class="btn ghost w100" onclick="const{pin,...v}=SRV;stReg('','',v)">${ic('back','sm')} กลับไปแก้ชื่อ</button></p>`)}
 const whoCard=()=>`<div class="who"><span class="av">${ic(SLK.ty=='c'?'cub':'scout')}</span><div><b>${esc(SLK.name)}</b><small>${esc([SLK.cls,SLK.unit,SLK.patrol].filter(Boolean).join(' · '))}</small></div></div>`;
 const pinIn=(id,ph,f)=>`<input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${ph}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4)${f?`;if(this.value.length==4)${f}`:''}" onkeydown="if(event.key=='Enter')${f||'0'}">`;
 function stPin(msg){stCard(`<h1>ใส่ PIN</h1>${whoCard()}${pinIn('sp','PIN 4 หลัก','stIn()')}<p class="err">${esc(msg||(SLK.lock?`ใส่ PIN ผิดหลายครั้ง ลองใหม่ในอีก ${SLK.lock} นาที`:''))}</p>

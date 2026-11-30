@@ -89,7 +89,7 @@ function imRows(R,src){R=R.filter(r=>r.some(v=>String(v).trim()));if(!R.length)r
   const g=(r,k)=>map[k]==null?'':String(r[map[k]]||'').trim();
   IMR={src,rows:R.slice(hi+1).map(r=>{let name=g(r,'full');if(!name)name=(normPre(g(r,'pre'))+g(r,'fn')+(g(r,'ln')?' '+g(r,'ln'):'')).trim();else name=normPre(name);const o={name};Object.keys(map).forEach(k=>{if(!['full','pre','fn','ln'].includes(k))o[k]=g(r,k)});return o}).filter(o=>o.name)};imPrev()}
 // เทียบชื่อ: ไม่สนช่องว่าง และ เด็กชาย/ด.ช. เด็กหญิง/ด.ญ. ถือว่าเหมือนกัน (ใช้กันรายชื่อซ้ำเมื่อไม่มีรหัสนักเรียน)
-const nmK=s=>normPre(String(s||'')).replace(/[\s\u00a0]/g,'');
+const nmK=s=>nmN(s);   // ดู nmN ใน app.js: ไม่สนคำนำหน้า เว้นวรรค ํา/ำ เเ/แ
 const unitsOf=s=>[...new Set(String(s||'').split(/[,،/;]+|\s+และ\s+/).map(x=>x.trim()).filter(Boolean).map(x=>autoU(normCls(x))||(units().find(u=>u.name==x)||{}).id).filter(Boolean))];
 function imPlan(){if(!IMR)return[];if(IMK=='ld')return IMR.rows.map(o=>{const ex=LDS().find(l=>l.name.replace(/\s/g,'')==o.name.replace(/\s/g,'')),U=unitsOf(o.units);
     return{st:ex?'up':'new',x:{...(ex||{}),id:ex?ex.id:uid(),name:o.name,spos:o.spos||(ex&&ex.spos)||'ผู้กำกับลูกเสือ',pos:o.pos||(ex&&ex.pos)||'',qual:o.qual||(ex&&ex.qual)||'',tel:o.tel||(ex&&ex.tel)||'',units:U.length?U:((ex&&ex.units)||[])},why:o.units&&!U.length?'ไม่พบกองของ “'+o.units+'”':''}});
