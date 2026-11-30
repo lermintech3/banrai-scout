@@ -421,3 +421,6 @@ img[data-fid]:not([src]){background:linear-gradient(90deg,#EEF0FF 25%,#F7F8FF 50
 .pchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px}.pchips .chip2{font-size:13px;padding:5px 10px}
 .ucp{margin-top:6px}.ucp .bd{font-size:11.5px}
 @media(max-width:600px){.uqo{grid-template-columns:1fr}}
+/* รายงานรายชื่อแยกตามหมู่ */
+.paper .pth{font-size:18px;margin:14px 0 2px;display:flex;align-items:baseline;gap:8px}.paper .pth small{font-weight:400;font-size:14px}
+.paper .pts{margin-bottom:6px}.paper .pgb{height:0}

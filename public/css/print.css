@@ -20,3 +20,7 @@
   .mdl{display:none!important}
   .pb{page-break-before:always;break-before:page}
 }
+
+/* รายชื่อแยกตามหมู่ */
+.pgb{page-break-before:always;break-before:page}
+.pgrp{page-break-inside:avoid;break-inside:avoid}

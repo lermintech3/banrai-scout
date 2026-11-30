@@ -2,7 +2,7 @@
 // สิทธิ์: ผู้ดูแล = ADMIN_PASSWORD (หัว x-mode: admin) · ครูผู้กำกับ = TEACHER_PASSWORD (ถ้าไม่ตั้งไว้ ใช้รหัสเริ่มต้น 123456)
 // นักเรียน (ห้องลูกเสือ) = รหัสนักเรียน + PIN → token (หัว x-st-token) ใช้ได้เฉพาะ /api/st/* และ /api/img/* — ดู lib/room.js
 // ครูผู้กำกับ: เช็กชื่อ ประเมินผล มอบเครื่องหมาย บันทึกกิจกรรม แก้ข้อมูลลูกเสือ · ผู้ดูแล: ทำได้ทุกอย่าง (ตั้งค่า กองลูกเสือ ลบลูกเสือ กู้คืนข้อมูล)
-import{J,ROOM_SQL,seedRoom,stApi,twApi,imgApi,dropMember,roomAll,actNews,flushPush,autoTick}from'../../lib/room.js';
+import{J,ROOM_SQL,seedRoom,stApi,twApi,imgApi,dropMember,roomAll,actNews,flushPush,autoTick,ensureUnits}from'../../lib/room.js';
 const DEF_TEACHER_PW='123456';   // รหัสครูเริ่มต้น — เปลี่ยนได้โดยตั้งตัวแปร TEACHER_PASSWORD ใน Cloudflare
 const ch=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
 // ตาราง: [ชื่อตาราง, คอลัมน์, คอลัมน์ที่เก็บเป็น JSON, เฉพาะผู้ดูแลจึงเพิ่ม/แก้ได้, เฉพาะผู้ดูแลจึงลบได้]
@@ -46,7 +46,7 @@ async function handle({request,env,params}){
   const V=(k,v,js)=>{if(js){const s=JSON.stringify(v==null?(k==='marks'||k==='info'?{}:[]):v);return s.length>60000?(k==='info'?'{}':s.slice(0,60000)):s}if(k==='hrs'||k==='ord')return +v||0;return String(v==null?'':v).slice(0,1000)};
   const ins=(t,x)=>{const[n,c,js]=T[t];const r={...x};if(t!=='un'&&t!=='mb')r.who=adm?(x.who||who||'ผู้ดูแล'):(who||x.who||'');
     return db.prepare(`INSERT OR REPLACE INTO ${n}(${c.join(',')}) VALUES(${c.map(()=>'?').join(',')})`).bind(...c.map(k=>V(k,r[k],js.includes(k))))};
-  if(a==='all'&&m==='GET'){
+  if(a==='all'&&m==='GET'){try{await ensureUnits(db)}catch(e){}
     const ks=Object.keys(T),q=[db.prepare("SELECT value FROM cfg WHERE key='main'"),...ks.map(k=>db.prepare(`SELECT * FROM ${T[k][0]}`)),db.prepare('SELECT id,act,cap,ord FROM photos ORDER BY ord,created'),...roomAll(db)];
     const r=await db.batch(q),o={role,cfg:r[0].results[0]?JSON.parse(r[0].results[0].value):null};
     o.ph=r[ks.length+1].results;const R=r.slice(ks.length+2).map(x=>x.results);

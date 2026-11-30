@@ -158,7 +158,7 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
     ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
    <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>
   <div class="card"><div class="ab"><h3 style="margin:0">${ic('book')} สมุดสะสมเครื่องหมาย</h3><span class="bd gd">ได้แล้ว ${nGot}/${rk.length+bg.length}</span></div>
-   <h4 class="bh">เครื่องหมายชั้น · ${TY[ty]}</h4><div class="bbook">${rk.map((n,i)=>bi(n,'r',i,gr)).join('')||'<p class="sub">-</p>'}</div>
+   <h4 class="bh">เครื่องหมายชั้น · ${TYP(ty,me.sex)}</h4><div class="bbook">${rk.map((n,i)=>bi(n,'r',i,gr)).join('')||'<p class="sub">-</p>'}</div>
    <h4 class="bh">เครื่องหมายวิชาพิเศษ</h4><div class="bbook">${bg.map((n,i)=>bi(n,'b',i,gb)).join('')||'<p class="sub">-</p>'}</div></div>
   <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`);pushCardR()}
 
