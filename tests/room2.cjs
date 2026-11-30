@@ -66,7 +66,10 @@ async function run(){
   const s=await ctx(true,tok);await s.goto(U+'/');await s.waitForSelector('.shero');
   assert.equal((await s.textContent('.t-mis b')).trim(),'1');assert(await s.isVisible('.t-good:has-text("ยังไม่บันทึก")'));assert(await s.isVisible('.t-quiz.done'),'ยังไม่มีแบบทดสอบเปิด');
   await shot(s,'r01_student_home');
-  await s.click('.shav');await s.waitForSelector('.avgrid');await s.click('.avop >> nth=6');await shot(s,'r02_avatar_picker');await s.click('#avsv');await s.waitForSelector('.shero');
+  await s.click('.shav');await s.waitForSelector('.avgrid');
+  assert.deepEqual(await s.$$eval('.avop',x=>x.slice(0,2).map(e=>e.dataset.k)),['p12','p13'],'อีโมจิลูกเสือ/เนตรนารีต้องมาก่อน');
+  assert.equal(await s.getAttribute('.avop.on','data-k'),await s.evaluate(()=>SME.me.sex=='ญ'?'p13':'p12'),'รูปเริ่มต้นต้องเป็นอีโมจิตามเพศ');
+  await s.click('.avop[data-k="p6"]');await shot(s,'r02_avatar_picker');await s.click('#avsv');await s.waitForSelector('.shero');
   assert.equal((await api('st/me',{h:SH(tok)})).j.av,'p6');assert(await s.isVisible('.bnav .avi'));
   const img=path.join(SHOTS,'_face.jpg');const b64=await s.evaluate(()=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');const g=x.createRadialGradient(600,420,40,600,450,520);g.addColorStop(0,'#ffd9b3');g.addColorStop(1,'#3a7bd5');x.fillStyle=g;x.fillRect(0,0,1200,900);for(let i=0;i<4000;i++){x.fillStyle=`hsl(${Math.random()*360},70%,60%)`;x.fillRect(Math.random()*1200,Math.random()*900,6,6)}return c.toDataURL('image/jpeg',.95).split(',')[1]});fs.writeFileSync(img,Buffer.from(b64,'base64'));
   await s.click('.shav');await s.waitForSelector('.avgrid');await s.setInputFiles('#avm input[type=file]',img);await s.waitForSelector('#avpv img.avi');await s.click('#avsv');await s.waitForSelector('.shero img.avi');

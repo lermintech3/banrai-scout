@@ -45,7 +45,7 @@ async function stFind(){const code=$('#sc').value.trim();if(!code)return stErr('
 // ลงทะเบียนเอง: รหัส ชื่อ-สกุล ชั้น + ตั้ง PIN → เข้าใช้ได้ทันที (ครูจัดกอง/หมู่ให้ภายหลัง)
 function stReg(code,msg,v){v=v||{};stCard(`<h1>ลงทะเบียนครั้งแรก</h1><p class="sub">กรอกชื่อ-นามสกุลให้ตรงกับที่ครูมี ถ้ามีชื่อเราอยู่แล้ว ระบบจะหาให้และเข้าหมู่เดิมทันที</p><div class="sreg">
   <label>รหัสนักเรียน<input id="r1" class="bigin" inputmode="numeric" autocomplete="off" value="${esc(code||v.code||'')}" placeholder="รหัสนักเรียน"></label>
-  <div class="seg3">${['ด.ช.','ด.ญ.'].map(p=>`<label><input type="radio" name="r2" value="${p}" ${v.pre==p?'checked':''}><span>${ic(p=='ด.ช.'?'scout':'kid','sm')} ${p=='ด.ช.'?'เด็กชาย':'เด็กหญิง'}</span></label>`).join('')}</div>
+  <div class="seg3">${['ด.ช.','ด.ญ.'].map(p=>`<label><input type="radio" name="r2" value="${p}" ${v.pre==p?'checked':''}><span>${avSex(p=='ด.ช.'?'ช':'ญ','rgav')} ${p=='ด.ช.'?'เด็กชาย':'เด็กหญิง'}</span></label>`).join('')}</div>
   <label>ชื่อ<input id="r3" autocomplete="off" value="${esc(v.first||'')}" placeholder="ชื่อ (ไม่ต้องใส่ ด.ช./ด.ญ.)"></label><label>นามสกุล<input id="r4" autocomplete="off" value="${esc(v.last||'')}" placeholder="นามสกุล"></label>
   <label>ชั้น<select id="r5"><option value="">— เลือกชั้น —</option>${opts([1,2,3,4,5,6].map(n=>['ป.'+n,'ประถมศึกษาปีที่ '+n]),v.cls||'')}</select></label>
   ${pinIn('p1','ตั้ง PIN 4 หลัก',"$('#p2').focus()")}${pinIn('p2','พิมพ์ PIN อีกครั้ง','')}</div>
@@ -60,7 +60,7 @@ let SRV=null;
 async function stRegSend(v){SRV=v;const{pin,...vv}=v;try{const j=await sq('POST','register',v);stSave(j.token);toast(j.claimed?`พบชื่อของเราในทะเบียนแล้ว${j.patrol?' · อยู่'+j.patrol:''} ยินดีต้อนรับ!`:'ลงทะเบียนแล้ว ยินดีต้อนรับสู่ห้องลูกเสือ!');stBoot()}
   catch(e){if(e.j&&e.j.maybe)return stMaybe(e.j.maybe);if(e.j&&e.j.exists)return stLogin(e.message,v.code);stReg('',e.message,vv)}}
 function stMaybe(L){stCard(`<h1>ใช่เราไหม?</h1><p class="sub">ในทะเบียนมีชื่อที่คล้ายกับที่พิมพ์ ถ้าเป็นเรา กดชื่อนั้นได้เลย (ครูจัดหมู่ไว้ให้แล้ว)</p>
-  <div class="mby">${L.map(m=>`<button class="stbtn" onclick="stRegSend({...SRV,claim:'${m.id}'})"><span class="sti">${ic('kid')}</span><span><b>${esc(m.name)}</b><small>${esc(m.cls)}${m.patrol?' · '+esc(m.patrol):''}</small></span><span class="sta">›</span></button>`).join('')}</div>
+  <div class="mby">${L.map(m=>`<button class="stbtn" onclick="stRegSend({...SRV,claim:'${m.id}'})"><span class="sti">${avSex(m.sex)}</span><span><b>${esc(m.name)}</b><small>${esc(m.cls)}${m.patrol?' · '+esc(m.patrol):''}</small></span><span class="sta">›</span></button>`).join('')}</div>
   <p><button class="btn ghost w100" onclick="stRegSend({...SRV,nomatch:1})">ไม่ใช่ชื่อเรา · ลงทะเบียนเป็นคนใหม่</button></p><p><button class="btn ghost w100" onclick="const{pin,...v}=SRV;stReg('','',v)">${ic('back','sm')} กลับไปแก้ชื่อ</button></p>`)}
 const whoCard=()=>`<div class="who"><span class="av">${ic(SLK.ty=='c'?'cub':'scout')}</span><div><b>${esc(SLK.name)}</b><small>${esc([SLK.cls,SLK.unit,SLK.patrol].filter(Boolean).join(' · '))}</small></div></div>`;
 const pinIn=(id,ph,f)=>`<input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${ph}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4)${f?`;if(this.value.length==4)${f}`:''}" onkeydown="if(event.key=='Enter')${f||'0'}">`;
@@ -175,7 +175,7 @@ function avOpen(){const me=SME.me;AVN=SME.av||'';const v=document.createElement(
    <div class="avpv" id="avpv"></div>
    <label class="drop sm">${ic('cam','lg')}<span><b>ถ่ายรูป / เลือกรูปของฉัน</b><small>ระบบตัดเป็นรูปสี่เหลี่ยมและย่อให้เล็กอัตโนมัติ</small></span><input type="file" accept="image/*" onchange="avPick(this)" hidden></label>
    <p class="row1" style="margin:14px 0 8px">หรือเลือกตัวการ์ตูนลูกเสือ</p>
-   <div class="avgrid">${AVS.map((_,i)=>`<button class="avop" data-k="p${i}" onclick="avSel('p${i}')" aria-label="ตัวการ์ตูนแบบที่ ${i+1}">${avSVG(i)}</button>`).join('')}</div>
+   <div class="avgrid">${AVORD.map((i,n)=>`<button class="avop" data-k="p${i}" onclick="avSel('p${i}')" aria-label="${i==12?'อีโมจิลูกเสือ':i==13?'อีโมจิเนตรนารี':'ตัวการ์ตูนแบบที่ '+(n+1)}">${avSVG(i)}</button>`).join('')}</div>
    <p class="sub" style="margin:10px 0 0">${ic('warn','sm')} ใช้รูปที่สุภาพ ครูผู้กำกับเห็นรูปนี้และลบได้</p>
    <div class="rva"><button class="btn big" id="avsv" onclick="avSave()">${ic('save','sm')} บันทึกรูปโปรไฟล์</button>${SME.av?`<button class="btn big ghost" onclick="avSel('')">ใช้รูปเริ่มต้น</button>`:''}</div></div>`;
   document.body.appendChild(v);avSel(AVN)}

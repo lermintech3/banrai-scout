@@ -184,7 +184,7 @@ function pbCols(u){const L=D.mb.filter(m=>m.unit==u.id&&!isG(m)),base=Array.isAr
 const pbG=(L,p)=>L.filter(m=>(m.patrol||PB0)==p).sort(inP);
 function pb(){const u=uOf(CU)||units()[0];if(!u)return mb();CU=u.id;const{L,C}=pbCols(u);
   const show=m=>!PBF||(PBF=='g'?m.sex=='ญ':m.sex!='ญ'),G=p=>pbG(L,p);
-  const card=m=>{const r=RBADGE[m.role];return `<div class="pbk ${m.sex=='ญ'?'g':'b'}${r?' '+r[1]:''}${show(m)?'':' hid'}" data-id="${m.id}"><span class="pbi">${ic(m.sex=='ญ'?'kid':'scout')}</span>
+  const card=m=>{const r=RBADGE[m.role];return `<div class="pbk ${m.sex=='ญ'?'g':'b'}${r?' '+r[1]:''}${show(m)?'':' hid'}" data-id="${m.id}"><span class="pbi">${avSex(m.sex)}</span>
     <span class="pbn"><b>${esc(m.name)} <span class="pcl">(${esc(m.cls||'-')})</span></b>${r?`<small class="pbrb">${r[0]}</small>`:''}</span>
     <button class="pbrole" onclick="event.stopPropagation();pbTap('${m.id}')" aria-label="ตั้งตำแหน่ง/ย้ายหมู่">${r?'เปลี่ยน':'ตั้งตำแหน่ง'}</button><span class="pbh" title="ลากเพื่อย้ายหรือเลื่อนลำดับ" aria-hidden="true">⠿</span></div>`};
   const col=(p,lb)=>{const M=G(p),nb=M.filter(m=>m.sex!='ญ').length,ng=M.length-nb,ld=M.find(m=>m.role=='นายหมู่'),rd=M.find(m=>m.role=='รองนายหมู่');
