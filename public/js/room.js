@@ -50,7 +50,7 @@ function stReg(code,msg,v){v=v||{};stCard(`<h1>ลงทะเบียนคร
   <label>ชั้น<select id="r5"><option value="">— เลือกชั้น —</option>${opts([1,2,3,4,5,6].map(n=>['ป.'+n,'ประถมศึกษาปีที่ '+n]),v.cls||'')}</select></label>
   ${pinIn('p1','ตั้ง PIN 4 หลัก',"$('#p2').focus()")}${pinIn('p2','พิมพ์ PIN อีกครั้ง','')}</div>
   <p class="sub" style="margin:0 0 4px">PIN ใช้ทุกครั้งที่เข้าห้องลูกเสือ <b>ห้ามบอกเพื่อน</b></p><p class="err">${esc(msg||'')}</p>
-  <button class="btn big w100" onclick="stRegGo()">${ic('save','sm')} ลงทะเบียนและเข้าห้อง</button><p><button class="btn ghost w100" onclick="stLogin('',$('#r1').value.trim())">${ic('back','sm')} กลับ</button></p>`)}
+  <button class="btn big w100" onclick="stRegGo()">${ic('save','sm')} ลงทะเบียนและเข้าห้อง</button><p><button class="btn ghost w100" onclick="loginUI()">${ic('back','sm')} กลับ</button></p>`)}
 async function stRegGo(){const v={code:$('#r1').value.trim(),pre:($$('input[name=r2]').find(i=>i.checked)||{}).value||'',first:$('#r3').value.trim().replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง)\s*/,''),last:$('#r4').value.trim(),cls:$('#r5').value},a=$('#p1').value,b=$('#p2').value;
   if(!v.code)return stErr('กรอกรหัสนักเรียน');if(!v.pre)return stErr('เลือก เด็กชาย หรือ เด็กหญิง');if(!v.first||!v.last)return stErr('กรอกชื่อและนามสกุล');if(!v.cls)return stErr('เลือกชั้นเรียน');
   if(!/^\d{4}$/.test(a))return stErr('PIN ต้องเป็นตัวเลข 4 หลัก');if(a!==b){$('#p2').value='';return stErr('PIN 2 ช่องไม่ตรงกัน ลองพิมพ์ช่องที่ 2 ใหม่')}

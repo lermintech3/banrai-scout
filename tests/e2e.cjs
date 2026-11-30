@@ -43,7 +43,7 @@ async function run(){
 
   // ---------- นักเรียน (มือถือ 390px) ----------
   const s=await ctx(true);await s.goto(U+'/');await s.waitForSelector('.stbtn');
-  assert(await s.isVisible('#pw'),'หน้าเข้าระบบต้องมีช่องรหัสครู');await shot(s,'m01_login');log('หน้าเข้าระบบ: ปุ่มใหญ่ “ฉันเป็นนักเรียน” + ช่องรหัสครู');
+  assert(await s.isVisible('.tbox summary'),'หน้าเข้าระบบต้องมีส่วนของครู');assert(!(await s.isVisible('#pw')),'ช่องรหัสครูต้องย่อไว้');await shot(s,'m01_login');log('หน้าเข้าระบบ: ปุ่มนักเรียน 2 ปุ่ม (เข้าห้อง / ลงทะเบียนครั้งแรก) · ส่วนครูย่อไว้');
   const size=await bigJpeg(s,img);
   await s.click('.stbtn');await s.fill('#sc','9999');await s.click('text=ถัดไป');await s.waitForSelector('.err:has-text("ยังไม่มีรหัสนี้")');log('รหัสที่ไม่มีในระบบ → แนะนำให้ลงทะเบียนครั้งแรก');
   await s.fill('#sc','2001');await s.click('text=ถัดไป');await s.waitForSelector('text=ใช่เราไหม?');assert(await s.isVisible('text=ด.ช.ภูมิ ใจดี'));await shot(s,'m02_confirm');
@@ -107,7 +107,7 @@ async function run(){
 
   // ---------- ครู (จอคอม) ----------
   const t=await ctx(false);await t.goto(U+'/');await t.waitForSelector('.stbtn');await shot(t,'d01_login');
-  await t.fill('#pw','111111');await t.click('text=เข้าใช้งาน (ครู)');await t.waitForSelector('.err:has-text("ไม่ถูกต้อง")');
+  await t.click('.tbox summary');await t.fill('#pw','111111');await t.click('text=เข้าใช้งาน (ครู)');await t.waitForSelector('.err:has-text("ไม่ถูกต้อง")');
   await t.fill('#pw','123456');await t.click('text=เข้าใช้งาน (ครู)');await t.waitForSelector('.hero2');
   const nb=await t.textContent('#nav button:has-text("งานนักเรียน") .nb');assert.equal(nb.trim(),'4');log('ครูเข้าด้วยรหัส 123456 (ไม่มีชื่อผู้ใช้) · เมนู “งานนักเรียน” มีตัวเลขรอดำเนินการ 4 (งาน 2 · ใบสมัคร 1 · ลงทะเบียนใหม่ 1)');
   await t.click('#nav button:has-text("งานนักเรียน")');await t.waitForSelector('.rvc');await t.waitForFunction(()=>[...document.querySelectorAll('.rvp img')].every(i=>i.complete&&i.naturalWidth>0));
@@ -146,7 +146,7 @@ async function run(){
   // ---------- จอคอม: นักเรียน · มือถือ: ครู ----------
   const sd=await ctx(false);await sd.goto(U+'/');await sd.click('.stbtn');await sd.fill('#sc','2001');await sd.click('text=ถัดไป');await sd.fill('#sp','5927');await sd.waitForSelector('.sprof');await sd.waitForTimeout(300);await shot(sd,'d09_student_home');
   await sd.click('#nav button:has-text("กระดานดาว")');await sd.waitForSelector('.pb');await shot(sd,'d10_student_board');
-  const tm=await ctx(true);await tm.goto(U+'/');await tm.fill('#pw','123456');await tm.click('text=เข้าใช้งาน (ครู)');await tm.waitForSelector('.hero2');await tm.evaluate(()=>go('tw'));await tm.waitForSelector('.tabs');
+  const tm=await ctx(true);await tm.goto(U+'/');await tm.click('.tbox summary');await tm.fill('#pw','123456');await tm.click('text=เข้าใช้งาน (ครู)');await tm.waitForSelector('.hero2');await tm.evaluate(()=>go('tw'));await tm.waitForSelector('.tabs');
   await sd.evaluate(()=>sgo('mis'));await sd.waitForSelector('.smc');
   await api('st/sub',{m:'POST',h:H2,b:{mission:(await api('tw/all')).j.ms.find(x=>!x.photo).id,txt:'ช่วยแม่ล้างจานหลังอาหารเย็น และเก็บโต๊ะให้เรียบร้อย'}});
   await tm.evaluate(()=>tw('rv'));await tm.waitForSelector('.rvc');await shot(tm,'m13_teacher_review');

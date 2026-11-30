@@ -345,3 +345,9 @@ img[data-fid]:not([src]){background:linear-gradient(90deg,#EEF0FF 25%,#F7F8FF 50
 .seg3 input:checked+span{border-color:#5B5FEF;background:#EEF0FF;color:#3D41C9}
 .nwt tr.nwq{background:#FFFBEB}.nwt select{min-width:150px}
 @media(max-width:700px){.nwt thead{display:none}.nwt,.nwt tbody{display:block}.nwt tr{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 6px;border-bottom:1px solid var(--bd)}.nwt td{border:0;padding:0}.nwt td:first-child{flex:1 1 100%}.nwt td[data-l="กอง"],.nwt td[data-l="หมู่"]{flex:1 1 45%}.nwt td[data-l="กอง"] select,.nwt td[data-l="หมู่"] select{width:100%;min-width:0}}
+/* หน้าเข้าระบบแบบง่าย (เน้นนักเรียน) */
+.lg2{padding:18px}.lg2 .lgh{display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:14px}.lg2 .lgi{width:68px;margin:0;flex-shrink:0}.lg2 h1{margin:0;font-size:26px}.lg2 .lgh .sub{margin:0}
+.lgq{text-align:left;margin:6px 2px 8px;font-size:15px;color:var(--tx)}
+.stbtn.new{background:linear-gradient(135deg,#6EE7C8,#22C3A6);color:#063D33;box-shadow:0 10px 22px -10px rgba(20,150,120,.8),inset 0 -4px 0 rgba(0,0,0,.08);margin-top:10px}
+.tbox{margin-top:22px;border-top:1px dashed #E3E5F6;padding-top:12px;text-align:left}.tbox summary{list-style:none;cursor:pointer;color:var(--mu);font-size:14px;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px}
+.tbox summary::-webkit-details-marker{display:none}.tbox summary span{color:#5B5FEF;text-decoration:underline}.tbox[open] summary span{display:none}.tbox[open] summary{margin-bottom:8px}
