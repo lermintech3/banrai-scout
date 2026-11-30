@@ -97,7 +97,7 @@ const b64=ab=>btoa(String.fromCharCode(...new Uint8Array(ab))).replace(/\+/g,'-'
 async function pushOff(){try{const r=await swReg(),s=r&&await r.pushManager.getSubscription();if(s){try{await sq('POST','unpush',{endpoint:s.endpoint})}catch(e){}await s.unsubscribe()}}catch(e){}}
 async function pushSync(){try{if(await pushState()=='on'){const r=await swReg(),s=await r.pushManager.getSubscription();await sq('POST','push',s.toJSON())}}catch(e){}}
 // การ์ดชวนเปิดแจ้งเตือน (หน้าแรก)
-async function pushCardR(){const w=$('#spush');if(!w)return;const st=await pushState(),later=+LS('pushlater')>Date.now();
+async function pushCardR(){const w=$('#spush');if(!w)return;const st=await pushState(),later=+LS('pushlater')>Date.now()||(st=='ios'||st=='inapp')&&!!$('[data-inst="1"]');/* การ์ดติดตั้งด้านบนบอกขั้นตอนแล้ว */
   const steps=L=>`<ol class="psteps">${L.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   w.innerHTML=st=='on'?`<p class="pon">${ic('bell','sm')} แจ้งเตือนบนเครื่องนี้: <b>เปิดอยู่</b> · <a href="#" onclick="pushOff().then(pushCardR);return false">ปิดแจ้งเตือน</a></p>`
    :st=='no'||later?''
@@ -138,7 +138,7 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
   M(`<h1 class="sr">หน้าของฉัน</h1><div class="hero2">${art('sme',PC.me,'สวัสดี '+esc(fname(me.name))+'!',esc(c.school||df.school)+' · ภาคเรียนที่ '+esc(c.term))}
   <div class="card sprof"><div class="who"><span class="av">${ic(ty=='c'?'cub':'scout')}</span><div><b>${esc(me.name)}</b><small>รหัส ${esc(me.code)} · ${esc(me.cls)}</small></div></div>
    <div class="pfi"><div><small>กอง</small><b>${esc(me.unit)||'-'}</b></div><div><small>หมู่</small><b>${esc(me.patrol)||'-'}</b></div><div><small>ตำแหน่ง</small><b>${esc(me.role)}</b></div></div>
-   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>${newsCard()}<div id="spush"></div>
+   <button class="sstar" onclick="sgo('board')">${ic('star')}<b>${j.stars}</b><span>ดาวสะสม</span></button></div></div>${newsCard()}<div data-inst></div><div id="spush"></div>
   <div class="g2"><div class="card"><h3>${ic('clock')} เวลาเรียน ภาคเรียน ${esc(c.term)}</h3><div class="attw">${ring(t.pct,t.pct!=null&&t.pct>=pp)}<div>
     ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
    <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>

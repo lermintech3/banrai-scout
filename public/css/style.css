@@ -361,3 +361,12 @@ img[data-fid]:not([src]){background:linear-gradient(90deg,#EEF0FF 25%,#F7F8FF 50
 /* แจ้งเตือนบนมือถือ */
 .spush{border-bottom-color:#DDE6FF;background:linear-gradient(180deg,#F2F5FF,#fff)}.sph1{display:flex;gap:12px;align-items:center}.sph1>.ic{width:48px;height:48px;flex-shrink:0}.sph1 b{display:block;font-size:16px}.sph1 small{color:var(--mu)}
 .psteps{margin:6px 0 0;padding-left:22px;line-height:1.7;font-size:14.5px}.pon{margin:-4px 0 14px;font-size:13.5px;color:var(--mu)}.pon a{color:var(--pri)}
+
+/* ปุ่มติดตั้งลงหน้าจอ (js/inst.js) */
+.instc{padding:12px 14px;border-bottom-color:#CFF1E8;background:linear-gradient(180deg,#EDFBF6,#fff)}
+.ih{display:flex;align-items:center;gap:12px}.ih>.ic{width:46px;height:46px;flex-shrink:0}.ih>div{flex:1;min-width:0;text-align:left}.ih b{display:block;font-size:15.5px;line-height:1.3}.ih small{display:block;color:var(--mu);font-size:13px;line-height:1.4}
+.instc .ih .btn{width:auto;flex:0 0 auto;min-width:0;margin:0;padding:8px 14px;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.instc .ih .btn .ic{width:18px;height:18px}
+.ix{flex:0 0 auto;align-self:flex-start;border:0;background:none;color:var(--mu);font-size:22px;line-height:1;padding:0 2px;margin:-4px -6px 0 -4px;cursor:pointer}
+.isteps{text-align:left;margin-top:6px}.isteps .psteps{margin-top:4px}.shi{width:17px;height:17px;vertical-align:-3px;color:#0A84FF}
+.idone{margin:6px 0 0;font-size:13px;color:var(--mu)}.idone a{color:var(--pri)}
+.lg2 [data-inst="1"]{margin-top:12px}.lg2 .instc{margin:0;box-shadow:none;border:1.5px dashed #BDEBDD}
