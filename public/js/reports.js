@@ -25,6 +25,7 @@ function rep(o){o=o||{};if(!D.un.length)return M(head('รายงาน','')+n
   <label class="f-cert" style="max-width:190px">เลขที่ (คำขึ้นต้น ถ้ามี)<input id="rn" placeholder="เช่น บร.ลส." onchange="gen()"></label>
   <label class="f-blank">จำนวนช่อง<select id="rb" onchange="gen()">${opts(['10','15','20'],'15')}</select></label>
   <label>ลงวันที่<input type="date" id="rd" value="${today()}" onchange="gen()"></label>
+  <label class="nc" style="max-width:220px">รูปแบบเอกสาร<select id="rsty" onchange="LS('rpTheme',this.value);gen()">${opts([['g','พรีเมียม เขียว-ทอง'],['a','วิชาการ (เส้นแนวนอน)'],['o','ทางการ (ตารางเส้นครบ)']],PGT())}</select></label>
   <label style="flex:0;min-width:110px"><span><input type="checkbox" id="th" checked onchange="gen()" style="width:auto"> เลขไทย</span></label></div>
   <p style="margin-top:12px"><button class="btn gold" onclick="prt()">${ic('print','sm')} พิมพ์</button> <button class="btn" onclick="pdf()">${ic('pdf','sm')} PDF (ดูตัวอย่าง/ดาวน์โหลด)</button><br><small class="mu-t">ตัวอย่างด้านล่างแบ่งหน้าเหมือนกระดาษจริง (<b id="pgc">…</b>) · ตอนพิมพ์: เลือกกระดาษ A4 ขนาดจริง (100%) และไม่ต้องติ๊ก “ส่วนหัวและส่วนท้าย”</small></p></div><div class="sheetwrap"><div class="paper" id="pp"></div></div>`);ru()}
 function ru(){const t=$('#rt').value,k=t=='cert'?'f-cert-'+$('#rc').value:'-';$$('.row label[class*="f-"]').forEach(e=>e.style.display=e.classList.contains('f-'+t)||e.classList.contains(k)?'':'none');gen()}
@@ -34,7 +35,7 @@ function prt(){const o=document.title,cert=$('#rt').value=='cert';document.title
 const sub=(u,T)=>`${esc(u.name)} (${TY[u.ty]||''})${T?` · ภาคเรียนที่ ${esc(T)}`:''}`;
 const lead=u=>[['ผู้กำกับลูกเสือ',ld1(u)]];
 function gen(){const t=$('#rt').value,u=uOf($("#rU").value)||units()[0],uA=$('#rU').value=='*',T=$('#rr').value,dt=$('#rd').value||today(),P=$('#pp');let h='';
-  if(t=='pat')h=(uA?units():[u]).flatMap((x,i)=>{const R=rPat(x,$('#rpg').checked,$('#rps').checked);if(i)R[0].br=1;return R}).map(x=>(x.br?'<div class="pgbrk"></div>':'')+x.h).join('');
+  if(t=='pat')h=(uA?units():[u]).flatMap((x,i)=>{const R=rPat(x,$('#rpg').checked,$('#rps').checked);if(i)R[0].br=1;return R}).map(x=>(x.br?`<div class="pgbrk${x.one?' pg1':''}"></div>`:'')+x.h).join('');
   else if(t=='roll')h=rRoll(u);else if(t=='att')h=rAtt(u,T);else if(t=='blank')h=rBlank(u,+$('#rb').value);else if(t=='ev')h=rEv(u,T,dt);else if(t=='evall')h=rAll(T,dt);else if(t=='aw')h=rAw(u);
   else if(t=='ld')h=rLd(dt);
   else if(t=='card'){const m=D.mb.find(x=>x.id==$('#rM').value);h=m?rCard(m,dt):'<p>ยังไม่มีลูกเสือ</p>'}
@@ -60,7 +61,7 @@ function rPat(u,pg,sgn){const L=mbOf(u.id),g={},ord=[...patOf(u)];L.forEach(m=>{
       <tr><th>ผู้กำกับประจำหมู่</th><td colspan="3">${esc(pl(p))||'-'}</td></tr>
       <tr><th>จำนวนสมาชิก</th><td colspan="3">${G.length} คน (ลูกเสือ ${nb(G)} คน · เนตรนารี ${ng(G)} คน)</td></tr></tbody></table>
      <table class="pt">${head}<tbody>${rows(G)}</tbody></table>`+sg(sgs)};
-  return[{h:title+summary+sg(lead(u))},...P.map(p=>({h:page(p),br:1}))]}
+  return[{h:title+summary+sg(lead(u))},...P.map(p=>({h:page(p),br:1,one:1}))]}
 // กรอบหน้า A4 แบบหลายก้อน: ก้อนละแถว (เบราว์เซอร์ไม่ตัดแถวกลางหน้า) · br = ขึ้นหน้าใหม่ก่อนก้อนนี้
 const frameR=parts=>`<table class="frame"><thead><tr><td><div class="sp1"></div></td></tr></thead><tbody>${parts.map(x=>`<tr class="frow${x.br?' pgbr':''}${x.flow?' fl':''}"><td>${x.h}</td></tr>`).join('')}</tbody><tfoot><tr><td><div class="sp2"></div></td></tr></tfoot></table>`;
 function rRoll(u){const L=mbOf(u.id),g={};L.forEach(m=>(g[m.patrol||'ไม่ระบุหมู่']=g[m.patrol||'ไม่ระบุหมู่']||[]).push(m));let n=0;

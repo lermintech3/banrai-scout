@@ -34,4 +34,9 @@ const{chromium}=require('playwright');
   for(const[t,lb]of[['roll','ทะเบียนกอง'],['blank','แบบเช็กชื่อ'],['ev','สรุปผลประเมิน'],['card','ระเบียนรายบุคคล']]){await open(t);const r=await same(lb);
     if(r.S.length>1)r.S.slice(1).forEach((x,i)=>{if(x.t.includes('ทดสอบ'))assert(x.t.includes('ชื่อ-สกุล'),`${lb}: หน้า ${i+2} ไม่มีหัวตาราง`)});
     log(`${lb}: ${r.S.length} หน้า ตัวอย่าง = พิมพ์ = PDF${r.S.length>1?' · หัวตารางซ้ำทุกหน้า':''}`)}
+  // รูปแบบเอกสารทั้ง 3 แบบ: แยกหน้ายังได้หมู่ละ 1 หน้าพอดี · ตัวอย่าง = พิมพ์ = PDF
+  for(const[th,lb]of[['g','พรีเมียม'],['a','วิชาการ'],['o','ทางการ']]){await p.evaluate(v=>LS('rpTheme',v),th);await open('pat',1);
+    assert.equal(await p.evaluate(v=>[...document.querySelectorAll('#pp .sheet')].every(x=>x.classList.contains('thm-'+v)),th),true,lb+': ไม่ได้ใส่รูปแบบ');
+    const r=await same(lb);assert.equal(r.S.length,1+pats.length,`${lb}: ${r.S.length} หน้า`);await p.screenshot({path:path.join(__dirname,'shots',`p02_theme_${th}.png`)})}
+  log('รูปแบบเอกสาร 3 แบบ (พรีเมียม · วิชาการ · ทางการ): หมู่ละ 1 หน้าพอดี ตัวอย่าง = พิมพ์ = PDF');
   await br.close();await srv.close();if(err.length)throw new Error(err.join('\n'));console.log(`\nผ่านทั้งหมด ${step} ข้อ`)})().catch(e=>{console.error('\n✗ ไม่ผ่าน:',e.message);process.exit(1)});

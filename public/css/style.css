@@ -520,3 +520,29 @@ body.pbdrag,body.pbdrag *{cursor:grabbing!important;user-select:none}
 .pbody .sg{margin-top:26pt}
 /* ย่อหน้ากระดาษบนจอด้วย transform (เส้นไม่เพี้ยนเหมือน zoom) */
 .pgfit{overflow:hidden}
+/* ---------- รูปแบบเอกสาร (เลือกได้ที่หน้ารายงาน) · ใส่ class ที่ .sheet: thm-o ทางการ · thm-g พรีเมียม เขียว-ทอง · thm-a วิชาการ ---------- */
+/* พรีเมียม เขียว-ทอง: สีลูกเสือ · หัวตารางพื้นเขียวตัวขาว · เส้นแนวนอนอย่างเดียว · แถวสลับสีอ่อน · เส้นคู่เขียว-ทองใต้หัวเรื่อง */
+.sheet.thm-g{--g:#1E4D3A;--gl:#E8F1EC;--gz:#F5F9F6;--au:#C9A227}
+.sheet.thm-g .ph h2{color:var(--g)}.sheet.thm-g .ph::after{content:'';display:block;width:62%;margin:7pt auto 0;height:1.6pt;border-top:1.6pt solid var(--g);border-bottom:.75pt solid var(--au)}
+.sheet.thm-g .pbody .pt{--rl:1.5pt solid var(--g);--rm:.75pt solid var(--g);--rs:.75pt solid #D7E2DB;border:0;border-top:var(--rl);border-bottom:var(--rl)}
+.sheet.thm-g .pbody .pt th,.sheet.thm-g .pbody .pt td{border:0!important;border-bottom:var(--rs)!important}
+.sheet.thm-g .pbody .pt>thead th{background:var(--g);color:#fff;border-bottom:0!important;padding:3.5pt 6pt}
+.sheet.thm-g .pbody .pt>tbody>tr:nth-child(even)>td{background:var(--gz)}
+.sheet.thm-g .pbody .pt tbody th{background:var(--gl);color:var(--g)}
+.sheet.thm-g .pbody .pt .pgh td{background:var(--gl)!important;color:var(--g);border-top:var(--rm)!important;border-bottom:var(--rm)!important}
+.sheet.thm-g .pbody .pt:not(.inf):not(.pgi) tbody tr:last-child>th{border-top:var(--rm)!important;background:var(--gl)}
+.sheet.thm-g .pbody .pt>tbody:last-of-type>tr:last-child>*{border-bottom:0!important}
+.sheet.thm-g .pbody .s6 b,.sheet.thm-g .pbody .pth{color:var(--g)}
+.sheet.thm-g .sft{border-top-color:var(--g);color:#2F5A47}.sheet.thm-g .spn{color:var(--g)}
+/* วิชาการ (แบบตำรา/วารสาร): เส้นบน-ล่างหนา + เส้นใต้หัวตาราง · ไม่มีเส้นแนวตั้ง · เส้นแถวจางมาก */
+.sheet.thm-a .ph::after{content:'';display:block;width:34%;margin:7pt auto 0;border-top:.75pt solid #111}
+.sheet.thm-a .pbody .pt{--rl:1.5pt solid #111;--rm:.75pt solid #111;--rs:.75pt solid #E2E2E2;border:0;border-top:var(--rl);border-bottom:var(--rl)}
+.sheet.thm-a .pbody .pt th,.sheet.thm-a .pbody .pt td{border:0!important;border-bottom:var(--rs)!important}
+.sheet.thm-a .pbody .pt>thead th{background:none;border-bottom:var(--rm)!important;padding:3.5pt 6pt}
+.sheet.thm-a .pbody .pt tbody th{background:none}
+.sheet.thm-a .pbody .pt .pgh td{background:none!important;font-weight:700;border-top:var(--rm)!important;border-bottom:var(--rm)!important}
+.sheet.thm-a .pbody .pt:not(.inf):not(.pgi) tbody tr:last-child>th{border-top:var(--rm)!important}
+.sheet.thm-a .pbody .pt>tbody:last-of-type>tr:last-child>*{border-bottom:0!important}
+/* ส่วนที่ต้องจบใน 1 หน้า (เช่น รายชื่อหมู่ละ 1 หน้า): บีบระยะห่างทีละขั้น ตัวอักษรขนาดเดิม */
+.sheet.pgt1 .pbody .pt th,.sheet.pgt1 .pbody .pt td{padding-top:1.2pt!important;padding-bottom:1.2pt!important}.sheet.pgt1 .pbody .ph{margin-bottom:6pt}.sheet.pgt1 .pbody .sg{margin-top:14pt}
+.sheet.pgt2 .pbody .pt{line-height:1.15}.sheet.pgt2 .pbody .pt th,.sheet.pgt2 .pbody .pt td{padding-top:.5pt!important;padding-bottom:.5pt!important}.sheet.pgt2 .pbody .ph{margin-bottom:4pt}.sheet.pgt2 .pbody .ph .pl{width:1.8cm;height:1.8cm}.sheet.pgt2 .pbody .sg{margin-top:10pt;line-height:1.3}
