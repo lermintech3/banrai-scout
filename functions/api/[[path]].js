@@ -8,7 +8,7 @@ const ch=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));r
 // ตาราง: [ชื่อตาราง, คอลัมน์, คอลัมน์ที่เก็บเป็น JSON, เฉพาะผู้ดูแลจึงเพิ่ม/แก้ได้, เฉพาะผู้ดูแลจึงลบได้]
 const T={
   un:['units',['id','name','ty','cls','leader','ord','patrols'],['patrols'],1,1],
-  mb:['members',['id','code','name','cls','sex','unit','patrol','role'],[],0,1],
+  mb:['members',['id','code','name','cls','sex','unit','patrol','role','ord'],[],0,1],
   ss:['sessions',['id','unit','term','d','topic','hrs','marks','who'],['marks'],0,0],
   ev:['evals',['id','mid','term','perf','note','who'],[],0,0],
   aw:['awards',['id','mid','kind','item','d','note','who'],[],0,0],
@@ -16,7 +16,7 @@ const T={
 // ปรับโครงสร้างฐานข้อมูลอัตโนมัติ (ครั้งแรกที่เรียกใช้) — ไม่ต้องรัน SQL เพิ่มเอง
 let MIG=false,TICK=0;
 async function migrate(db){if(MIG)return;
-  for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT","ALTER TABLE units ADD COLUMN patrols TEXT",
+  for(const q of ["ALTER TABLE acts ADD COLUMN info TEXT","ALTER TABLE units ADD COLUMN patrols TEXT","ALTER TABLE members ADD COLUMN ord INTEGER DEFAULT 0",
     "CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,act TEXT,cap TEXT,ord INTEGER DEFAULT 0,data TEXT,th TEXT,who TEXT,created TEXT DEFAULT (datetime('now')))","ALTER TABLE photos ADD COLUMN th TEXT",
     "CREATE INDEX IF NOT EXISTS ix_ph_act ON photos(act)",...ROOM_SQL])try{await db.prepare(q).run()}catch(e){}
   try{await seedRoom(db)}catch(e){}

@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS cfg(key TEXT PRIMARY KEY,value TEXT);
 -- กองลูกเสือ: ty = c (สำรอง) / s (สามัญ) · cls = ชั้นที่อยู่ในกอง เช่น "ป.4" หรือ "ป.4,ป.5"
 CREATE TABLE IF NOT EXISTS units(id TEXT PRIMARY KEY,name TEXT NOT NULL,ty TEXT,cls TEXT,leader TEXT,ord INTEGER DEFAULT 0,patrols TEXT);  -- patrols = ชื่อหมู่ของกอง (JSON)
 -- ลูกเสือ (สมาชิก): unit = รหัสกอง · patrol = หมู่ · role = นายหมู่/รองนายหมู่/ลูกหมู่
-CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,code TEXT,name TEXT NOT NULL,cls TEXT,sex TEXT,unit TEXT,patrol TEXT,role TEXT);
+CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,code TEXT,name TEXT NOT NULL,cls TEXT,sex TEXT,unit TEXT,patrol TEXT,role TEXT,ord INTEGER DEFAULT 0);  -- ord = ลำดับในหมู่
 CREATE INDEX IF NOT EXISTS ix_mb_unit ON members(unit);
 -- คาบเรียน/การเช็กชื่อ: marks = JSON {รหัสลูกเสือ: p มา / l สาย / e ลา / a ขาด}
 CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,unit TEXT,term TEXT,d TEXT,topic TEXT,hrs REAL DEFAULT 1,marks TEXT,who TEXT,created TEXT DEFAULT (datetime('now')));

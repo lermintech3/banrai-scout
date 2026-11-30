@@ -32,12 +32,26 @@ async function run(){
   await p.waitForSelector('.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbk:has-text("จรินธรณ์")');assert.equal(mem('ด.ช.จรินธรณ์ เรือนแก้ว').patrol,'ลูกเสือ หมู่ที่ 3');
   assert(!(await p.$('#pfm')),'ลากแล้วต้องไม่เปิดหน้าต่างของการ์ด');log('คอม: ลากการ์ดชื่อไปวางหมู่อื่น (ช่องปลายทางไฮไลต์) → บันทึกทันที');
   // แตะชื่อ → ตั้งนายหมู่ (นายหมู่เดิมกลายเป็นลูกหมู่)
-  await p.click('.pbk:has-text("ภาณุพงษ์")');await p.click('#pfm .chip2:has-text("นายหมู่") >> nth=0');await p.waitForSelector('.pbk:has-text("ภาณุพงษ์") em');
-  await p.click('.pbk:has-text("รณทร")');await p.click('#pfm .chip2:has-text("นายหมู่") >> nth=0');await p.waitForSelector('.pbk:has-text("รณทร") em');
+  await p.click('.pbk:has-text("ภาณุพงษ์")');await p.click('#pfm .chip2:has-text("นายหมู่") >> nth=0');await p.waitForSelector('.pbk.rn:has-text("ภาณุพงษ์") .pbrb');
+  await p.click('.pbk:has-text("รณทร")');await p.click('#pfm .chip2:has-text("นายหมู่") >> nth=0');await p.waitForSelector('.pbk.rn:has-text("รณทร")');
   assert.equal(mem('ด.ช.รณทร แหล่งหล้า').role,'นายหมู่');assert.equal(mem('ด.ช.ภาณุพงษ์ ซางสุภาพ').role,'ลูกหมู่');
   assert.equal(await p.textContent('.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbk >> nth=0').then(t=>t.includes('รณทร')),true,'นายหมู่ขึ้นก่อน');
   await p.click('.pbk:has-text("ภาณุกร")');await p.click('#pfm .chip2:has-text("เนตรนารี หมู่ที่ 2")');await p.waitForSelector('.pbcol[data-p="เนตรนารี หมู่ที่ 2"] .pbk:has-text("ภาณุกร")');
   log('แตะชื่อ: ตั้งนายหมู่/รองนายหมู่ (คนเดิมเป็นลูกหมู่อัตโนมัติ) หรือเลือกหมู่ที่จะย้ายไป');
+  // ปุ่ม “ตั้งตำแหน่ง” บนการ์ด → รองนายหมู่ (ขึ้นลำดับที่ 2 ต่อจากนายหมู่) · ชั้นต่อท้ายชื่อ
+  await p.click('.pbk:has-text("กชกร") .pbrole');await p.click('#pfm .chip2:has-text("รองนายหมู่")');await p.waitForSelector('.pbk.rr:has-text("กชกร")');
+  const col3=()=>p.$$eval('.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbk',L=>L.map(x=>x.querySelector('.pbn b').textContent.trim()));
+  let o3=await col3();assert(o3[0].includes('รณทร')&&o3[1].includes('กชกร')&&o3[1].endsWith('(ป.4)'),o3.join('|'));assert(await p.isVisible('.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbld:has-text("รองนายหมู่: กชกร")'));
+  // ลากเลื่อนลำดับในหมู่: คนสุดท้ายขึ้นไปลำดับที่ 3
+  const last=o3[o3.length-1].split(' (')[0],k=await p.$(`.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbk:has-text("${last.slice(5,12)}")`),t3=await p.$('.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbk >> nth=2');
+  const ka=await k.boundingBox(),tb=await t3.boundingBox();await p.mouse.move(ka.x+40,ka.y+ka.height/2);await p.mouse.down();await p.mouse.move(ka.x+50,ka.y+ka.height/2-20,{steps:4});await p.mouse.move(tb.x+60,tb.y+8,{steps:10});
+  await p.waitForSelector('.pbcol[data-p="ลูกเสือ หมู่ที่ 3"] .pbph');await p.screenshot({path:path.join(SHOTS,'b05_board_reorder.png')});await p.mouse.up();await p.waitForTimeout(400);
+  o3=await col3();assert(o3[2].startsWith(last),'ลากขึ้นไปลำดับที่ 3: '+o3.join('|'));
+  const ords=db().prepare("SELECT name,ord FROM members WHERE patrol='ลูกเสือ หมู่ที่ 3' ORDER BY ord").all().map(x=>x.name);assert.equal(ords[2].replace(/\s/g,''),last.replace(/\s/g,''));
+  await p.evaluate(u=>go('rep',0,{t:'pat',u}),sc.id);await p.waitForSelector('#pp .pth');
+  const rp=await p.$$eval('#pp .pgrp',G=>{const g=G.find(x=>x.textContent.includes('ลูกเสือ หมู่ที่ ๓'));return [...g.querySelectorAll('tbody tr')].map(r=>r.textContent).filter(t=>!t.includes('ชื่อ-สกุล'))});assert(rp[0].includes('รณทร')&&rp[1].includes('กชกร')&&rp[2].includes(last.split(' ')[0].slice(5)),'รายงานเรียงตามลำดับที่จัด');
+  await p.evaluate(()=>go('mb',0,{board:1}));await p.waitForSelector('.pbk');
+  log('ตั้งรองนายหมู่จากปุ่มบนการ์ด · ชั้นต่อท้ายชื่อ “(ป.4)” · ลากขึ้น-ลงเพื่อเรียงลำดับในหมู่ → รายงานเรียงตามนั้น');
   await p.click('.pbf .chip2:has-text("เนตรนารี")');assert.equal(await p.$$eval('.pbk:not(.hid)',L=>L.length),21);await p.click('.pbf .chip2:has-text("ทั้งหมด")');
   await p.click('button:has-text("เพิ่มหมู่")');await p.waitForSelector('.pbcol[data-p="เนตรนารี หมู่ที่ 4"]');log('กรองดูเฉพาะลูกเสือ/เนตรนารี · เพิ่มหมู่ใหม่ได้');
   // มือถือ: ลากที่ ⠿

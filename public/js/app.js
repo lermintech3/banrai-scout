@@ -26,7 +26,9 @@ const RO={'นายหมู่':0,'รองนายหมู่':1};
 // ถ้ายังไม่ได้ตั้ง: ใช้ชื่อหมู่ที่มีอยู่ในกองแล้ว (เช่น จากไฟล์นำเข้า) · ถ้ากองยังไม่มีหมู่เลย จึงใช้ชื่อมาตรฐาน
 const patOf=u=>{if(u&&Array.isArray(u.patrols)&&u.patrols.length)return u.patrols;const L=u?[...new Set(D.mb.filter(m=>m.unit==u.id&&m.patrol).map(m=>m.patrol))].sort(byTh):[];return L.length?L:PATROLS[(u&&u.ty)=='c'?'c':'s']};
 const pOrd=(u,p)=>{const i=patOf(u).indexOf(p);return i<0?99:i};
-const mbOf=uid=>{const u=uOf(uid)||{};return D.mb.filter(m=>m.unit==uid).sort((a,b)=>pOrd(u,a.patrol)-pOrd(u,b.patrol)||byTh(a.patrol,b.patrol)||((RO[a.role]??2)-(RO[b.role]??2))||byTh(a.code,b.code)||byTh(a.name,b.name))};
+// ลำดับในหมู่: ตามที่จัดไว้ (ord จากหน้าจัดหมู่) → นายหมู่ → รองนายหมู่ → รหัส → ชื่อ
+const inP=(a,b)=>((+a.ord||9999)-(+b.ord||9999))||((RO[a.role]??2)-(RO[b.role]??2))||byTh(a.code,b.code)||byTh(a.name,b.name);
+const mbOf=uid=>{const u=uOf(uid)||{};return D.mb.filter(m=>m.unit==uid).sort((a,b)=>pOrd(u,a.patrol)-pOrd(u,b.patrol)||byTh(a.patrol,b.patrol)||inP(a,b))};
 const ssOf=(uid,term)=>D.ss.filter(s=>s.unit==uid&&s.term==(term||D.cfg.term)).sort((a,b)=>a.d.localeCompare(b.d));
 const evId=(mid,term)=>mid+'|'+(term||D.cfg.term);
 // ศิษย์เก่า: ชั้นขึ้นต้นด้วย "จบ" (ตั้งให้อัตโนมัติตอนเลื่อนชั้น ป.6)
@@ -173,47 +175,69 @@ async function pfAvDel(id){if(!confirm('ลบรูปโปรไฟล์ข�
 async function pinReset(id){const m=mOf(id);if(!confirm(`รีเซ็ต PIN ห้องลูกเสือของ ${m.name}?\nนักเรียนจะตั้ง PIN ใหม่เองตอนเข้าห้องลูกเสือครั้งถัดไป`))return;
   if(await call('POST','tw/pin',{mid:id})){D.pins=D.pins.filter(x=>x!=id);toast('รีเซ็ต PIN แล้ว ให้นักเรียนเข้าด้วยรหัสนักเรียนแล้วตั้ง PIN ใหม่');if($('#pfm'))pf(id);else go(V,1)}}
 
-// ---------- จัดหมู่แบบลากวาง: ช่องละหมู่ ลากชื่อไปวางได้อิสระ (เมาส์ลากทั้งการ์ด · มือถือลากที่ปุ่ม ⠿ หรือแตะชื่อแล้วเลือกหมู่) ----------
+// ---------- จัดหมู่แบบลากวาง: ช่องละหมู่ ลากชื่อไปวางได้อิสระ ทั้งข้ามหมู่และเลื่อนลำดับในหมู่ (เมาส์ลากทั้งการ์ด · มือถือลากที่ ⠿ หรือแตะชื่อ) ----------
 let PBF='',PBX=[],PD=null;
 const PB0='';   // ช่อง “ยังไม่ได้จัดหมู่”
+const RBADGE={'นายหมู่':['★ นายหมู่','rn'],'รองนายหมู่':['☆ รองนายหมู่','rr']};
 function pbCols(u){const L=D.mb.filter(m=>m.unit==u.id&&!isG(m)),base=Array.isArray(u.patrols)&&u.patrols.length?u.patrols:[...new Set(L.map(m=>m.patrol).filter(Boolean))].sort(byTh);
   const C=[...new Set([...(base.length?base:PATROLS[u.ty=='c'?'c':'s']),...L.map(m=>m.patrol).filter(Boolean),...PBX.filter(x=>x.u==u.id).map(x=>x.p)])];return{L,C}}
-function pb(){const u=uOf(CU)||units()[0];if(!u)return mb();CU=u.id;const{L,C}=pbCols(u),RK={'นายหมู่':0,'รองนายหมู่':1};
-  const show=m=>!PBF||(PBF=='g'?m.sex=='ญ':m.sex!='ญ'),G=p=>L.filter(m=>(m.patrol||PB0)==p).sort((a,b)=>(RK[a.role]??2)-(RK[b.role]??2)||byTh(a.name,b.name));
-  const card=m=>`<div class="pbk ${m.sex=='ญ'?'g':'b'}${show(m)?'':' hid'}" data-id="${m.id}"><span class="pbi">${ic(m.sex=='ญ'?'kid':'scout')}</span><span class="pbn"><b>${esc(m.name)}</b><small>${esc(m.cls)}${m.role&&m.role!='ลูกหมู่'?` · <em>${esc(m.role)}</em>`:''}</small></span><span class="pbh" title="ลากเพื่อย้าย" aria-hidden="true">⠿</span></div>`;
-  const col=(p,lb)=>{const M=G(p),nb=M.filter(m=>m.sex!='ญ').length,ng=M.length-nb;
+const pbG=(L,p)=>L.filter(m=>(m.patrol||PB0)==p).sort(inP);
+function pb(){const u=uOf(CU)||units()[0];if(!u)return mb();CU=u.id;const{L,C}=pbCols(u);
+  const show=m=>!PBF||(PBF=='g'?m.sex=='ญ':m.sex!='ญ'),G=p=>pbG(L,p);
+  const card=m=>{const r=RBADGE[m.role];return `<div class="pbk ${m.sex=='ญ'?'g':'b'}${r?' '+r[1]:''}${show(m)?'':' hid'}" data-id="${m.id}"><span class="pbi">${ic(m.sex=='ญ'?'kid':'scout')}</span>
+    <span class="pbn"><b>${esc(m.name)} <span class="pcl">(${esc(m.cls||'-')})</span></b>${r?`<small class="pbrb">${r[0]}</small>`:''}</span>
+    <button class="pbrole" onclick="event.stopPropagation();pbTap('${m.id}')" aria-label="ตั้งตำแหน่ง/ย้ายหมู่">${r?'เปลี่ยน':'ตั้งตำแหน่ง'}</button><span class="pbh" title="ลากเพื่อย้ายหรือเลื่อนลำดับ" aria-hidden="true">⠿</span></div>`};
+  const col=(p,lb)=>{const M=G(p),nb=M.filter(m=>m.sex!='ญ').length,ng=M.length-nb,ld=M.find(m=>m.role=='นายหมู่'),rd=M.find(m=>m.role=='รองนายหมู่');
     return `<div class="pbcol${p===PB0?' none':''}" data-p="${esc(p)}"><div class="pbt"><b>${esc(lb||p)}</b><small>${M.length} คน${M.length?` · ลส ${nb} · นน ${ng}`:''}</small>${p!==PB0&&ADM()?`<span class="pbm"><button onclick="pbRen('${esc(p)}')" aria-label="เปลี่ยนชื่อหมู่">${ic('edit','sm')}</button>${M.length?'':`<button onclick="pbDel('${esc(p)}')" aria-label="ลบหมู่">${ic('del','sm')}</button>`}</span>`:''}</div>
+     ${p!==PB0&&M.length?`<div class="pbld"><span class="${ld?'':'mu-t'}">นายหมู่: <b>${ld?esc(fname(ld.name)):'ยังไม่ได้ตั้ง'}</b></span><span class="${rd?'':'mu-t'}">รองนายหมู่: <b>${rd?esc(fname(rd.name)):'ยังไม่ได้ตั้ง'}</b></span></div>`:''}
      <div class="pbl">${M.map(card).join('')||'<p class="pbe">ลากชื่อมาวางที่นี่</p>'}</div></div>`};
   const none=G(PB0);
-  M(head('จัดหมู่แบบลากวาง','ลากชื่อไปวางในหมู่ที่ต้องการ (มือถือ: ลากที่ ⠿ หรือแตะชื่อ) · แตะชื่อเพื่อตั้งนายหมู่/รองนายหมู่')+`<div class="card noprint pbbar"><div class="row">
+  M(head('จัดหมู่แบบลากวาง','ลากชื่อไปวางในหมู่อื่น หรือลากขึ้น-ลงเพื่อเรียงลำดับ (มือถือ: ลากที่ ⠿) · กด “ตั้งตำแหน่ง” เพื่อตั้งนายหมู่/รองนายหมู่')+`<div class="card noprint pbbar"><div class="row">
    <label>กองลูกเสือ<select onchange="setU(this.value)">${opts(units().map(x=>[x.id,`${x.name} (${D.mb.filter(m=>m.unit==x.id&&!isG(m)).length})`]),u.id)}</select></label>
    <div class="pbf">${[['','ทั้งหมด'],['b','ลูกเสือ'],['g','เนตรนารี']].map(([k,t])=>`<button class="chip2 ${PBF==k?'on':''}" onclick="PBF='${k}';pb()">${t}</button>`).join('')}</div></div>
    <p style="margin:10px 0 0"><button class="btn sm" onclick="pbAdd()">${ic('plus','sm')} เพิ่มหมู่</button> <button class="btn sm ghost" onclick="go('rep',0,{t:'pat',u:'${u.id}'})">${ic('print','sm')} พิมพ์รายชื่อแยกตามหมู่</button> <button class="btn sm ghost" onclick="MBV='';mb()">${ic('list','sm')} กลับไปตารางรายชื่อ</button></p></div>
    <div class="pbg" id="pbg">${none.length?col(PB0,'ยังไม่ได้จัดหมู่'):''}${C.map(p=>col(p)).join('')}</div>`);
-  const g=$('#pbg');g.addEventListener('pointerdown',pbDown);g.addEventListener('click',e=>{const k=e.target.closest('.pbk');if(k&&!e.target.closest('.pbh'))pbTap(k.dataset.id)})}
-function pbDown(e){const k=e.target.closest('.pbk');if(!k||e.button>0)return;if(e.pointerType!='mouse'&&!e.target.closest('.pbh'))return;
+  const g=$('#pbg');g.addEventListener('pointerdown',pbDown);g.addEventListener('click',e=>{const k=e.target.closest('.pbk');if(k&&!e.target.closest('.pbh,.pbrole'))pbTap(k.dataset.id)})}
+function pbDown(e){const k=e.target.closest('.pbk');if(!k||e.button>0||e.target.closest('.pbrole'))return;if(e.pointerType!='mouse'&&!e.target.closest('.pbh'))return;
   PD={k,id:k.dataset.id,x0:e.clientX,y0:e.clientY,on:0};if(e.pointerType!='mouse')e.preventDefault();
   addEventListener('pointermove',pbMv,{passive:false});addEventListener('pointerup',pbUp);addEventListener('pointercancel',pbUp)}
 function pbMv(e){const d=PD;if(!d)return;if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6)return;const r=d.k.getBoundingClientRect();d.on=1;d.ox=d.x0-r.left;d.oy=d.y0-r.top;
-    d.g=d.k.cloneNode(true);d.g.classList.add('pbgh');d.g.style.width=r.width+'px';document.body.appendChild(d.g);d.k.classList.add('drg');document.body.classList.add('pbdrag')}
-  e.preventDefault();d.g.style.transform=`translate(${e.clientX-d.ox}px,${e.clientY-d.oy}px) rotate(2deg)`;
+    d.g=d.k.cloneNode(true);d.g.classList.add('pbgh');d.g.style.width=r.width+'px';document.body.appendChild(d.g);
+    d.ph=document.createElement('div');d.ph.className='pbph';d.ph.style.height=r.height+'px';d.k.after(d.ph);d.k.classList.add('drg');document.body.classList.add('pbdrag')}
+  e.preventDefault();d.g.style.transform=`translate(${e.clientX-d.ox}px,${e.clientY-d.oy}px) rotate(1.5deg)`;
   const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.pbcol');if(c!==d.c){if(d.c)d.c.classList.remove('pbov');if(c)c.classList.add('pbov');d.c=c}
+  // ตำแหน่งที่จะวาง: ก่อนการ์ดใบแรกที่กึ่งกลางอยู่ต่ำกว่านิ้ว/เมาส์
+  if(c){const l=c.querySelector('.pbl'),K=[...l.querySelectorAll('.pbk:not(.drg):not(.hid)')],b=K.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});
+    const em=l.querySelector('.pbe');if(em)em.style.display='none';if(b){if(d.ph.nextSibling!==b)l.insertBefore(d.ph,b)}else if(l.lastElementChild!==d.ph)l.appendChild(d.ph)}
   const H=innerHeight;if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>H-70)scrollBy(0,14)}
 function pbUp(){removeEventListener('pointermove',pbMv);removeEventListener('pointerup',pbUp);removeEventListener('pointercancel',pbUp);const d=PD;PD=null;if(!d||!d.on)return;
-  d.g.remove();d.k.classList.remove('drg');document.body.classList.remove('pbdrag');if(d.c){d.c.classList.remove('pbov');pbTo(d.id,d.c.dataset.p)}
-  const s=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',s,{capture:true,once:true});setTimeout(()=>removeEventListener('click',s,{capture:true}),50)}
-// ย้ายเข้าหมู่: ถ้าหมู่ปลายทางมีนายหมู่/รองนายหมู่อยู่แล้ว คนที่ย้ายมาเป็นลูกหมู่
-async function pbTo(id,p,role){const m={...mOf(id)},u=uOf(m.unit);if(!m.id)return;const was=m.patrol||PB0;if(was===p&&!role)return;
-  m.patrol=p;const L=D.mb.filter(x=>x.unit==m.unit&&x.id!=id&&(x.patrol||PB0)===p),out=[];
-  if(role){m.role=role;if(role!='ลูกหมู่')L.filter(x=>x.role==role).forEach(x=>out.push({...x,role:'ลูกหมู่'}))}
-  else if(m.role&&m.role!='ลูกหมู่'&&(p===PB0||L.some(x=>x.role==m.role)))m.role='ลูกหมู่';
-  if(await put('mb',[m,...out])){toast(role?`${fname(m.name)} เป็น${role}แล้ว`:`ย้าย ${fname(m.name)} ไป ${p||'ยังไม่ได้จัดหมู่'} แล้ว`);pb()}}
-function pbTap(id){const m=mOf(id),u=uOf(m.unit),{C}=pbCols(u),cur=m.patrol||PB0;pfClose();
-  const v=document.createElement('div');v.id='pfm';v.className='mdl';v.onclick=e=>{if(e.target==v)pfClose()};
-  v.innerHTML=`<div class="card mdc pbsh"><div class="ab"><div><h3 style="margin:0">${esc(m.name)}</h3><small class="mu-t">${TYP(u.ty,m.sex)} · ${esc(m.cls)} · ${esc(m.patrol||'ยังไม่ได้จัดหมู่')}</small></div><button class="btn sm ghost" onclick="pfClose()">${ic('close','sm')} ปิด</button></div>
-   <p class="row1">ตำแหน่งในหมู่</p><div class="pbf">${ROLES.map(r=>`<button class="chip2 ${(m.role||'ลูกหมู่')==r?'on':''}" ${cur===PB0&&r!='ลูกหมู่'?'disabled':''} onclick="pfClose();pbTo('${id}','${esc(cur)}','${r}')">${r}</button>`).join('')}</div>
-   <p class="row1">ย้ายไปหมู่</p><div class="pbf">${C.map(p=>`<button class="chip2 ${p===cur?'on':''}" onclick="pfClose();pbTo('${id}','${esc(p)}')">${esc(p)}</button>`).join('')}<button class="chip2" onclick="pfClose();pbTo('${id}','')">ยังไม่ได้จัดหมู่</button></div>
+  d.g.remove();d.k.classList.remove('drg');document.body.classList.remove('pbdrag');
+  const s=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',s,{capture:true,once:true});setTimeout(()=>removeEventListener('click',s,{capture:true}),50);
+  const c=d.ph.closest('.pbcol');if(!c){d.ph.remove();return pb()}c.classList.remove('pbov');
+  const ids=[...c.querySelectorAll('.pbl > .pbk, .pbl > .pbph')].filter(x=>x!==d.k).map(x=>x.classList.contains('pbph')?d.id:x.dataset.id);d.ph.remove();pbPlace(d.id,c.dataset.p,ids)}
+// วางลงหมู่ p ตามลำดับ ids → บันทึกหมู่ + ลำดับ (ord) ของทุกคนในหมู่นั้น · ย้ายข้ามหมู่แล้วตำแหน่งชนกับคนเดิม → เป็นลูกหมู่
+async function pbPlace(id,p,ids){const m0=mOf(id);if(!m0)return;const was=m0.patrol||PB0,same=was===p,old=pbG(D.mb.filter(x=>x.unit==m0.unit),p).map(x=>x.id);
+  if(same&&old.join()==ids.join())return pb();
+  const m={...m0,patrol:p};if(!same&&m.role&&m.role!='ลูกหมู่'&&(p===PB0||D.mb.some(x=>x.unit==m.unit&&x.id!=id&&(x.patrol||PB0)===p&&x.role==m.role)))m.role='ลูกหมู่';
+  const out=ids.map((x,i)=>x==id?{...m,ord:i+1}:{...mOf(x),ord:i+1});
+  if(await put('mb',out)){toast(same?'เรียงลำดับใหม่แล้ว':`ย้าย ${fname(m.name)} ไป ${p||'ยังไม่ได้จัดหมู่'} แล้ว`);pb()}}
+// ตั้งตำแหน่ง: นายหมู่ขึ้นลำดับแรก รองนายหมู่ต่อจากนายหมู่ · คนเดิมในตำแหน่งนั้นเป็นลูกหมู่
+async function pbRole(id,role){const m=mOf(id),p=m.patrol||PB0,L=pbG(D.mb.filter(x=>x.unit==m.unit),p).filter(x=>x.id!=id).map(x=>x.role==role&&role!='ลูกหมู่'?{...x,role:'ลูกหมู่'}:{...x});
+  const me={...m,role},at=role=='นายหมู่'?0:role=='รองนายหมู่'?(L[0]&&L[0].role=='นายหมู่'?1:0):-1,O=[...L];
+  if(at<0)O.splice(pbG(D.mb.filter(x=>x.unit==m.unit),p).findIndex(x=>x.id==id),0,me);else O.splice(at,0,me);
+  if(await put('mb',O.map((x,i)=>({...x,ord:i+1})))){toast(`${fname(m.name)} เป็น${role}แล้ว`);pb()}}
+async function pbStep(id,k){const m=mOf(id),p=m.patrol||PB0,L=pbG(D.mb.filter(x=>x.unit==m.unit),p),i=L.findIndex(x=>x.id==id),j=i+k;if(j<0||j>=L.length)return;
+  [L[i],L[j]]=[L[j],L[i]];if(await put('mb',L.map((x,n)=>({...x,ord:n+1}))))pbTap(id,1)}
+function pbTap(id,keep){const m=mOf(id),u=uOf(m.unit),{C}=pbCols(u),cur=m.patrol||PB0,L=pbG(D.mb.filter(x=>x.unit==m.unit),cur),i=L.findIndex(x=>x.id==id);pfClose();if(keep)pb();
+  const v=document.createElement('div');v.id='pfm';v.className='mdl';v.onclick=e=>{if(e.target==v){pfClose();pb()}};
+  v.innerHTML=`<div class="card mdc pbsh"><div class="ab"><div><h3 style="margin:0">${esc(m.name)} (${esc(m.cls)})</h3><small class="mu-t">${TYP(u.ty,m.sex)} · ${esc(m.patrol||'ยังไม่ได้จัดหมู่')} · ลำดับที่ ${i+1}/${L.length}</small></div><button class="btn sm ghost" onclick="pfClose();pb()">${ic('close','sm')} ปิด</button></div>
+   <p class="row1">ตำแหน่งในหมู่</p><div class="pbf">${ROLES.map(r=>`<button class="chip2 ${(m.role||'ลูกหมู่')==r?'on':''}" ${cur===PB0&&r!='ลูกหมู่'?'disabled':''} onclick="pfClose();pbRole('${id}','${r}')">${RBADGE[r]?RBADGE[r][0]:r}</button>`).join('')}</div>
+   ${cur===PB0?'<p class="sub" style="margin:6px 0 0">ย้ายเข้าหมู่ก่อน จึงตั้งนายหมู่/รองนายหมู่ได้</p>':''}
+   <p class="row1">เลื่อนลำดับในหมู่</p><div class="pbf"><button class="chip2" ${i<1?'disabled':''} onclick="pbStep('${id}',-1)">▲ เลื่อนขึ้น</button><button class="chip2" ${i>=L.length-1?'disabled':''} onclick="pbStep('${id}',1)">▼ เลื่อนลง</button></div>
+   <p class="row1">ย้ายไปหมู่</p><div class="pbf">${C.map(p=>`<button class="chip2 ${p===cur?'on':''}" onclick="pfClose();pbMoveTo('${id}','${esc(p)}')">${esc(p)}</button>`).join('')}<button class="chip2" onclick="pfClose();pbMoveTo('${id}','')">ยังไม่ได้จัดหมู่</button></div>
    <p style="margin-top:14px"><button class="btn sm ghost" onclick="pf('${id}')">${ic('list','sm')} ดูระเบียนรายบุคคล</button></p></div>`;document.body.appendChild(v)}
+// ย้ายจากหน้าต่าง: ไปต่อท้ายหมู่ปลายทาง
+function pbMoveTo(id,p){const m=mOf(id);if((m.patrol||PB0)===p)return pb();pbPlace(id,p,[...pbG(D.mb.filter(x=>x.unit==m.unit),p).map(x=>x.id),id])}
 async function pbSaveP(u,L){if(!ADM())return true;return put('un',{...u,patrols:L})}
 async function pbAdd(){const u=uOf(CU),n=(prompt('ชื่อหมู่ใหม่ (เช่น เนตรนารี หมู่ที่ 4)')||'').trim();if(!n)return;const{C}=pbCols(u);if(C.includes(n))return toast('มีหมู่นี้แล้ว');
   if(ADM()){if(await pbSaveP(u,[...C,n]))toast('เพิ่มหมู่แล้ว')}else{PBX.push({u:u.id,p:n});toast('เพิ่มช่องหมู่แล้ว ลากชื่อมาวางได้เลย')}pb()}
