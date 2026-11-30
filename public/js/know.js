@@ -33,6 +33,7 @@ const KN=[
   {tip:'ถ้าเชือกลื่น ให้อ้อมสองรอบก่อนสอดลอด เรียกว่า “ขัดสมาธิสองชั้น” จะแน่นกว่า'},{yt:'วิธีผูกเงื่อนขัดสมาธิ ลูกเสือ'}]},
  {id:'kt-bowline',cat:'kt',lv:'',t:'เงื่อนบ่วงสายธนู',en:'Bowline',sub:'ทำบ่วงที่ไม่รูดรัด แก้ง่าย',pic:()=>KART.knot('bowline'),b:[
   {h:'ใช้ทำอะไร',ul:['ทำบ่วงคล้องเสา หลัก หรือห่วง','ใช้เป็นบ่วงช่วยดึงคน เพราะบ่วงไม่รูดเข้ามารัด','ผูกแล้วแก้ออกง่าย แม้ถูกดึงแรงมาแล้ว']},
+  {img:'bowlinemn',cap:'ภาพช่วยจำ: ปลายเชือก (กระต่าย) โผล่ขึ้นจากรู วิ่งอ้อมหลังต้นไม้ แล้วกลับลงรูเดิม'},
   {h:'วิธีผูก (กระต่าย รู ต้นไม้)',ol:['ทำบ่วงเล็กบนเชือก เรียกว่า “รู” เชือกส่วนยาวด้านบนคือ “ต้นไม้”','ปลายเชือก (กระต่าย) โผล่ขึ้นมาจากรู','กระต่ายวิ่งอ้อมหลังต้นไม้','กระต่ายกลับลงรูเดิม','จับปลายเชือกกับบ่วงไว้ แล้วดึงต้นไม้ให้แน่น']},
   {warn:'ฝึกผูกกับเสา เก้าอี้ หรือหมอนเท่านั้น ห้ามคล้องคอหรือคล้องตัวเพื่อน ถ้าไม่มีครูดูแล'},{yt:'วิธีผูกเงื่อนบ่วงสายธนู ลูกเสือ'}]},
  {id:'kt-clove',cat:'kt',lv:'',t:'เงื่อนตะกรุดเบ็ด',en:'Clove Hitch',sub:'ผูกเชือกกับเสาหรือหลัก',pic:()=>KART.knot('clove'),b:[
@@ -127,6 +128,7 @@ function knBlock(b,bi){
   if(b.rec)return knRecite(b,bi);
   if(b.motto)return `<div class="card knmot"><small>คติพจน์</small><b>“${esc(b.motto)}”</b><i>${esc(b.en||'')}</i><p>${esc(b.p||'')}</p></div>`;
   if(b.tbl)return `<div class="card"><table class="tb kntb"><thead><tr>${b.tbl[0].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${b.tbl.slice(1).map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if(b.img)return `<div class="card knimg"><div class="knimgb">${KART.knot(b.img)}</div><p class="sub">${esc(b.cap||'')}</p></div>`;
   if(b.tip)return `<div class="kntip">${ic('bulb','sm')}<span>${esc(b.tip)}</span></div>`;
   if(b.warn)return `<div class="knwarn">${ic('warn','sm')}<span>${esc(b.warn)}</span></div>`;
   if(b.yt)return `<p class="knyt"><a class="btn ghost sm" href="${KYT(b.yt)}" target="_blank" rel="noopener">${ic('cam','sm')} ดูวิดีโอวิธีทำ (YouTube)</a></p>`;
