@@ -1,0 +1,98 @@
+/* =========================================================
+   ธีมพาสเทลสดใส (เป็นมิตรกับเด็ก) — โหลดต่อจาก style.css
+   หลักการ: ไม่ใช้พื้นขาวใน UI · การ์ดแต่ละใบได้สีพาสเทลวนกัน 6 สี
+   ทุกอย่างในการ์ด (ช่องกรอก ปุ่มรอง ตาราง ชิป) ใช้สีอ่อนของการ์ดนั้น ผ่านตัวแปร --cb (พื้น) --cl (เส้น) --ca (สีเด่น)
+   ยกเว้น "กระดาษเอกสาร": หน้ารายงาน (.sheet) เกียรติบัตร (.paper) ใบความรู้ (#knp) ยังเป็นสีขาวเหมือนกระดาษจริง
+   ========================================================= */
+:root{
+  --p-sky:#DCEFFF;--p-sky-l:#A9D4FF;--p-sky-a:#2F7FE0;
+  --p-mint:#D9F6E6;--p-mint-l:#9EE3BF;--p-mint-a:#14996A;
+  --p-lemon:#FFF1BF;--p-lemon-l:#FFD86B;--p-lemon-a:#C98800;
+  --p-peach:#FFE2D1;--p-peach-l:#FFBB94;--p-peach-a:#E5672A;
+  --p-lilac:#ECE3FF;--p-lilac-l:#CDB8FF;--p-lilac-a:#7650E8;
+  --p-pink:#FFDFEC;--p-pink-l:#FFB3CF;--p-pink-a:#DB3F75;
+  --cb:var(--p-lilac);--cl:var(--p-lilac-l);--ca:var(--p-lilac-a);
+  --soft:color-mix(in srgb,var(--cb) 55%,#FFFDF7);
+  --bg:#F6EEFF;--card:var(--p-lilac);--bd:#DCCFFF;--mub:#E7DEFF;--pri:#6C4CF0;--pri2:#3F7BFA;
+}
+/* พื้นหลังหน้า: ไล่สีพาสเทล */
+body{background:linear-gradient(165deg,#FFE9D6 0%,#F4E6FF 38%,#DDF0FF 72%,#DDF7EA 100%) fixed;background-color:var(--bg)}
+body::before{background:#F4E6FF}
+
+/* ---------- ตัวแปรสีตามการ์ด (วน 6 สี) ---------- */
+.t-sky{--cb:var(--p-sky);--cl:var(--p-sky-l);--ca:var(--p-sky-a)}
+.t-mint{--cb:var(--p-mint);--cl:var(--p-mint-l);--ca:var(--p-mint-a)}
+.t-lemon{--cb:var(--p-lemon);--cl:var(--p-lemon-l);--ca:var(--p-lemon-a)}
+.t-peach{--cb:var(--p-peach);--cl:var(--p-peach-l);--ca:var(--p-peach-a)}
+.t-lilac{--cb:var(--p-lilac);--cl:var(--p-lilac-l);--ca:var(--p-lilac-a)}
+.t-pink{--cb:var(--p-pink);--cl:var(--p-pink-l);--ca:var(--p-pink-a)}
+.card,.kpi{--soft:color-mix(in srgb,var(--cb) 50%,#FFFDF7);background:var(--cb);border:2px solid var(--cl);box-shadow:0 8px 22px -12px color-mix(in srgb,var(--ca) 55%,transparent)}
+.card:nth-child(6n+1),.kpi:nth-child(6n+1){--cb:var(--p-sky);--cl:var(--p-sky-l);--ca:var(--p-sky-a)}
+.card:nth-child(6n+2),.kpi:nth-child(6n+2){--cb:var(--p-mint);--cl:var(--p-mint-l);--ca:var(--p-mint-a)}
+.card:nth-child(6n+3),.kpi:nth-child(6n+3){--cb:var(--p-lemon);--cl:var(--p-lemon-l);--ca:var(--p-lemon-a)}
+.card:nth-child(6n+4),.kpi:nth-child(6n+4){--cb:var(--p-peach);--cl:var(--p-peach-l);--ca:var(--p-peach-a)}
+.card:nth-child(6n+5),.kpi:nth-child(6n+5){--cb:var(--p-lilac);--cl:var(--p-lilac-l);--ca:var(--p-lilac-a)}
+.card:nth-child(6n),.kpi:nth-child(6n){--cb:var(--p-pink);--cl:var(--p-pink-l);--ca:var(--p-pink-a)}
+/* การ์ดซ้อนในการ์ด: ใช้สีอ่อนของการ์ดแม่ ไม่วนสีใหม่ (อ่านง่าย ไม่ลายตา) */
+.card .card{background:var(--soft);border-color:color-mix(in srgb,var(--cl) 70%,transparent);box-shadow:none}
+.card h3,.card h2{color:color-mix(in srgb,var(--ca) 55%,#2B2F4A)}
+
+/* ---------- แถบด้านข้าง / แถบบน / แถบล่าง ---------- */
+.side{background:linear-gradient(180deg,#EFE4FF 0%,#FFE6F0 55%,#FFF0D6 100%);border-right:0;box-shadow:6px 0 24px -16px rgba(118,80,232,.5)}
+.logo{background:#FFF4C7}
+.nav button{color:#3B3560}.nav button:hover{background:rgba(255,255,255,.45)}
+.nav button span{background:var(--p-sky)}
+.nav button:nth-child(6n+2) span{background:var(--p-mint)}.nav button:nth-child(6n+3) span{background:var(--p-lemon)}.nav button:nth-child(6n+4) span{background:var(--p-peach)}.nav button:nth-child(6n+5) span{background:var(--p-lilac)}.nav button:nth-child(6n) span{background:var(--p-pink)}
+.nav button.on{background:linear-gradient(120deg,#8A5CF6,#4F7BFA);box-shadow:0 8px 18px -6px rgba(79,123,250,.6)}.nav button.on span{background:rgba(255,255,255,.3)}
+.side .foot{background:rgba(255,255,255,.45)}
+.top{background:linear-gradient(90deg,#EFE4FF,#FFE6F0);border-bottom:0}.top button{background:var(--p-lemon)}
+.stu .bnav{background:linear-gradient(90deg,#EFE4FF,#FFE6F0 50%,#FFF0D6);box-shadow:0 -6px 20px -10px rgba(118,80,232,.45)}
+
+/* ---------- ปุ่ม ---------- */
+.btn{background:linear-gradient(120deg,#8A5CF6,#4F7BFA);box-shadow:0 6px 14px -6px rgba(79,123,250,.7)}
+.btn.ghost{background:color-mix(in srgb,var(--cl) 45%,var(--cb));color:color-mix(in srgb,var(--ca) 80%,#2B2F4A)}
+.btn.ghost:hover{background:var(--cl)}
+.btn.red{background:linear-gradient(120deg,#FF6B8B,#E5484D)}.btn.ghost.red{background:var(--p-pink);color:#C2264F}
+.tabs button{background:var(--p-sky);color:#2D3A66}
+.tabs button:nth-child(6n+2){background:var(--p-mint)}.tabs button:nth-child(6n+3){background:var(--p-lemon)}.tabs button:nth-child(6n+4){background:var(--p-peach)}.tabs button:nth-child(6n+5){background:var(--p-lilac)}.tabs button:nth-child(6n){background:var(--p-pink)}
+.tabs button.on,.tabs button.on:nth-child(n){background:linear-gradient(120deg,#8A5CF6,#4F7BFA);color:#fff}
+.tabs button.on .nb{background:#FFF1BF;color:#7650E8}
+.chip2{background:color-mix(in srgb,var(--cl) 40%,var(--cb));color:color-mix(in srgb,var(--ca) 80%,#2B2F4A)}
+.chip2.on{background:var(--ca);color:#fff}
+.seg{background:color-mix(in srgb,var(--cl) 45%,var(--cb))}.seg button{color:color-mix(in srgb,var(--ca) 85%,#2B2F4A)}.seg button.on{background:var(--ca);color:#fff}
+
+/* ---------- ช่องกรอก ---------- */
+input,select,textarea{background:var(--soft);border-color:var(--cl)}
+input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--ca) 30%,transparent);border-color:var(--ca)}
+input[type=checkbox],input[type=radio]{accent-color:var(--ca)}
+.drop{background:var(--soft);border-color:var(--cl)}
+
+/* ---------- ตาราง (ตารางในแอป .tb — ไม่แตะตารางในรายงาน .pt) ---------- */
+.tb thead th{background:color-mix(in srgb,var(--cl) 55%,var(--cb));color:color-mix(in srgb,var(--ca) 70%,#2B2F4A)}
+.tb thead th:first-child{border-radius:10px 0 0 10px}.tb thead th:last-child{border-radius:0 10px 10px 0}
+.tb tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--cb) 60%,#FFFDF7)}
+.tb td{border-bottom-color:var(--cl)}
+
+/* ---------- ป้าย / กล่องข้อความ ---------- */
+.note{background:var(--p-lemon);border-color:var(--p-lemon-l);color:#6B4A00}
+.empty{background:var(--soft);border-radius:16px}
+
+/* ---------- ชิ้นส่วนที่เคยเป็นสีขาว → สีอ่อนของการ์ด ---------- */
+.ar,.mx .nm,.ck,.cmsg,.ldc>.ic,.acc,.acd,.stbtn .sti,.who .av,.bi .bl,.qo,.qcr,.sni,.shcam,.tdo .tdi,.pbrole,.scpi,.dps,.knop button,.rkp1,.kni2 .knpic,.knphoto,.imtb thead th{background:var(--soft)}
+.qo,.knop button{border-color:var(--cl)}
+.tg span::after{background:#FFFDF7}
+.pbcol{background:var(--soft)}.pbk{background:color-mix(in srgb,var(--p-sky) 70%,#FFFDF7)}.pbk.g{background:color-mix(in srgb,var(--p-pink) 70%,#FFFDF7)}
+.cplt:hover,.cplt:focus,.cpit>input:hover,.cpit>input:focus{background:var(--soft)}
+.shst{background:#FFF1BF}
+.kph img{background:#F6F2FF}
+.mdl .mdc{--cb:var(--p-lilac);--cl:var(--p-lilac-l);--ca:var(--p-lilac-a)}
+
+/* ---------- ไทล์ "วันนี้ทำอะไรดี" / KPI / กระดาน ---------- */
+.tdo{background:var(--p-sky);border:2px solid var(--p-sky-l)}
+.tdo:nth-child(5n+2){background:var(--p-pink);border-color:var(--p-pink-l)}.tdo:nth-child(5n+3){background:var(--p-lemon);border-color:var(--p-lemon-l)}.tdo:nth-child(5n+4){background:var(--p-mint);border-color:var(--p-mint-l)}.tdo:nth-child(5n){background:var(--p-peach);border-color:var(--p-peach-l)}
+.rkrow{background:var(--soft)}.rkrow:first-child{background:linear-gradient(90deg,#FFE9A8,var(--soft))}
+.pb{background:var(--soft)}
+
+/* ---------- กระดาษเอกสาร: คงสีขาว ---------- */
+.sheet,.paper,#knp,#knp *{--cb:#fff;--cl:#ddd;--ca:#333;--soft:#fff}
+.sheet,.paper{background:#fff}
