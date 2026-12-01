@@ -1,6 +1,6 @@
 // หน้าจอหลัก: เมนู ภาพรวม กองลูกเสือ ทะเบียนลูกเสือ
-const NAV=[['dash','dash','ภาพรวม'],['tw','inbox','งานนักเรียน'],['att','att','เช็กชื่อ'],['ev','ev','ประเมินผล'],['aw','aw','เครื่องหมาย'],['ac','ac','กิจกรรม/ค่าย'],['cp','fire','เตรียมเข้าค่าย'],['kn','book','ความรู้ลูกเสือ'],['mb','mb','ทะเบียนลูกเสือ'],['un','un','กองและผู้กำกับ'],['imp','imp','นำเข้าข้อมูล'],['rep','rep','รายงาน'],['set','set','ตั้งค่า']];
-const SCN={dash:['sdash','จงเตรียมพร้อม'],att:['satt','มาครบไหม?'],ev:['sev','ผ่านเกณฑ์!'],aw:['saw','เก่งมาก!'],ac:['sac','ไปค่ายกัน!'],cp:['sac','เตรียมให้พร้อม'],kn:['squiz','รู้ไว้ใช้จริง'],mb:['smb','สมาชิกกอง'],un:['sun','กองของเรา'],imp:['simp','นำเข้าง่าย ๆ'],rep:['srep','พร้อมพิมพ์'],set:['sset','ตั้งค่าระบบ'],tw:['stw','ห้องลูกเสือ']};
+const NAV=[['dash','dash','ภาพรวม'],['tw','inbox','งานนักเรียน'],['att','att','เช็กชื่อ'],['ev','ev','ประเมินผล'],['aw','aw','เครื่องหมาย'],['ac','ac','กิจกรรม/ค่าย'],['cp','fire','เตรียมเข้าค่าย'],['kn','book','ความรู้ลูกเสือ'],['mb','mb','ทะเบียนลูกเสือ'],['un','un','กองและผู้กำกับ'],['imp','imp','นำเข้าข้อมูล'],['rep','rep','รายงาน'],['skin','palette','ปรับแต่งหน้าตา'],['set','set','ตั้งค่า']];
+const SCN={dash:['sdash','จงเตรียมพร้อม'],att:['satt','มาครบไหม?'],ev:['sev','ผ่านเกณฑ์!'],aw:['saw','เก่งมาก!'],ac:['sac','ไปค่ายกัน!'],cp:['sac','เตรียมให้พร้อม'],kn:['squiz','รู้ไว้ใช้จริง'],mb:['smb','สมาชิกกอง'],un:['sun','กองของเรา'],imp:['simp','นำเข้าง่าย ๆ'],rep:['srep','พร้อมพิมพ์'],set:['sset','ตั้งค่าระบบ'],skin:['sset','แต่งให้สวย!'],tw:['stw','ห้องลูกเสือ']};
 let V='dash';const ADM=()=>ROLE=='admin';
 const M=h=>$('#m').innerHTML=h,head=(t,s)=>{const c=SCN[V]||SCN.dash;return `<div class="phead noprint"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(c[0],PC[V]||PC.dash,c[1])}</div>`};
 function menu(o){$('#side').classList.toggle('open',!!o)}
@@ -10,7 +10,7 @@ async function go(v,nl,arg){
   $('#fm').innerHTML=(MODE=='api'?'ข้อมูลเก็บบน Cloudflare D1':'โหมดทดลอง: เก็บในเบราว์เซอร์')+'<br>'+(ADM()?'สิทธิ์ผู้ดูแล':`ผู้บันทึก: <a href="#" onclick="setWho();return false">${esc(WHO)||'ตั้งชื่อ'}</a>`)+` · ภาคเรียน ${esc(D.cfg.term)}`;
   footBtns(MODE!='api'?[]:ADM()?[[`${ic('out','sm')} ออกจากโหมดผู้ดูแล`,logout]]:[[`${ic('key','sm')} เข้าสู่ระบบผู้ดูแล`,()=>{menu(0);loginUI('',1)}],[`${ic('out','sm')} ออกจากระบบ`,()=>{if(confirm('ออกจากระบบครูในเครื่องนี้?'))logout()}]]);
   navR();$('#tt').textContent=NAV.find(n=>n[0]==v)[2];$('#bs').textContent=D.cfg.school;
-  ({dash,tw,att,ev,aw,ac,cp,kn,mb,un,imp,rep,set})[v](arg);scrollTo(0,0)}
+  SKRE=null;({dash,tw,att,ev,aw,ac,cp,kn,mb,un,imp,rep,skin,set})[v](arg);scrollTo(0,0)}
 // ปุ่มท้ายแถบเมนู
 function footBtns(L){$$('.fbtn').forEach(b=>b.remove());let at=$('#fm');L.forEach(([h,f])=>{const b=document.createElement('button');b.className='btn ghost fbtn';b.innerHTML=h;b.onclick=f;at.after(b);at=b})}
 // เมนู + ตัวเลขงานนักเรียนที่รอตรวจ

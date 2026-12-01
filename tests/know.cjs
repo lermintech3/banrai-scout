@@ -17,7 +17,7 @@ async function run(){
     const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()=='error'&&!/Failed to load resource/.test(m.text()))errors.push(m.text())});return p};
   // ---------- นักเรียนสามัญ (มือถือ) ----------
   const s=await ctx(true,tS);await s.goto(U+'/');await s.waitForSelector('.shero');
-  assert.equal(await s.locator('#bnav button').count(),7);await s.click('#bnav button:has-text("ความรู้")');await s.waitForSelector('.knhero');
+  assert.equal(await s.locator('#bnav button').count(),8);await s.click('#bnav button:has-text("ความรู้")');await s.waitForSelector('.knhero');
   assert.equal(await s.textContent('.knlv .chip2.on'),'ลูกเสือสามัญ');assert(await s.isVisible('.knc:has-text("เงื่อนเชือก")'));
   await s.screenshot({path:path.join(SHOTS,'n01_know_home.png')});
   await s.click('.knc:has-text("คำปฏิญาณ")');await s.waitForSelector('.kni2');

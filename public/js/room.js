@@ -1,7 +1,7 @@
 // ห้องลูกเสือ (นักเรียน): เข้าระบบด้วยรหัสนักเรียน + PIN · หน้าของฉัน ภารกิจ บันทึกความดี แบบทดสอบ สมัครกิจกรรม กระดานดาว
 let RKME=null,SNEWS={items:[],count:{},total:0},STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
 const STH=()=>({'Content-Type':'application/json','x-st-token':STK});
-const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว'],['know','book','ความรู้','ความรู้ลูกเสือ']];
+const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว'],['play','game','เล่น','ลานเล่นลูกเสือ'],['know','book','ความรู้','ความรู้ลูกเสือ'],['skin','palette','แต่งห้อง','แต่งห้องของฉัน',1]];   // ตัวที่ 5 = 1 ไม่แสดงในแถบล่าง (มือถือ)
 async function sq(m,p,b){let r;try{r=await fetch('/api/st/'+p,{method:m,headers:STH(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง')}
   let j={};try{j=await r.json()}catch(e){}
   if(r.status==401&&j.relogin){stOut(1);throw new Error('กรุณาเข้าระบบใหม่')}
@@ -82,6 +82,7 @@ function stSave(t){STK=t;LS('sttok',t)}
 async function stOut(silent){if(!silent){if(!confirm('ออกจากห้องลูกเสือ?'))return;await pushOff();try{await fetch('/api/st/logout',{method:'POST',headers:STH()})}catch(e){}}
   STK='';LS('sttok',null);MD='';SME=null;$('#bnav').innerHTML='';document.body.classList.remove('stu');if(!silent)loginUI()}
 async function stBoot(){MD='student';try{SME=await sq('GET','me')}catch(e){if(!STK)return stLogin(e.message);return errUI(e.message)}
+  skSchool(SME.cfg.skin);if(SME.fun&&SME.fun.prefs)skAdopt(SME.fun.prefs);
   await sNews();const g=new URLSearchParams(location.search).get('go');if(g)history.replaceState(null,'',location.pathname);
   if(g&&NIC[g])sgo(g);else{sgo('me',0,1);if(SNEWS.total)setTimeout(()=>toast(`มีเรื่องใหม่ ${SNEWS.total} รายการ ดูได้ที่ “มีอะไรใหม่” หน้าแรก`),600)}pushSync()}
 // ---------- แจ้งเตือนบนมือถือ (Web Push) ----------
@@ -118,7 +119,7 @@ async function sSeen(sec){if(!(SNEWS.count||{})[sec]&&sec!='all')return;try{awai
 function sNav(){const c=SNEWS.count||{},nb=k=>c[k]?`<em class="nb">${c[k]>9?'9+':c[k]}</em>`:'';
   $('#nav').innerHTML=SNAV.map(([k,i,s,t])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')"><span>${ic(i)}</span>${t}${nb(k)}</button>`).join('');
   const icn=(k,i)=>k=='me'&&SME?avHTML(SME.av,SME.me.sex,'ic'):ic(i);
-  $('#bnav').innerHTML=SNAV.map(([k,i,s])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')" aria-label="${s}${c[k]?' มีของใหม่ '+c[k]:''}">${icn(k,i)}<small>${s}</small>${nb(k)}</button>`).join('');
+  $('#bnav').innerHTML=SNAV.filter(n=>!n[4]).map(([k,i,s])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')" aria-label="${s}${c[k]?' มีของใหม่ '+c[k]:''}">${icn(k,i)}<small>${s}</small>${nb(k)}</button>`).join('');
   const w=$('#snews');if(w)w.outerHTML=newsCard()}
 const NIC={mis:'flag',quiz:'quiz',reg:'ac',good:'heart'};
 const ago=t=>{const d=(Date.now()+7*36e5-Date.parse(String(t).replace(' ','T')+'Z'))/6e4;return d<60?Math.max(1,Math.round(d))+' นาทีที่แล้ว':d<1440?Math.round(d/60)+' ชั่วโมงที่แล้ว':fmt(String(t).slice(0,10))};
@@ -127,12 +128,12 @@ function newsCard(){const L=SNEWS.items||[];if(!L.length)return '<div id="snews"
   ${L.map(i=>`<button class="sni ${i.ok>0?'ok':i.ok<0?'bad':''}" onclick="sgo('${i.sec}')"><span class="snic">${ic(i.ok>0?'ok':i.ok<0?'warn':NIC[i.sec])}</span><span class="snt"><b>${esc(i.t)}${i.n?` <span class="stg">+${i.n} ${ic('star','sm')}</span>`:''}</b><small>${esc(i.x)}${i.d?' · ปิดรับ '+fmt(i.d):''}</small></span><small class="sna">${ago(i.at)}</small></button>`).join('')}</div>`}
 
 // ---------- โครงหน้านักเรียน ----------
-function sgo(v,arg,have){SV=v;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
+function sgo(v,arg,have){SV=v;gStop();SKRE=null;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
   sNav();
   const me=SME.me;$('#tt').textContent=SNAV.find(n=>n[0]==v)[3];$('#bs').textContent=SME.cfg.school||DEFCFG().school;
   $('#fm').innerHTML=`<span class="fmav">${avHTML(SME.av,me.sex)}<span><b>${esc(me.name)}</b> ${rkIcon(rkOf(SME.stars,rkMul(SME.cfg)),0,'rks')}<br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}</span></span>`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
   M('<div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div>');scrollTo(0,0);
-  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard,know:sKnow})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
+  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard,know:sKnow,play:sPlay,skin:sSkin})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
 const sHead=(t,s,sc,k,lb)=>`<div class="phead"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(sc,PC[k],lb)}</div>`;
 const fname=n=>String(n||'').replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง)\s*/,'').split(/\s+/)[0];
 
@@ -150,9 +151,9 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
   const tile=(k,ico,n,lb,sub,done)=>`<button class="tdo t-${k}${done?' done':''}" onclick="sgo('${k}')"><span class="tdi">${ic(done?'ok':ico)}</span><b>${done?'':n}</b><span class="tdl">${lb}</span><small>${sub}</small></button>`;
   const GS={none:['ยังไม่บันทึก','วันละ 1 ความดี',0],wait:['บันทึกแล้ว','รอครูรับรอง',1],pass:['ครูรับรองแล้ว',`ได้ +${c.goodStars||1} ดาว`,1],back:['ครูขอให้แก้','กดเพื่อแก้ไข',0]}[td.good||'none'];
   M(`<h1 class="sr">หน้าของฉัน</h1><div class="shero">${SHDECO}
-   <button class="shav" onclick="avOpen()" aria-label="เปลี่ยนรูปโปรไฟล์">${avHTML(j.av,me.sex)}<span class="shcam">${ic('cam')}</span></button>
-   <div class="shtx"><small>${greet()}</small><h2>สวัสดี ${esc(fname(me.name))}! ${rkIcon(RKME,0,'rkh')}</h2><p>${esc(me.name)} · รหัส ${esc(me.code)} · ${esc(me.cls)}</p>
-    <div class="shch"><span>${ic(ty=='c'?'cub':'scout','sm')} ${esc(uS)||'ยังไม่มีกอง'}</span><span>${ic('flag','sm')} ${esc(me.patrol)||'รอครูจัดหมู่'}</span><span>${ic('leader','sm')} ${esc(me.role)}</span></div>${(me.pleads||[]).length?`<p class="shpl">ผู้กำกับประจำหมู่: ${me.pleads.map(esc).join(', ')}</p>`:''}</div>
+   <button class="shav ${funFrame()}" onclick="avOpen()" aria-label="เปลี่ยนรูปโปรไฟล์">${avHTML(j.av,me.sex)}<span class="shcam">${ic('cam')}</span></button>
+   <div class="shtx"><small>${greet()}</small><h2>สวัสดี ${esc(fname(me.name))}! ${rkIcon(RKME,0,'rkh')}</h2>${funTitle()?`<span class="shtit">${esc(funTitle())}</span>`:''}<p>${esc(me.name)} · รหัส ${esc(me.code)} · ${esc(me.cls)}</p>
+    <div class="shch"><span>${ic(ty=='c'?'cub':'scout','sm')} ${esc(uS)||'ยังไม่มีกอง'}</span><span>${ic('flag','sm')} ${esc(me.patrol)||'รอครูจัดหมู่'}</span><span>${ic('leader','sm')} ${esc(me.role)}</span><button class="shchb" onclick="sgo('skin')">${ic('palette','sm')} แต่งห้อง</button></div>${(me.pleads||[]).length?`<p class="shpl">ผู้กำกับประจำหมู่: ${me.pleads.map(esc).join(', ')}</p>`:''}</div>
    <button class="shst" onclick="sgo('board')" aria-label="ดาวสะสม ${j.stars} ดวง">${ic('star')}<b>${j.stars}</b><small>ดาวสะสม</small></button></div>
   ${rkCard(RKME,1)}
   <h3 class="sth">${ic('target','sm')} วันนี้ทำอะไรดี?</h3><div class="todo">
@@ -160,14 +161,14 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
    ${tile('good','heart','',GS[0],GS[1],GS[2])}
    ${tile('quiz','quiz',td.quiz||0,'แบบทดสอบที่ยังไม่ผ่าน',td.quiz?'ผ่านแล้วได้ดาว':'ผ่านครบทุกชุด',!td.quiz)}
    ${tile('reg','ac',td.reg||0,'กิจกรรมเปิดรับสมัคร',td.reg?'กดดูแล้วสมัครได้เลย':'ยังไม่มีกิจกรรมใหม่',!td.reg)}</div>
-  ${newsCard()}<div data-inst></div><div id="spush"></div>
+  ${funStrip()}${newsCard()}<div data-inst></div><div id="spush"></div>
   <div class="g2"><div class="card"><h3>${ic('clock')} เวลาเรียน ภาคเรียน ${esc(c.term)}</h3><div class="attw">${ring(t.pct,t.pct!=null&&t.pct>=pp)}<div>
     ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
    <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>
   <div class="card"><div class="ab"><h3 style="margin:0">${ic('book')} สมุดสะสมเครื่องหมาย</h3><span class="bd gd">ได้แล้ว ${nGot}/${rk.length+bg.length}</span></div>
    <h4 class="bh">เครื่องหมายชั้น · ${TYP(ty,me.sex)}</h4><div class="bbook">${rk.map((n,i)=>bi(n,'r',i,gr)).join('')||'<p class="sub">-</p>'}</div>
    <h4 class="bh">เครื่องหมายวิชาพิเศษ</h4><div class="bbook">${bg.map((n,i)=>bi(n,'b',i,gb)).join('')||'<p class="sub">-</p>'}</div></div>
-  <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`);pushCardR();rkCheckUp()}
+  <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`);pushCardR();rkCheckUp();skSchool(c.skin);funTouch()}
 
 // ---------- รูปโปรไฟล์: เลือกตัวการ์ตูน หรือถ่าย/เลือกรูปของตัวเอง ----------
 let AVN=null;
@@ -203,7 +204,7 @@ function sForm(id){const z=SDATA.mis.list.find(x=>x.id==id),s=z.sub;delete SPH[i
 async function sSend(id){const z=SDATA.mis.list.find(x=>x.id==id),s=z.sub,txt=$('#st_'+id).value.trim(),ph=SPH[id],keep=!!(s&&s.photo&&!ph&&$('#ph_'+id+' img[data-fid]'));
   if(z.photo&&!ph&&!keep)return toast('ภารกิจนี้ต้องแนบรูปด้วยนะ');if(!txt&&!ph&&!keep)return toast('เขียนเล่าหรือแนบรูปก่อนส่งนะ');
   const b=$('#sb_'+id);b.disabled=true;b.textContent='กำลังส่ง…';
-  try{await sq('POST','sub',{mission:id,txt,photo:ph||'',keep:keep?1:0});delete SPH[id];toast('ส่งงานแล้ว! รอครูตรวจนะ');sgo('mis')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('send','sm')} ส่งงาน`}}
+  try{await sq('POST','sub',{mission:id,txt,photo:ph||'',keep:keep?1:0});delete SPH[id];yay(0,'ok');toast('ส่งงานแล้ว! รอครูตรวจนะ');sgo('mis')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('send','sm')} ส่งงาน`}}
 
 // ---------- บันทึกความดี (วันละ 1 ครั้ง) ----------
 async function sGood(){const j=SDATA.good=await sq('GET','goods'),td=j.list.find(g=>g.d==j.today),pass=j.list.filter(g=>g.st=='pass').length;
@@ -219,7 +220,7 @@ function gForm(d,g){const k='g'+d.replace(/\D/g,'');delete SPH[k];return `<div c
   <button class="btn big w100" id="gb_${k}" onclick="gSend('${d}')">${ic('heart','sm')} บันทึกความดี</button></div>`}
 async function gSend(d){const k='g'+d.replace(/\D/g,''),g=SDATA.good.list.find(x=>x.d==d),txt=$('#gt_'+k).value.trim(),ph=SPH[k],keep=!!(g&&g.photo&&!ph&&$('#ph_'+k+' img[data-fid]'));
   if(txt.length<3)return toast('เล่าความดีที่ทำสักหน่อยนะ');const b=$('#gb_'+k);b.disabled=true;b.textContent='กำลังบันทึก…';
-  try{await sq('POST','good',{d,txt,photo:ph||'',keep:keep?1:0});delete SPH[k];toast('บันทึกความดีแล้ว รอครูรับรองนะ');sgo('good')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('heart','sm')} บันทึกความดี`}}
+  try{await sq('POST','good',{d,txt,photo:ph||'',keep:keep?1:0});delete SPH[k];yay(0,'ok');toast('บันทึกความดีแล้ว รอครูรับรองนะ');sgo('good')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('heart','sm')} บันทึกความดี`}}
 
 // ---------- แบบทดสอบ ----------
 async function sQuiz(){const j=await sq('GET','quizzes');
@@ -238,7 +239,7 @@ async function sSubmitQ(){if(SQA.some(x=>x==null))return toast('ตอบให�
   M(`<div class="card qres ${r.pass?'pass':''}">${art(r.pass?'saw':'squiz',r.pass?PC.aw:PC.quiz,r.pass?'เก่งมาก!':'สู้ ๆ นะ!')}<h2>${esc(SQZ.title)}</h2><div class="qsc"><b>${r.score}</b>/${r.total}<small>${r.pct}%</small></div>
    <p class="${r.pass?'okt':'badt'}">${r.pass?`${ic('ok','sm')} ผ่านเกณฑ์ ${SQZ.pass}%`:`ยังไม่ถึงเกณฑ์ ${SQZ.pass}% ลองอีกครั้งนะ`}</p>${r.got?`<p class="gotst">${ic('star')} ได้รับ ${r.got} ดาว!</p>`:''}
    <p class="mu-t">คะแนนสูงสุดของเรา ${r.best}/${r.total}</p>${r.wrong.length?`<p>ข้อที่ยังตอบไม่ถูก: <b>${r.wrong.map(i=>i+1).join(', ')}</b></p>`:`<p class="okt">ถูกทุกข้อ!</p>`}
-   <div class="rva" style="justify-content:center"><button class="btn big" onclick="sTake('${SQZ.id}')">ทำอีกครั้ง</button><button class="btn big ghost" onclick="sgo('quiz')">กลับ</button></div></div>`);scrollTo(0,0)}
+   <div class="rva" style="justify-content:center"><button class="btn big" onclick="sTake('${SQZ.id}')">ทำอีกครั้ง</button><button class="btn big ghost" onclick="sgo('quiz')">กลับ</button></div></div>`);scrollTo(0,0);if(r.pass)yay(!!r.got,r.got?'star':'win');else snd('pop')}
 
 // ---------- สมัครกิจกรรม/ค่าย ----------
 // เตรียมตัวไปค่าย: รายการที่ครูให้ดู · นักเรียนติ๊กของตัวเองได้ (จำในเครื่อง) · สถานะที่ครูบันทึก (ใบขออนุญาต ค่าใช้จ่าย)
@@ -257,7 +258,7 @@ async function sReg(){const[j,cps]=await Promise.all([sq('GET','acts'),sq('GET',
      <div class="srx">${m?(m.st=='ok'?`<span class="bd ok big">${ic('party','sm')} ครูยืนยันแล้ว</span>`:`<span class="bd wn big">รอครูยืนยัน</span><button class="btn sm ghost red" onclick="sCancel('${a.id}')">ยกเลิกการสมัคร</button>`)
        :a.open&&!full?`<button class="btn w100" onclick="sApply(this,'${a.id}')">${ic('plus','sm')} สมัครเข้าร่วม</button>`:`<span class="bd mu big">${full?'ที่นั่งเต็มแล้ว':'ปิดรับสมัครแล้ว'}</span>`}</div></div>`}).join('')}</div>`
    :`<div class="card empty">${art('sreg',PC.reg,'ยังไม่เปิดรับ')}<p class="sub">ตอนนี้ยังไม่มีกิจกรรมที่เปิดรับสมัคร</p></div>`))}
-async function sApply(b,id){b.disabled=true;try{await sq('POST','reg',{act:id});toast('สมัครแล้ว! รอครูยืนยันนะ');sgo('reg')}catch(e){toast(e.message);b.disabled=false}}
+async function sApply(b,id){b.disabled=true;try{await sq('POST','reg',{act:id});yay(0,'ok');toast('สมัครแล้ว! รอครูยืนยันนะ');sgo('reg')}catch(e){toast(e.message);b.disabled=false}}
 async function sCancel(id){if(!confirm('ยกเลิกการสมัครกิจกรรมนี้?'))return;try{await sq('DELETE','reg/'+encodeURIComponent(id));toast('ยกเลิกการสมัครแล้ว');sgo('reg')}catch(e){toast(e.message)}}
 
 // ---------- กระดานดาว ----------
