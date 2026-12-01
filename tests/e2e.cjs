@@ -94,7 +94,7 @@ async function run(){
   await s.click('.bnav button:has-text("กิจกรรม")');await s.waitForSelector('.sra');await s.click('.sra:has-text("เข้าค่าย") button:has-text("สมัคร")');await s.waitForSelector('.sra:has-text("เข้าค่าย") .bd:has-text("รอครูยืนยัน")');
   await s.click('.sra:has-text("วันพ่อ") button:has-text("สมัคร")');await s.waitForSelector('.sra:has-text("วันพ่อ") .bd:has-text("รอครูยืนยัน")');await s.click('.sra:has-text("วันพ่อ") button:has-text("ยกเลิก")');await s.waitForSelector('.sra:has-text("วันพ่อ") button:has-text("สมัครเข้าร่วม")');
   await shot(s,'m09_reg');log('สมัคร/ยกเลิกกิจกรรมได้');
-  await s.click('.bnav button:has-text("ดาว")');await s.waitForSelector('.pb');assert(await s.isVisible('.pb.me'));const bt=await s.textContent('.card:has(.pb)');assert(!bt.includes('ภูมิ')&&!bt.includes('ใบเตย'),'กระดานดาวต้องไม่มีชื่อรายคน');
+  await s.click('.bnav button:has-text("ดาว")');await s.waitForSelector('.rkbd');await s.click('.sbseg button:has-text("ดาวรายหมู่")');await s.waitForSelector('.pb');assert(await s.isVisible('.pb.me'));const bt=await s.textContent('.card:has(.pb)');assert(!bt.includes('ภูมิ')&&!bt.includes('ใบเตย'),'กระดานดาวต้องไม่มีชื่อรายคน');
   await shot(s,'m10_board');log('กระดานดาว: ยอดรวมรายหมู่ ไม่มีชื่อรายคน');
 
   // ---------- ความปลอดภัยของ API ฝั่งนักเรียน ----------
@@ -154,7 +154,7 @@ async function run(){
   await t.click('.tabs button:has-text("แบบทดสอบ")');await t.waitForSelector('.msc:has-text("ลูกเสือสำรอง") .tg');
   const c1=await t.isChecked('.msc:has-text("ลูกเสือสำรอง") .tg input');if(c1){await t.click('.msc:has-text("ลูกเสือสำรอง") .tg span');await t.waitForSelector('.toast:has-text("ปิด")')}
   const qz=srv.db._db.prepare("SELECT * FROM quizzes WHERE id='sample-c1'").get();assert.equal(qz.sample,0);assert.equal(JSON.parse(qz.qs).length,6);assert.equal(JSON.parse(qz.qs)[5].a,1);log('แก้ไขชุดข้อสอบตัวอย่าง (ป้าย “ตัวอย่าง” หายเมื่อครูบันทึก)');
-  await t.click('.tabs button:has-text("กระดานดาว")');await t.waitForSelector('.pb');await shot(t,'d07_board');
+  await t.click('.tabs button:has-text("บอร์ดยศ")');await t.waitForSelector('.rkbd');await t.click('.sbseg button:has-text("ดาวรายหมู่")');await t.waitForSelector('.pb');await shot(t,'d07_board');
   await t.click('#nav button:has-text("กิจกรรม/ค่าย")');await t.click('.acc:has-text("เข้าค่าย") button:has-text("แก้ไข")');await t.waitForSelector('#rgOn:checked');await t.locator('#rgB').scrollIntoViewIfNeeded();await t.screenshot({path:path.join(SHOTS,'d08_act_reg.png')});log('ฟอร์มกิจกรรม: เปิดรับสมัคร (วันปิดรับ กอง จำนวนรับ)');
   await t.click('#nav button:has-text("ทะเบียนลูกเสือ")');await t.selectOption('#us','u4');await t.waitForSelector('button:has-text("รีเซ็ต PIN")');await t.click('tr:has-text("ภูมิ") button:has-text("รีเซ็ต PIN")');await t.waitForSelector('.toast:has-text("รีเซ็ต PIN แล้ว")');
   assert.equal(srv.db._db.prepare("SELECT COUNT(*) n FROM st_auth WHERE mid='m1'").get().n,0);log('ครูรีเซ็ต PIN ที่ทะเบียนลูกเสือได้');
@@ -172,7 +172,7 @@ async function run(){
 
   // ---------- จอคอม: นักเรียน · มือถือ: ครู ----------
   const sd=await ctx(false);await sd.goto(U+'/');await sd.click('.stbtn');await sd.fill('#sc','2001');await sd.click('text=ถัดไป');await sd.fill('#sp','5927');await sd.waitForSelector('.shero');await sd.waitForTimeout(300);await shot(sd,'d09_student_home');
-  await sd.click('#nav button:has-text("กระดานดาว")');await sd.waitForSelector('.pb');await shot(sd,'d10_student_board');
+  await sd.click('#nav button:has-text("กระดานดาว")');await sd.waitForSelector('.rkbd');await sd.click('.sbseg button:has-text("ดาวรายหมู่")');await sd.waitForSelector('.pb');await shot(sd,'d10_student_board');
   const tm=await ctx(true);await tm.goto(U+'/');await tm.click('.tbox summary');await tm.fill('#pw','123456');await tm.click('text=เข้าใช้งาน (ครู)');await tm.waitForSelector('.hero2');await tm.evaluate(()=>go('tw'));await tm.waitForSelector('.tabs');
   await sd.evaluate(()=>sgo('mis'));await sd.waitForSelector('.smc');
   await api('st/sub',{m:'POST',h:H2,b:{mission:(await api('tw/all')).j.ms.find(x=>!x.photo).id,txt:'ช่วยแม่ล้างจานหลังอาหารเย็น และเก็บโต๊ะให้เรียบร้อย'}});

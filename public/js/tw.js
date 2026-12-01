@@ -1,6 +1,6 @@
 // งานนักเรียน (ฝั่งครู): ตรวจงาน · ภารกิจ · แบบทดสอบ · ใบสมัครกิจกรรม · กระดานดาว — ข้อมูลจาก /api/tw/*
 let TW=null,TWT='rv',TWK='',TWU='',ME=null,QE=null,TWO={};
-const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['au','clock','ภารกิจอัตโนมัติ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','star','กระดานดาว']];
+const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['au','clock','ภารกิจอัตโนมัติ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','leader','บอร์ดยศ / ดาว']];
 const PCL=['#4D7CFE','#FF6B8B','#22C3A6','#FF8A3D','#8B5CF6','#2FBF6A','#FFB020','#0EA5E9'];
 const SST={wait:['รอตรวจ','wn'],pass:['ผ่าน','ok'],back:['ส่งกลับแก้ไข','bad']};
 const stPill=s=>{const x=SST[s]||['-','mu'];return `<span class="bd ${x[1]}">${x[0]}</span>`};
@@ -21,7 +21,7 @@ function twR(){const c={rv:D.pend.s+D.pend.g,rg:D.pend.r,nw:D.pend.n};
   $('#twb').innerHTML=`<div class="tabs" role="tablist">${TWTAB.map(([k,i,t])=>`<button role="tab" class="${k==TWT?'on':''}" onclick="TWT='${k}';ME=QE=AUE=null;twR()">${ic(i,'sm')}<span>${t}</span>${c[k]?`<em class="nb">${c[k]}</em>`:''}</button>`).join('')}</div><div id="twc"></div>`;
   ({rv:twRv,nw:twNw,ms:twMs,au:twAu,qz:twQz,rg:twRg,bd:twBd})[TWT]();imgs()}
 const msOf=id=>TW.ms.find(x=>x.id==id);
-const who1=m=>{const u=uOf(m.unit);return `<b>${esc(m.name)}</b> <small class="mu-t">${esc(u?u.name:'ไม่มีกอง')}${m.patrol?' · '+esc(m.patrol):''}</small>`};
+const who1=m=>{const u=uOf(m.unit);return `<b>${esc(m.name)}</b> ${rkIcon((D.stars||{})[m.id]||0,rkMul(D.cfg),'rks')} <small class="mu-t">${esc(u?u.name:'ไม่มีกอง')}${m.patrol?' · '+esc(m.patrol):''}</small>`};
 const unitTxt=L=>!L||!L.length?'ทุกกอง':L.map(id=>(uOf(id)||{}).name||'(ลบแล้ว)').join(', ');
 
 // ---------- ตรวจงาน ----------
@@ -116,8 +116,12 @@ async function rgDo(ids,ok,was){if(!ok&&!confirm(was?'ยกเลิกกา�
     ids.forEach(id=>{const r=TW.rg.find(x=>x.id==id);if(!r)return;if(ok)r.st='ok';else TW.rg=TW.rg.filter(x=>x.id!=id)});toast(ok?`ยืนยันแล้ว ${ids.length} คน · ชื่อเข้ารายชื่อผู้เข้าร่วมแล้ว`:'เรียบร้อย');twSync();twR()}catch(e){toast(e.message)}}
 
 // ---------- กระดานดาว (ยอดรวมรายหมู่) ----------
-function twBd(){const S=Object.fromEntries(TW.st.map(x=>[x.mid,+x.t||0]));
-  $('#twc').innerHTML=`<p class="note" style="margin:0 0 14px">กระดานดาวแสดงยอดรวมของแต่ละหมู่ (นักเรียนเห็นเฉพาะกองของตัวเอง ไม่จัดอันดับรายคน) · ดาวรายคนดูได้ที่ ทะเบียนลูกเสือ</p><div class="g2">${units().map(u=>{const g={};mbOf(u.id).forEach(m=>{const k=m.patrol||'ยังไม่มีหมู่';g[k]=g[k]||{n:0,t:0};g[k].n++;g[k].t+=S[m.id]||0});
+let TBV='rk';
+function twBd(){const S=Object.fromEntries(TW.st.map(x=>[x.mid,+x.t||0])),mu=rkMul(D.cfg);D.stars={...(D.stars||{}),...S};
+  const seg=`<div class="seg sbseg">${[['rk','บอร์ดระดับยศ'],['pt','ดาวรายหมู่']].map(([k,t])=>`<button class="${TBV==k?'on':''}" onclick="TBV='${k}';twBd()">${t}</button>`).join('')}</div>`;
+  if(TBV=='rk')return $('#twc').innerHTML=seg+`<p class="note" style="margin:0 0 14px">ยศมาจากดาวสะสมทั้งหมดของนักเรียน (ยศไม่มีวันลด) · นักเรียนเห็นบอร์ดของกองตัวเอง แต่ไม่เห็นจำนวนดาวของเพื่อน · ปรับความเร็วการเลื่อนยศได้ที่ ตั้งค่า</p>
+    ${units().map(u=>`<div class="card"><div class="ab"><h3 style="margin:0">${TYI[u.ty]||''} ${esc(u.name)}</h3><span class="bd gd">${mbOf(u.id).length} คน</span></div>${rkBoard(mbOf(u.id).map(m=>({id:m.id,name:m.name,sex:m.sex,p:m.patrol||'',t:S[m.id]||0,av:''})),mu,{stars:1})}</div>`).join('')||noUnit()}${rkLegend(mu)}`;
+  $('#twc').innerHTML=seg+`<p class="note" style="margin:0 0 14px">กระดานดาวแสดงยอดรวมของแต่ละหมู่ · ดาวรายคนดูได้ที่ ทะเบียนลูกเสือ</p><div class="g2">${units().map(u=>{const g={};mbOf(u.id).forEach(m=>{const k=m.patrol||'ยังไม่มีหมู่';g[k]=g[k]||{n:0,t:0};g[k].n++;g[k].t+=S[m.id]||0});
     return `<div class="card">${pBoard(u.name,Object.entries(g).map(([p,v])=>({p,...v})))}</div>`}).join('')||noUnit()}</div>`}
 // แถบดาวรายหมู่ (ใช้ร่วมกับฝั่งนักเรียน)
 function pBoard(title,L,mine){L=[...L].sort((a,b)=>b.t-a.t||byTh(a.p,b.p));const mx=Math.max(1,...L.map(x=>x.t)),tot=L.reduce((a,x)=>a+x.t,0);

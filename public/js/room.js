@@ -1,5 +1,5 @@
 // ห้องลูกเสือ (นักเรียน): เข้าระบบด้วยรหัสนักเรียน + PIN · หน้าของฉัน ภารกิจ บันทึกความดี แบบทดสอบ สมัครกิจกรรม กระดานดาว
-let SNEWS={items:[],count:{},total:0},STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
+let RKME=null,SNEWS={items:[],count:{},total:0},STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
 const STH=()=>({'Content-Type':'application/json','x-st-token':STK});
 const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว'],['know','book','ความรู้','ความรู้ลูกเสือ']];
 async function sq(m,p,b){let r;try{r=await fetch('/api/st/'+p,{method:m,headers:STH(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง')}
@@ -130,7 +130,7 @@ function newsCard(){const L=SNEWS.items||[];if(!L.length)return '<div id="snews"
 function sgo(v,arg,have){SV=v;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
   sNav();
   const me=SME.me;$('#tt').textContent=SNAV.find(n=>n[0]==v)[3];$('#bs').textContent=SME.cfg.school||DEFCFG().school;
-  $('#fm').innerHTML=`<span class="fmav">${avHTML(SME.av,me.sex)}<span><b>${esc(me.name)}</b><br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}</span></span>`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
+  $('#fm').innerHTML=`<span class="fmav">${avHTML(SME.av,me.sex)}<span><b>${esc(me.name)}</b> ${rkIcon(rkOf(SME.stars,rkMul(SME.cfg)),0,'rks')}<br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}</span></span>`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
   M('<div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div>');scrollTo(0,0);
   ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard,know:sKnow})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
 const sHead=(t,s,sc,k,lb)=>`<div class="phead"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(sc,PC[k],lb)}</div>`;
@@ -142,7 +142,7 @@ const greet=()=>{const h=new Date().getHours();return h<11?'☀️ สวัส�
 const SHDECO=`<svg class="shdeco" viewBox="0 0 400 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="352" cy="26" r="16" fill="#FFD866" opacity=".9"/><path d="M300 52h46a12 12 0 0 0-12-14 16 16 0 0 0-29 4 10 10 0 0 0-5 10z" fill="#fff" opacity=".35"/>
  <path d="M240 160Q300 104 400 118V160Z" fill="#fff" opacity=".12"/><path d="M300 160L336 96 372 160Z" fill="#fff" opacity=".18"/><path d="M336 96L348 160H324Z" fill="#fff" opacity=".12"/>
  <rect x="378" y="70" width="3" height="60" fill="#fff" opacity=".35"/><path d="M381 72h18l-6 8 6 8h-18z" fill="#FF8A3D" opacity=".85"/><path d="M392 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".7"/></svg>`;
-async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.me,t=j.att,c=j.cfg,ty=me.ty=='c'?'c':'s',df=DEFCFG(),pp=c.passPct||80;
+async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.me,t=j.att,c=j.cfg,ty=me.ty=='c'?'c':'s',df=DEFCFG(),pp=c.passPct||80;RKME=rkOf(j.stars,rkMul(c));
   const rk=[...new Set(lines(c.rank??df.rank[ty]).map(l=>{const i=l.indexOf('=');return(i<0?l:l.slice(i+1)).trim()}))],bg=lines(c.badge??df.badge[ty]);
   const got=k=>Object.fromEntries(j.aw.filter(x=>x.kind==k).map(x=>[x.item,x.d])),gr=got('r'),gb=got('b'),nGot=rk.filter(x=>x in gr).length+bg.filter(x=>x in gb).length;
   const bi=(n,k,i,G)=>`<div class="bi ${n in G?'got':'lockd'}"><div class="bw">${BADGE(n,k,i)}${n in G?'':`<span class="bl">${ic('lock')}</span>`}</div><b>${esc(n)}</b><small>${n in G?(G[n]?'ได้เมื่อ '+fmt(G[n]):'ได้แล้ว'):'ยังไม่ได้'}</small></div>`;
@@ -151,9 +151,10 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
   const GS={none:['ยังไม่บันทึก','วันละ 1 ความดี',0],wait:['บันทึกแล้ว','รอครูรับรอง',1],pass:['ครูรับรองแล้ว',`ได้ +${c.goodStars||1} ดาว`,1],back:['ครูขอให้แก้','กดเพื่อแก้ไข',0]}[td.good||'none'];
   M(`<h1 class="sr">หน้าของฉัน</h1><div class="shero">${SHDECO}
    <button class="shav" onclick="avOpen()" aria-label="เปลี่ยนรูปโปรไฟล์">${avHTML(j.av,me.sex)}<span class="shcam">${ic('cam')}</span></button>
-   <div class="shtx"><small>${greet()}</small><h2>สวัสดี ${esc(fname(me.name))}!</h2><p>${esc(me.name)} · รหัส ${esc(me.code)} · ${esc(me.cls)}</p>
+   <div class="shtx"><small>${greet()}</small><h2>สวัสดี ${esc(fname(me.name))}! ${rkIcon(RKME,0,'rkh')}</h2><p>${esc(me.name)} · รหัส ${esc(me.code)} · ${esc(me.cls)}</p>
     <div class="shch"><span>${ic(ty=='c'?'cub':'scout','sm')} ${esc(uS)||'ยังไม่มีกอง'}</span><span>${ic('flag','sm')} ${esc(me.patrol)||'รอครูจัดหมู่'}</span><span>${ic('leader','sm')} ${esc(me.role)}</span></div>${(me.pleads||[]).length?`<p class="shpl">ผู้กำกับประจำหมู่: ${me.pleads.map(esc).join(', ')}</p>`:''}</div>
    <button class="shst" onclick="sgo('board')" aria-label="ดาวสะสม ${j.stars} ดวง">${ic('star')}<b>${j.stars}</b><small>ดาวสะสม</small></button></div>
+  ${rkCard(RKME,1)}
   <h3 class="sth">${ic('target','sm')} วันนี้ทำอะไรดี?</h3><div class="todo">
    ${tile('mis','flag',td.mis||0,td.back?'ภารกิจ (ครูขอให้แก้ '+td.back+')':'ภารกิจรอส่ง',td.mis?(td.soon?'ส่งภายใน '+fmt(td.soon):'ทำแล้วได้ดาว'):'ส่งครบแล้ว เยี่ยม!',!td.mis)}
    ${tile('good','heart','',GS[0],GS[1],GS[2])}
@@ -166,7 +167,7 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
   <div class="card"><div class="ab"><h3 style="margin:0">${ic('book')} สมุดสะสมเครื่องหมาย</h3><span class="bd gd">ได้แล้ว ${nGot}/${rk.length+bg.length}</span></div>
    <h4 class="bh">เครื่องหมายชั้น · ${TYP(ty,me.sex)}</h4><div class="bbook">${rk.map((n,i)=>bi(n,'r',i,gr)).join('')||'<p class="sub">-</p>'}</div>
    <h4 class="bh">เครื่องหมายวิชาพิเศษ</h4><div class="bbook">${bg.map((n,i)=>bi(n,'b',i,gb)).join('')||'<p class="sub">-</p>'}</div></div>
-  <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`);pushCardR()}
+  <p class="c"><button class="btn ghost" onclick="stOut()">${ic('out','sm')} ออกจากห้องลูกเสือ</button></p>`);pushCardR();rkCheckUp()}
 
 // ---------- รูปโปรไฟล์: เลือกตัวการ์ตูน หรือถ่าย/เลือกรูปของตัวเอง ----------
 let AVN=null;
@@ -260,7 +261,9 @@ async function sApply(b,id){b.disabled=true;try{await sq('POST','reg',{act:id});
 async function sCancel(id){if(!confirm('ยกเลิกการสมัครกิจกรรมนี้?'))return;try{await sq('DELETE','reg/'+encodeURIComponent(id));toast('ยกเลิกการสมัครแล้ว');sgo('reg')}catch(e){toast(e.message)}}
 
 // ---------- กระดานดาว ----------
-async function sBoard(){const j=await sq('GET','board');
-  M(sHead('กระดานดาว','ดาวรวมของแต่ละหมู่ในกอง ช่วยกันสะสมนะ!','sboard','board','หมู่ไหนดาวเยอะ?')+
-  `<div class="card mystar">${ic('star')}<div><small>ดาวของฉัน</small><b>${j.mine}</b></div><p class="sub" style="margin:0">ได้ดาวจาก ภารกิจ · บันทึกความดี · แบบทดสอบ</p></div>
-  <div class="card">${j.unit?pBoard(j.unit,j.list.map(x=>({p:x.p||'ยังไม่มีหมู่',n:x.n,t:x.t})),j.patrol):'<p class="sub">ยังไม่ได้อยู่ในกองลูกเสือ แจ้งครูผู้กำกับนะ</p>'}<p class="sub" style="margin:12px 0 0">แสดงเฉพาะยอดรวมของแต่ละหมู่ ไม่แสดงดาวรายคน</p></div>`)}
+let SBV='rk';
+async function sBoard(){const j=await sq('GET','board'),m=rkMul({rankSpeed:j.rankSpeed}),r=rkOf(j.mine,m);
+  M(sHead('กระดานดาว','ยศของเพื่อนในกอง และดาวรวมของแต่ละหมู่','sboard','board','ใครยศสูงสุด?')+rkCard(r)+
+  `<div class="seg sbseg">${[['rk','บอร์ดระดับยศ'],['pt','ดาวรายหมู่']].map(([k,t])=>`<button class="${SBV==k?'on':''}" onclick="SBV='${k}';sBoard()">${t}</button>`).join('')}</div>
+  ${!j.unit?'<div class="card"><p class="sub">ยังไม่ได้อยู่ในกองลูกเสือ แจ้งครูผู้กำกับนะ</p></div>':SBV=='rk'?`<div class="card"><div class="ab"><h3 style="margin:0">${ic('leader')} บอร์ดระดับยศ · ${esc(j.unit)}</h3><span class="bd gd">${j.ranks.length} คน</span></div>${rkBoard(j.ranks,m)}${rkLegend(m)}</div>`
+   :`<div class="card">${pBoard(j.unit,j.list.map(x=>({p:x.p||'ยังไม่มีหมู่',n:x.n,t:x.t})),j.patrol)}<p class="sub" style="margin:12px 0 0">ยอดรวมของแต่ละหมู่ ได้ดาวจาก ภารกิจ · บันทึกความดี · แบบทดสอบ</p></div>`}`)}
