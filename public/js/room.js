@@ -1,7 +1,7 @@
 // ห้องลูกเสือ (นักเรียน): เข้าระบบด้วยรหัสนักเรียน + PIN · หน้าของฉัน ภารกิจ บันทึกความดี แบบทดสอบ สมัครกิจกรรม กระดานดาว
 let RKME=null,SNEWS={items:[],count:{},total:0},STK=LS('sttok'),SME=null,SV='me',SLK=null,SBUSY=0,SQZ=null,SQA=[],SPH={},SDATA={};
 const STH=()=>({'Content-Type':'application/json','x-st-token':STK});
-const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว'],['play','game','เล่น','ลานเล่นลูกเสือ'],['know','book','ความรู้','ความรู้ลูกเสือ'],['skin','palette','แต่งห้อง','แต่งห้องของฉัน',1]];   // ตัวที่ 5 = 1 ไม่แสดงในแถบล่าง (มือถือ)
+const SNAV=[['me','kid','ฉัน','หน้าของฉัน'],['mis','flag','ภารกิจ','ภารกิจลูกเสือ'],['good','heart','ความดี','บันทึกความดี'],['quiz','quiz','ทดสอบ','แบบทดสอบ'],['reg','ac','กิจกรรม','สมัครกิจกรรม'],['board','star','ดาว','กระดานดาว'],['play','game','เล่น','ลานเล่นลูกเสือ'],['know','book','ความรู้','ความรู้ลูกเสือ'],['skin','palette','แต่งห้อง','แต่งห้องของฉัน',1],['adv','map','ผจญภัย','ผจญภัยลูกเสือ',1],['camp','tent','ค่ายหมู่','ค่ายของหมู่',1],['night','fire','ค่ายกลางคืน','ค่ายกลางคืน',2]];   // ตัวที่ 5 = 1 ไม่แสดงในแถบล่าง (มือถือ)
 async function sq(m,p,b){let r;try{r=await fetch('/api/st/'+p,{method:m,headers:STH(),body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง')}
   let j={};try{j=await r.json()}catch(e){}
   if(r.status==401&&j.relogin){stOut(1);throw new Error('กรุณาเข้าระบบใหม่')}
@@ -84,7 +84,7 @@ async function stOut(silent){if(!silent){if(!confirm('ออกจากห้�
 async function stBoot(){MD='student';try{SME=await sq('GET','me')}catch(e){if(!STK)return stLogin(e.message);return errUI(e.message)}
   skSchool(SME.cfg.skin);if(SME.fun&&SME.fun.prefs)skAdopt(SME.fun.prefs);
   await sNews();const g=new URLSearchParams(location.search).get('go');if(g)history.replaceState(null,'',location.pathname);
-  if(g&&NIC[g])sgo(g);else{sgo('me',0,1);if(SNEWS.total)setTimeout(()=>toast(`มีเรื่องใหม่ ${SNEWS.total} รายการ ดูได้ที่ “มีอะไรใหม่” หน้าแรก`),600)}pushSync()}
+  if(g&&(NIC[g]||['adv','camp','night'].includes(g)))sgo(g);else{sgo('me',0,1);if(SNEWS.total)setTimeout(()=>toast(`มีเรื่องใหม่ ${SNEWS.total} รายการ ดูได้ที่ “มีอะไรใหม่” หน้าแรก`),600)}pushSync()}
 // ---------- แจ้งเตือนบนมือถือ (Web Push) ----------
 let SWR=null;
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
@@ -117,7 +117,7 @@ async function pushCardR(){const w=$('#spush');if(!w)return;const st=await pushS
 async function sNews(){try{SNEWS=await sq('GET','news')}catch(e){}sNav()}
 async function sSeen(sec){if(!(SNEWS.count||{})[sec]&&sec!='all')return;try{await sq('POST','seen',{sec})}catch(e){}await sNews()}
 function sNav(){const c=SNEWS.count||{},nb=k=>c[k]?`<em class="nb">${c[k]>9?'9+':c[k]}</em>`:'';
-  $('#nav').innerHTML=SNAV.map(([k,i,s,t])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')"><span>${ic(i)}</span>${t}${nb(k)}</button>`).join('');
+  $('#nav').innerHTML=SNAV.filter(n=>n[4]!==2&&(!['adv','camp'].includes(n[0])||advOn())).map(([k,i,s,t])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')"><span>${ic(i)}</span>${t}${nb(k)}</button>`).join('');
   const icn=(k,i)=>k=='me'&&SME?avHTML(SME.av,SME.me.sex,'ic'):ic(i);
   $('#bnav').innerHTML=SNAV.filter(n=>!n[4]).map(([k,i,s])=>`<button class="${k==SV?'on':''}" onclick="sgo('${k}')" aria-label="${s}${c[k]?' มีของใหม่ '+c[k]:''}">${icn(k,i)}<small>${s}</small>${nb(k)}</button>`).join('');
   const w=$('#snews');if(w)w.outerHTML=newsCard()}
@@ -128,12 +128,12 @@ function newsCard(){const L=SNEWS.items||[];if(!L.length)return '<div id="snews"
   ${L.map(i=>`<button class="sni ${i.ok>0?'ok':i.ok<0?'bad':''}" onclick="sgo('${i.sec}')"><span class="snic">${ic(i.ok>0?'ok':i.ok<0?'warn':NIC[i.sec])}</span><span class="snt"><b>${esc(i.t)}${i.n?` <span class="stg">+${i.n} ${ic('star','sm')}</span>`:''}</b><small>${esc(i.x)}${i.d?' · ปิดรับ '+fmt(i.d):''}</small></span><small class="sna">${ago(i.at)}</small></button>`).join('')}</div>`}
 
 // ---------- โครงหน้านักเรียน ----------
-function sgo(v,arg,have){SV=v;gStop();SKRE=null;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
+function sgo(v,arg,have){SV=v;gStop();ntStop();AG=null;SKRE=null;document.body.classList.remove('lg');document.body.classList.add('stu');menu(0);pfClose();
   sNav();
   const me=SME.me;$('#tt').textContent=SNAV.find(n=>n[0]==v)[3];$('#bs').textContent=SME.cfg.school||DEFCFG().school;
   $('#fm').innerHTML=`<span class="fmav">${avHTML(SME.av,me.sex)}<span><b>${esc(me.name)}</b> ${rkIcon(rkOf(SME.stars,rkMul(SME.cfg)),0,'rks')}<br>${esc(me.unit||'')}${me.patrol?' · '+esc(me.patrol):''}</span></span>`;footBtns([[`${ic('out','sm')} ออกจากระบบ`,()=>stOut()]]);
   M('<div class="card"><p class="sub" style="margin:0">กำลังโหลด…</p></div>');scrollTo(0,0);
-  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard,know:sKnow,play:sPlay,skin:sSkin})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
+  ({me:sMe,mis:sMis,good:sGood,quiz:sQuiz,reg:sReg,board:sBoard,know:sKnow,play:sPlay,skin:sSkin,adv:sAdv,camp:sCamp,night:sNight})[v](arg,have).then(()=>{imgs();if(v=='me'&&!have)sNews();else if(NIC[v])setTimeout(()=>sSeen(v),1500)}).catch(e=>M(`<div class="card empty">${art('sset',PC.set,'อุ๊ย!')}<p class="err">${esc(e.message)}</p><button class="btn" onclick="sgo('${v}')">ลองใหม่</button></div>`))}
 const sHead=(t,s,sc,k,lb)=>`<div class="phead"><div><h1>${t}</h1><p class="sub">${s||''}</p></div>${art(sc,PC[k],lb)}</div>`;
 const fname=n=>String(n||'').replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง)\s*/,'').split(/\s+/)[0];
 
@@ -161,7 +161,7 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
    ${tile('good','heart','',GS[0],GS[1],GS[2])}
    ${tile('quiz','quiz',td.quiz||0,'แบบทดสอบที่ยังไม่ผ่าน',td.quiz?'ผ่านแล้วได้ดาว':'ผ่านครบทุกชุด',!td.quiz)}
    ${tile('reg','ac',td.reg||0,'กิจกรรมเปิดรับสมัคร',td.reg?'กดดูแล้วสมัครได้เลย':'ยังไม่มีกิจกรรมใหม่',!td.reg)}</div>
-  ${funStrip()}${newsCard()}<div data-inst></div><div id="spush"></div>
+  ${funStrip()}${advStrip()}${newsCard()}<div data-inst></div><div id="spush"></div>
   <div class="g2"><div class="card"><h3>${ic('clock')} เวลาเรียน ภาคเรียน ${esc(c.term)}</h3><div class="attw">${ring(t.pct,t.pct!=null&&t.pct>=pp)}<div>
     ${t.n?`<p><b>มาเรียน ${t.p+t.l}</b> จาก ${t.n} คาบ</p><p class="mu-t">สาย ${t.l} · ลา ${t.e} · ขาด ${t.a}</p><p class="${t.pct>=pp?'okt':'badt'}">${t.pct>=pp?`${ic('ok','sm')} ผ่านเกณฑ์ ${pp}% แล้ว`:`${ic('warn','sm')} ยังต่ำกว่าเกณฑ์ ${pp}% มาเรียนให้ครบนะ`}</p>`:'<p class="mu-t">ยังไม่มีการเช็กชื่อในภาคเรียนนี้</p>'}</div></div></div>
    <div class="card"><h3>${ic('star')} ดาวที่ได้ล่าสุด</h3>${j.log.length?`<div class="slog2">${j.log.map(x=>`<div><span class="bd gd">+${x.n} ${ic('star','sm')}</span><span>${esc(x.note)}<small>${fmt(x.d)}</small></span></div>`).join('')}</div>`:`<p class="sub">ยังไม่มีดาว — ลองทำ<a href="#" onclick="sgo('mis');return false">ภารกิจ</a> หรือ<a href="#" onclick="sgo('good');return false">บันทึกความดี</a>ดูนะ</p>`}</div></div>

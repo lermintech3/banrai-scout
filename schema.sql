@@ -56,3 +56,10 @@ CREATE TABLE IF NOT EXISTS autos(id TEXT PRIMARY KEY,title TEXT,body TEXT,units 
 -- ความรู้ลูกเสือ: บทความที่ครูเพิ่มเอง (เนื้อหาหลักอยู่ใน public/js/know.js)
 CREATE TABLE IF NOT EXISTS knows(id TEXT PRIMARY KEY,title TEXT,cat TEXT,lv TEXT,body TEXT,link TEXT,vis INTEGER DEFAULT 1,ord INTEGER DEFAULT 0,who TEXT,upd TEXT);
 CREATE TABLE IF NOT EXISTS camps(id TEXT PRIMARY KEY,title TEXT,d1 TEXT,d2 TEXT,place TEXT,note TEXT,act TEXT,units TEXT,data TEXT,who TEXT,upd TEXT);
+-- ผจญภัยลูกเสือ (lib/adv.js): st_fun.adv = {done:{ฐาน:{st,n,last,first}},inv:{w,r,t},gave:{w,r,t}} (ALTER TABLE st_fun ADD COLUMN adv TEXT)
+-- ค่ายหมู่: id = กอง|หมู่ · pool = ของในกองกลาง {w,r,t} · built = จำนวนสิ่งก่อสร้างที่สร้างแล้ว · pcamp_log kind = give/build/cheer
+CREATE TABLE IF NOT EXISTS pcamp(id TEXT PRIMARY KEY,unit TEXT,patrol TEXT,pool TEXT,built INTEGER DEFAULT 0,upd TEXT);
+CREATE TABLE IF NOT EXISTS pcamp_log(id TEXT PRIMARY KEY,camp TEXT,mid TEXT,kind TEXT,txt TEXT,at TEXT);
+-- ค่ายกลางคืน: นัดของครู + ใครอยู่รอบกองไฟ (at = เวลาล่าสุดที่หน้าเว็บส่งสัญญาณ ms · emo = ท่าทาง)
+CREATE TABLE IF NOT EXISTS nights(id TEXT PRIMARY KEY,title TEXT,d TEXT,t1 TEXT,t2 TEXT,units TEXT,msg TEXT,who TEXT,created TEXT);
+CREATE TABLE IF NOT EXISTS night_here(id TEXT PRIMARY KEY,night TEXT,mid TEXT,at INTEGER,emo INTEGER,emoat INTEGER);

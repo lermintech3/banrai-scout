@@ -1,6 +1,6 @@
 // งานนักเรียน (ฝั่งครู): ตรวจงาน · ภารกิจ · แบบทดสอบ · ใบสมัครกิจกรรม · กระดานดาว — ข้อมูลจาก /api/tw/*
 let TW=null,TWT='rv',TWK='',TWU='',ME=null,QE=null,TWO={};
-const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['au','clock','ภารกิจอัตโนมัติ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','leader','บอร์ดยศ / ดาว']];
+const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['au','clock','ภารกิจอัตโนมัติ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','leader','บอร์ดยศ / ดาว'],['cn','fire','ค่ายหมู่']];
 const PCL=['#4D7CFE','#FF6B8B','#22C3A6','#FF8A3D','#8B5CF6','#2FBF6A','#FFB020','#0EA5E9'];
 const SST={wait:['รอตรวจ','wn'],pass:['ผ่าน','ok'],back:['ส่งกลับแก้ไข','bad']};
 const stPill=s=>{const x=SST[s]||['-','mu'];return `<span class="bd ${x[1]}">${x[0]}</span>`};
@@ -19,7 +19,7 @@ const nwTodo=()=>(TW.nw||[]).map(x=>D.mb.find(m=>m.id==x.mid)).filter(m=>m&&(!m.
 function twSync(){D.pend={s:TW.sb.filter(x=>x.st=='wait').length,g:TW.gd.filter(x=>x.st=='wait').length,r:TW.rg.filter(x=>x.st=='wait').length,n:nwTodo().length};D.stars=Object.fromEntries(TW.st.map(x=>[x.mid,x.t]));navR()}
 function twR(){const c={rv:D.pend.s+D.pend.g,rg:D.pend.r,nw:D.pend.n};
   $('#twb').innerHTML=`<div class="tabs" role="tablist">${TWTAB.map(([k,i,t])=>`<button role="tab" class="${k==TWT?'on':''}" onclick="TWT='${k}';ME=QE=AUE=null;twR()">${ic(i,'sm')}<span>${t}</span>${c[k]?`<em class="nb">${c[k]}</em>`:''}</button>`).join('')}</div><div id="twc"></div>`;
-  ({rv:twRv,nw:twNw,ms:twMs,au:twAu,qz:twQz,rg:twRg,bd:twBd})[TWT]();imgs()}
+  ({rv:twRv,nw:twNw,ms:twMs,au:twAu,qz:twQz,rg:twRg,bd:twBd,cn:twCn})[TWT]();imgs()}
 const msOf=id=>TW.ms.find(x=>x.id==id);
 const who1=m=>{const u=uOf(m.unit);return `<b>${esc(m.name)}</b> ${rkIcon((D.stars||{})[m.id]||0,rkMul(D.cfg),'rks')} <small class="mu-t">${esc(u?u.name:'ไม่มีกอง')}${m.patrol?' · '+esc(m.patrol):''}</small>`};
 const unitTxt=L=>!L||!L.length?'ทุกกอง':L.map(id=>(uOf(id)||{}).name||'(ลบแล้ว)').join(', ');
