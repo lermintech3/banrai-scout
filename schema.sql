@@ -32,11 +32,11 @@ CREATE INDEX IF NOT EXISTS ix_star_mid ON stars(mid);
 -- ภารกิจลูกเสือ: units = JSON รหัสกองที่ทำได้ ([] = ทุกกอง) · photo = 1 ต้องแนบรูป
 CREATE TABLE IF NOT EXISTS missions(id TEXT PRIMARY KEY,title TEXT,body TEXT,units TEXT,stars INTEGER DEFAULT 1,due TEXT,photo INTEGER DEFAULT 0,active INTEGER DEFAULT 1,who TEXT,created TEXT,auto TEXT);
 -- งานที่นักเรียนส่ง: st = wait รอตรวจ / pass ผ่าน / back ส่งกลับแก้ไข · photo = fileId ใน Google Drive
-CREATE TABLE IF NOT EXISTS subs(id TEXT PRIMARY KEY,mission TEXT,mid TEXT,txt TEXT,photo TEXT,st TEXT,cmt TEXT,rv TEXT,at TEXT,rat TEXT);
+CREATE TABLE IF NOT EXISTS subs(id TEXT PRIMARY KEY,mission TEXT,mid TEXT,txt TEXT,photo TEXT,st TEXT,cmt TEXT,rv TEXT,at TEXT,rat TEXT,files TEXT);   -- files = ไฟล์แนบ [{id,n,m,s}]
 CREATE INDEX IF NOT EXISTS ix_sub_m ON subs(mission);
 CREATE INDEX IF NOT EXISTS ix_sub_mid ON subs(mid);
 -- บันทึกความดี (วันละ 1 ครั้ง: id = รหัสลูกเสือ|วันที่)
-CREATE TABLE IF NOT EXISTS goods(id TEXT PRIMARY KEY,mid TEXT,d TEXT,txt TEXT,photo TEXT,st TEXT,cmt TEXT,rv TEXT,at TEXT,rat TEXT);
+CREATE TABLE IF NOT EXISTS goods(id TEXT PRIMARY KEY,mid TEXT,d TEXT,txt TEXT,photo TEXT,st TEXT,cmt TEXT,rv TEXT,at TEXT,rat TEXT,files TEXT);
 CREATE INDEX IF NOT EXISTS ix_gd_mid ON goods(mid);
 -- แบบทดสอบ: ty = c สำรอง / s สามัญ / ว่าง = ทุกประเภท · qs = JSON [{q,c:[4 ตัวเลือก],a:ข้อที่ถูก 0-3}] · pass = เกณฑ์ร้อยละ
 CREATE TABLE IF NOT EXISTS quizzes(id TEXT PRIMARY KEY,title TEXT,ty TEXT,qs TEXT,pass INTEGER DEFAULT 60,stars INTEGER DEFAULT 1,active INTEGER DEFAULT 0,sample INTEGER DEFAULT 0,who TEXT,created TEXT,opened TEXT);

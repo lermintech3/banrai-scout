@@ -195,16 +195,16 @@ async function sMis(){const j=SDATA.mis=await sq('GET','missions'),td=j.today,or
     return `<div class="card smc s-${z.s}" id="sm_${z.id}"><div class="ab"><h3 style="margin:0">${ic('flag')} ${esc(z.title)}</h3><span class="bd ${st[1]}">${st[0]}</span></div>
      ${z.body?`<p class="smb">${esc(z.body)}</p>`:''}<div class="smi">${z.auto?`<span class="bd au">${z.auto=='y'?'📅 วันสำคัญ':'🔁 ประจำสัปดาห์'}</span>`:''}<span class="stg">${ic('star','sm')} ${z.stars} ดาว</span>${z.due?`<span class="${od&&z.s!='pass'?'od':''}">${ic('cal','sm')} ส่ง ${fmt(z.due)}${z.s=='pass'?'':' · '+dLeft(z.due,td)}</span>`:''}${z.photo?`<span>${ic('cam','sm')} แนบรูป</span>`:''}</div>
      ${z.sub&&z.sub.cmt&&z.s!='wait'?`<p class="note ${z.s=='back'?'warn':''}">${ic('leader','sm')} ครู: ${esc(z.sub.cmt)}</p>`:''}
-     ${z.sub?`<div class="mysub">${z.sub.photo?`<img data-fid="${esc(z.sub.photo)}" alt="รูปที่ส่ง" onclick="zoom(this)">`:''}<div><small class="mu-t">งานที่ส่ง · ${esc(z.sub.at)}</small><p>${esc(z.sub.txt)||'<span class="mu-t">(ไม่มีข้อความ)</span>'}</p></div></div>`:''}
+     ${z.sub?`<div class="mysub">${z.sub.photo?`<img data-fid="${esc(z.sub.photo)}" alt="รูปที่ส่ง" onclick="zoom(this)">`:''}<div><small class="mu-t">งานที่ส่ง · ${esc(z.sub.at)}</small><p>${esc(z.sub.txt)||'<span class="mu-t">(ไม่มีข้อความ)</span>'}</p>${flChips(z.sub.files)}</div></div>`:''}
      ${can?`<div id="sf_${z.id}"><button class="btn w100" onclick="sForm('${z.id}')">${ic('send','sm')} ${z.sub?'แก้ไขแล้วส่งใหม่':'ส่งงาน'}</button></div>`:z.s=='none'&&od?'<p class="sub" style="margin:8px 0 0">หมดเวลาส่งแล้ว</p>':''}</div>`}).join('')
    :`<div class="card empty">${art('smis',PC.mis,'ยังไม่มีภารกิจ')}<p class="sub">ตอนนี้ยังไม่มีภารกิจ รอครูผู้กำกับมอบหมายนะ</p></div>`))}
 function sForm(id){const z=SDATA.mis.list.find(x=>x.id==id),s=z.sub;delete SPH[id];
-  $('#sf_'+id).innerHTML=`<div class="sform"><label class="row1">เล่าสิ่งที่ทำ${z.photo?'':' (หรือแนบรูป)'}<textarea id="st_${id}" rows="3" placeholder="เช่น วันนี้ฉันผูกเงื่อนพิรอดได้แล้ว">${esc(s?s.txt:'')}</textarea></label>${phBox(id,s&&s.photo,z.photo)}
+  $('#sf_'+id).innerHTML=`<div class="sform"><label class="row1">เล่าสิ่งที่ทำ${z.photo?'':' (หรือแนบรูป/ไฟล์)'}<textarea id="st_${id}" rows="3" placeholder="เช่น วันนี้ฉันผูกเงื่อนพิรอดได้แล้ว">${esc(s?s.txt:'')}</textarea></label>${phBox(id,s&&s.photo,z.photo)}${flBox(id,s&&s.files,SDATA.mis.att)}
    <div class="rva"><button class="btn big" id="sb_${id}" onclick="sSend('${id}')">${ic('send','sm')} ส่งงาน</button><button class="btn big ghost" onclick="sMis()">ยกเลิก</button></div></div>`;imgs($('#sf_'+id))}
 async function sSend(id){const z=SDATA.mis.list.find(x=>x.id==id),s=z.sub,txt=$('#st_'+id).value.trim(),ph=SPH[id],keep=!!(s&&s.photo&&!ph&&$('#ph_'+id+' img[data-fid]'));
-  if(z.photo&&!ph&&!keep)return toast('ภารกิจนี้ต้องแนบรูปด้วยนะ');if(!txt&&!ph&&!keep)return toast('เขียนเล่าหรือแนบรูปก่อนส่งนะ');
-  const b=$('#sb_'+id);b.disabled=true;b.textContent='กำลังส่ง…';
-  try{await sq('POST','sub',{mission:id,txt,photo:ph||'',keep:keep?1:0});delete SPH[id];yay(0,'ok');toast('ส่งงานแล้ว! รอครูตรวจนะ');sgo('mis')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('send','sm')} ส่งงาน`}}
+  const fl=flOut(id);if(z.photo&&!ph&&!keep)return toast('ภารกิจนี้ต้องแนบรูปด้วยนะ');if(!txt&&!ph&&!keep&&!fl.length)return toast('เขียนเล่า แนบรูป หรือแนบไฟล์ก่อนส่งนะ');
+  const b=$('#sb_'+id);b.disabled=true;b.textContent=fl.some(f=>f.data)?'กำลังส่งไฟล์…':'กำลังส่ง…';
+  try{await sq('POST','sub',{mission:id,txt,photo:ph||'',keep:keep?1:0,files:fl});delete SPH[id];yay(0,'ok');toast('ส่งงานแล้ว! รอครูตรวจนะ');sgo('mis')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('send','sm')} ส่งงาน`}}
 
 // ---------- บันทึกความดี (วันละ 1 ครั้ง) ----------
 async function sGood(){const j=SDATA.good=await sq('GET','goods'),td=j.list.find(g=>g.d==j.today),pass=j.list.filter(g=>g.st=='pass').length;
@@ -215,12 +215,12 @@ async function sGood(){const j=SDATA.good=await sq('GET','goods'),td=j.list.find
    :gForm(j.today,td)}</div>
   ${j.list.filter(g=>g.st=='back'&&g.d!=j.today).map(g=>`<div class="card">${gItem(g)}<div id="gf_${g.d}"><button class="btn w100" onclick="$('#gf_${g.d}').innerHTML=gForm('${g.d}',SDATA.good.list.find(x=>x.d=='${g.d}'));imgs()">${ic('edit','sm')} แก้ไขแล้วส่งใหม่</button></div></div>`).join('')}
   <div class="card"><div class="ab"><h3 style="margin:0">${ic('hist')} ความดีที่ผ่านมา</h3><span class="bd ok">ครูรับรองแล้ว ${pass} ครั้ง</span></div>${j.list.filter(g=>g.d!=j.today).length?`<div class="glist">${j.list.filter(g=>g.d!=j.today).map(g=>gItem(g,1)).join('')}</div>`:'<p class="sub">ยังไม่มี — เริ่มบันทึกวันนี้เลย!</p>'}</div>`);SDATA.gedit=0}
-const gItem=(g,sm)=>`<div class="gi ${sm?'sm':''}">${g.photo?`<img data-fid="${esc(g.photo)}" alt="" onclick="zoom(this)">`:`<span class="nop">${ic('heart')}</span>`}<div><div class="ab" style="margin:0"><b>${fmtL(g.d)}</b><span class="bd ${MST[g.st]?MST[g.st][1]:'mu'}">${g.st=='pass'?'ครูรับรองแล้ว':g.st=='back'?'ครูขอให้แก้ไข':'รอครูรับรอง'}</span></div><p>${esc(g.txt)}</p>${g.cmt&&g.st!='wait'?`<p class="note ${g.st=='back'?'warn':''}">${ic('leader','sm')} ครู: ${esc(g.cmt)}</p>`:''}</div></div>`;
-function gForm(d,g){const k='g'+d.replace(/\D/g,'');delete SPH[k];return `<div class="sform"><label class="row1">วันนี้ฉันทำความดีอะไร<textarea id="gt_${k}" rows="3" placeholder="เช่น ช่วยแม่ล้างจาน · เก็บขยะในห้องเรียน · แบ่งขนมให้น้อง">${esc(g?g.txt:'')}</textarea></label>${phBox(k,g&&g.photo,0)}
+const gItem=(g,sm)=>`<div class="gi ${sm?'sm':''}">${g.photo?`<img data-fid="${esc(g.photo)}" alt="" onclick="zoom(this)">`:`<span class="nop">${ic('heart')}</span>`}<div><div class="ab" style="margin:0"><b>${fmtL(g.d)}</b><span class="bd ${MST[g.st]?MST[g.st][1]:'mu'}">${g.st=='pass'?'ครูรับรองแล้ว':g.st=='back'?'ครูขอให้แก้ไข':'รอครูรับรอง'}</span></div><p>${esc(g.txt)}</p>${flChips(g.files)}${g.cmt&&g.st!='wait'?`<p class="note ${g.st=='back'?'warn':''}">${ic('leader','sm')} ครู: ${esc(g.cmt)}</p>`:''}</div></div>`;
+function gForm(d,g){const k='g'+d.replace(/\D/g,'');delete SPH[k];return `<div class="sform"><label class="row1">วันนี้ฉันทำความดีอะไร<textarea id="gt_${k}" rows="3" placeholder="เช่น ช่วยแม่ล้างจาน · เก็บขยะในห้องเรียน · แบ่งขนมให้น้อง">${esc(g?g.txt:'')}</textarea></label>${phBox(k,g&&g.photo,0)}${flBox(k,g&&g.files,SDATA.good.att)}
   <button class="btn big w100" id="gb_${k}" onclick="gSend('${d}')">${ic('heart','sm')} บันทึกความดี</button></div>`}
 async function gSend(d){const k='g'+d.replace(/\D/g,''),g=SDATA.good.list.find(x=>x.d==d),txt=$('#gt_'+k).value.trim(),ph=SPH[k],keep=!!(g&&g.photo&&!ph&&$('#ph_'+k+' img[data-fid]'));
   if(txt.length<3)return toast('เล่าความดีที่ทำสักหน่อยนะ');const b=$('#gb_'+k);b.disabled=true;b.textContent='กำลังบันทึก…';
-  try{await sq('POST','good',{d,txt,photo:ph||'',keep:keep?1:0});delete SPH[k];yay(0,'ok');toast('บันทึกความดีแล้ว รอครูรับรองนะ');sgo('good')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('heart','sm')} บันทึกความดี`}}
+  try{await sq('POST','good',{d,txt,photo:ph||'',keep:keep?1:0,files:flOut(k)});delete SPH[k];yay(0,'ok');toast('บันทึกความดีแล้ว รอครูรับรองนะ');sgo('good')}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('heart','sm')} บันทึกความดี`}}
 
 // ---------- แบบทดสอบ ----------
 async function sQuiz(){const j=await sq('GET','quizzes');

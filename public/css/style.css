@@ -622,3 +622,16 @@ body.pbdrag,body.pbdrag *{cursor:grabbing!important;user-select:none}
 @keyframes rkfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(520px) rotate(540deg);opacity:0}}
 @media print{.rki{display:none!important}}
 .pbi{position:relative}.rki.rkov{position:absolute;right:-6px;bottom:-5px;width:17px;height:17px}.rkov .rkp{display:none}
+/* ---------- ไฟล์แนบงาน (files.js) ---------- */
+.sfl{display:flex;flex-direction:column;gap:8px;margin:10px 0 0}.sfl:empty{display:none}
+.fdrop{margin-top:10px}.fdrop .fdi{font-size:30px;line-height:1}
+.fls{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-width:520px}
+.flc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--soft,#F3F4FF);border:1.5px solid var(--cl,#DCCFFF);color:var(--ink,#2B2F4A);font:inherit;text-align:left;min-width:0}
+.flc .fli{font-size:24px;line-height:1;flex:0 0 auto}.flc .fln{flex:1;min-width:0;display:flex;flex-direction:column}
+.flc .fln b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flc .fln small{color:var(--mu);font-size:12px}
+.flc .x{border:0;width:28px;height:28px;border-radius:50%;background:#FF6B8B;color:#fff;cursor:pointer;flex:0 0 28px}
+.fbt{cursor:pointer;width:100%;transition:transform .1s}.fbt:hover{border-color:var(--ca,var(--acc))}.fbt:active{transform:scale(.98)}
+.fbt .flgo{font-weight:700;font-size:13px;color:var(--ca,var(--acc));white-space:nowrap}.fbt.ld{opacity:.6;pointer-events:none}
+.zm .zau{background:#fff;color:#2B2F4A;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;width:min(420px,100%);cursor:default}.zm .zau audio{width:100%}
+.zm .zmb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.zm .zmb a{color:#fff;text-decoration:none}
+.mysub .fls,.gi .fls{margin:6px 0 2px}

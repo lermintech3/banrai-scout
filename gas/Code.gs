@@ -14,7 +14,12 @@
  *   (ไม่ต้อง Deploy ใหม่ · ถ้าเว็บใช้โดเมนอื่น แก้ค่า SITE ด้านล่าง)
  */
 var SITE = 'https://banrai-scout.pages.dev';
-var MAX_BYTES = 300 * 1024;   // กันไฟล์ใหญ่ผิดปกติ (ระบบย่อรูปให้ไม่เกิน 100 KB ก่อนส่งอยู่แล้ว)
+var MAX_BYTES = 300 * 1024;   // กันไฟล์ใหญ่ผิดปกติ (รูปย่อให้ไม่เกิน 100 KB · ไฟล์แนบไม่เกิน 300 KB ตามที่ผู้ดูแลตั้ง)
+var MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'text/plain', 'text/csv',
+  'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/wav', 'audio/webm', 'audio/amr'];
 
 function doPost(e) {
   try {
@@ -26,9 +31,10 @@ function doPost(e) {
 
     if (p.action === 'save') {
       var bytes = Utilities.base64Decode(String(p.data || ''));
-      if (!bytes.length) return out_({ ok: false, error: 'ไม่มีข้อมูลรูป' });
+      if (!bytes.length) return out_({ ok: false, error: 'ไม่มีข้อมูลไฟล์' });
       if (bytes.length > MAX_BYTES) return out_({ ok: false, error: 'ไฟล์ใหญ่เกินไป' });
-      var mime = /^image\/(jpeg|png|webp)$/.test(p.mime) ? p.mime : 'image/jpeg';
+      // รูป + ไฟล์แนบงาน (เอกสาร/ตาราง/งานนำเสนอ/เสียง) — ระบบตรวจชนิดและขนาดก่อนส่งมาแล้ว
+      var mime = MIMES.indexOf(p.mime) >= 0 ? p.mime : 'application/octet-stream';
       var name = String(p.name || 'photo.jpg').replace(/[^\w.\-]/g, '_').slice(0, 120);
       var file = folder.createFile(Utilities.newBlob(bytes, mime, name));
       return out_({ ok: true, id: file.getId() });
