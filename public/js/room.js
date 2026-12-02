@@ -172,9 +172,10 @@ async function sMe(a,have){const j=have&&SME?SME:SME=await sq('GET','me'),me=j.m
 
 // ---------- รูปโปรไฟล์: เลือกตัวการ์ตูน หรือถ่าย/เลือกรูปของตัวเอง ----------
 let AVN=null;
-function avOpen(){const me=SME.me;AVN=SME.av||'';const v=document.createElement('div');v.id='avm';v.className='mdl';v.onclick=e=>{if(e.target==v)v.remove()};
+function avOpen(){$('#avm')&&$('#avm').remove();const me=SME.me;AVN=SME.av||'';const v=document.createElement('div');v.id='avm';v.className='mdl';v.onclick=e=>{if(e.target==v)v.remove()};
   v.innerHTML=`<div class="card mdc avsh"><div class="ab"><h2 style="margin:0">รูปโปรไฟล์ของฉัน</h2><button class="btn sm ghost" onclick="$('#avm').remove()">${ic('close','sm')} ปิด</button></div>
    <div class="avpv" id="avpv"></div>
+   <button class="chgo" onclick="chOpen()"><span class="avi">${chSVG(chOK(SME.av)?SME.av:chKey(chDef(me.sex)))}</span><span><b>สร้างตัวละครของฉันเอง</b><small>เลือกชุด สีผิว ทรงผม สีผ้าผูกคอ — ใช้เป็นตัวเราในเกมผจญภัย</small></span><span class="chgo-a">›</span></button>
    <label class="drop sm">${ic('cam','lg')}<span><b>ถ่ายรูป / เลือกรูปของฉัน</b><small>ระบบตัดเป็นรูปสี่เหลี่ยมและย่อให้เล็กอัตโนมัติ</small></span><input type="file" accept="image/*" onchange="avPick(this)" hidden></label>
    <p class="row1" style="margin:14px 0 8px">หรือเลือกตัวการ์ตูนลูกเสือ</p>
    <div class="avgrid">${AVORD.map((i,n)=>`<button class="avop" data-k="p${i}" onclick="avSel('p${i}')" aria-label="${i==12?'อีโมจิลูกเสือ':i==13?'อีโมจิเนตรนารี':'ตัวการ์ตูนแบบที่ '+(n+1)}">${avSVG(i)}</button>`).join('')}</div>
@@ -185,6 +186,24 @@ function avSel(k){AVN=k;const me=SME.me;$('#avpv').innerHTML=avHTML(k,me.sex);$$
 async function avPick(inp){const f=inp.files[0];inp.value='';if(!f)return;$('#avpv').innerHTML='<p class="sub">กำลังย่อรูป…</p>';try{avSel(await toAvatar(f))}catch(e){toast(e.message);avSel(SME.av||'')}}
 async function avSave(){const b=$('#avsv');b.disabled=true;b.textContent='กำลังบันทึก…';
   try{const j=await sq('POST','avatar',{av:AVN});SME.av=j.av;$('#avm').remove();toast('เปลี่ยนรูปโปรไฟล์แล้ว!');sgo('me',0,1)}catch(e){toast(e.message);b.disabled=false;b.innerHTML=`${ic('save','sm')} บันทึกรูปโปรไฟล์`}}
+
+// ---------- สร้างตัวละครเอง (เก็บเป็นรหัส c…… ในรูปโปรไฟล์ · วาดด้วย chBody() ใน av.js) ----------
+let CHN=null;
+function chOpen(){const me=SME.me;CHN=chOK(SME.av)?chParse(SME.av):chDef(me.sex);$('#avm')&&$('#avm').remove();
+  const v=document.createElement('div');v.id='avm';v.className='mdl';v.onclick=e=>{if(e.target==v)v.remove()};
+  v.innerHTML=`<div class="card mdc chsh"><div class="ab"><button class="btn sm ghost" onclick="avOpen()">‹ กลับ</button><h2 style="margin:0;flex:1">สร้างตัวละครของฉัน</h2><button class="btn sm ghost" onclick="$('#avm').remove()" aria-label="ปิด">${ic('close','sm')}</button></div>
+   <div class="chst" id="chst"></div><div id="chop"></div>
+   <p class="sub c" style="margin:12px 0 0">เพื่อนในกองจะเห็นตัวการ์ตูนนี้แทนรูปถ่ายจริงของเรา</p>
+   <div class="rva"><button class="btn big" id="avsv" onclick="chSave()">${ic('save','sm')} บันทึกตัวละคร</button><button class="btn big ghost" onclick="chRand()">🎲 สุ่มแบบ</button></div></div>`;
+  document.body.appendChild(v);chDraw()}
+function chDraw(){const o=CHN,k=chKey(o),me=SME.me,nick=String(me.name||'').replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง)\s*/,'').split(/\s+/)[0];
+  $('#chst').innerHTML=`<div class="chst-b" style="--chbg:${CH.bg[o.bg][0]}"><span class="chst-f">${chSVG(k,1)}</span><span class="chst-n">${esc(nick)} · ${CH.g[o.g]}</span><span class="chst-p"><span class="avi">${chSVG(k)}</span><small>รูปโปรไฟล์</small></span></div>`;
+  const sw=(key,lab)=>`<div class="chrow"><p>${lab}</p><div class="chsws">${CH[key].map(([c,n],i)=>`<button class="chsw ${o[key]==i?'on':''}" style="background:${c}" onclick="chSet('${key}',${i})" aria-label="${n}" aria-pressed="${o[key]==i}"></button>`).join('')}</div></div>`;
+  const pl=(key,lab)=>`<div class="chrow"><p>${lab}</p><div class="chpls">${CH[key].map((n,i)=>`<button class="chpl ${o[key]==i?'on':''}" onclick="chSet('${key}',${i})" aria-pressed="${o[key]==i}">${n}</button>`).join('')}</div></div>`;
+  $('#chop').innerHTML=pl('g','ชุด')+sw('sk','สีผิว')+pl('hs','ทรงผม')+sw('hc','สีผม')+sw('sc','สีผ้าผูกคอ')+sw('bg','สีพื้นหลังรูปโปรไฟล์')}
+function chSet(k,i){if(k=='g'){if(i==1&&CHN.hs==0)CHN.hs=1;if(i==0&&CHN.hs==1)CHN.hs=0}CHN[k]=i;chDraw()}
+function chRand(){const r=n=>Math.floor(Math.random()*n);CHK.forEach(k=>CHN[k]=r(CH[k].length));chDraw()}
+async function chSave(){AVN=chKey(CHN);await avSave()}
 
 // ---------- ภารกิจ ----------
 const MST={none:['ยังไม่ส่ง','mu'],wait:['รอครูตรวจ','wn'],pass:['ผ่านแล้ว','ok'],back:['ส่งกลับแก้ไข','bad']};

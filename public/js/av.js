@@ -63,8 +63,8 @@ const avIdx=(av,sex)=>{const m=/^p(\d+)$/.exec(av||'');return m&&+m[1]<AVS.lengt
 const avSex=(sex,cls)=>`<span class="avi ${cls||''}">${avSVG(sex=='ญ'?13:12)}</span>`;
 const avPhoto=av=>/^data:image\/jpeg;base64,/.test(av||'');
 const avSVG=i=>`<svg viewBox="0 0 100 100" aria-hidden="true">${AVS[i]||AVS[0]}</svg>`;
-// av = ค่าที่เก็บ ('' / 'p3' / รูปถ่าย) · sex ใช้เลือกตัวการ์ตูนเริ่มต้น
-const avHTML=(av,sex,cls)=>avPhoto(av)?`<img class="avi ${cls||''}" src="${av}" alt="รูปโปรไฟล์">`:`<span class="avi ${cls||''}">${avSVG(avIdx(av,sex))}</span>`;
+// av = ค่าที่เก็บ ('' / 'p3' / 'c010320' ตัวละครสร้างเอง / รูปถ่าย) · sex ใช้เลือกตัวการ์ตูนเริ่มต้น
+const avHTML=(av,sex,cls)=>avPhoto(av)?`<img class="avi ${cls||''}" src="${av}" alt="รูปโปรไฟล์">`:`<span class="avi ${cls||''}">${chOK(av)?chSVG(av):avSVG(avIdx(av,sex))}</span>`;
 // รูปถ่าย → สี่เหลี่ยมจัตุรัส (ครอปกลางภาพ) 256px · JPEG ≤ 30 KB
 function toAvatar(file,max=30*1024){return new Promise((ok,no)=>{if(file.type&&!/^image\//.test(file.type))return no(new Error('เลือกไฟล์รูปภาพนะ'));
   const u=URL.createObjectURL(file),im=new Image();
@@ -73,3 +73,43 @@ function toAvatar(file,max=30*1024){return new Promise((ok,no)=>{if(file.type&&!
       const d=c.toDataURL('image/jpeg',q);if(d.length<=Math.ceil(max*4/3)+30)return ok(d);if(q>.5)q=Math.round((q-.1)*100)/100;else{px=Math.round(px*.8);q=.8}}
     no(new Error('ย่อรูปไม่สำเร็จ ลองเลือกรูปอื่น'))};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('เปิดไฟล์รูปนี้ไม่ได้ ลองเลือกรูปอื่น'))};im.src=u})}
+
+// ---------- ตัวละครสร้างเอง (ผจญภัยลูกเสือ เฟส 1) ----------
+// av = 'c' + 6 หลัก [เพศ ผิว ทรงผม สีผม ผ้าผูกคอ พื้นหลัง] เช่น c010320 · เก็บใน st_prof ช่องเดียวกับรูปโปรไฟล์
+// ตัวละครวาดตามโครงเดียวกับ person() ใน illus.js (เท้าที่ y=0 สูงราว 58) — ใช้ซ้ำในค่ายหมู่/แผนที่ผจญภัยเฟสถัดไป
+const CH={g:['ลูกเสือ','เนตรนารี'],
+  sk:[['#FFD6B8','ผิวสีอ่อน'],['#F1C29A','ผิวสีกลาง'],['#E0A47E','ผิวสีเข้ม']],
+  hs:['สั้น','ยาว','มวยผม','หางม้า'],
+  hc:[['#3B2B3A','ผมดำ'],['#5A3A2E','ผมน้ำตาลเข้ม'],['#2B2F4A','ผมดำอมน้ำเงิน'],['#7A4A2E','ผมน้ำตาล']],
+  sc:[['#FF6B8B','ชมพู'],['#FFC93C','เหลือง'],['#4D7CFE','น้ำเงิน'],['#22C3A6','เขียวมิ้นต์'],['#8B5CF6','ม่วง'],['#FF8A3D','ส้ม']],
+  bg:[['#C7D2FE','ฟ้าลาเวนเดอร์'],['#FBCFE8','ชมพูอ่อน'],['#BBF7D0','เขียวอ่อน'],['#FDE68A','เหลืองอ่อน'],['#BAE6FD','ฟ้าอ่อน'],['#FED7AA','ส้มอ่อน']]};
+const CHK=['g','sk','hs','hc','sc','bg'];
+const chOK=v=>/^c[01][0-2][0-3][0-3][0-5][0-5]$/.test(v||'');
+const chParse=v=>{if(!chOK(v))v='c000000';const o={};CHK.forEach((k,i)=>o[k]=+v[i+1]);return o};
+const chKey=o=>'c'+CHK.map(k=>o[k]|0).join('');
+// ค่าเริ่มต้นตามเพศ (ยังไม่เคยสร้าง)
+const chDef=sex=>sex=='ญ'?{g:1,sk:0,hs:1,hc:0,sc:1,bg:1}:{g:0,sk:0,hs:0,hc:0,sc:0,bg:0};
+// wave = แขนขวาโบกมือ
+function chBody(o,wave){const K='#2B2F4A',KH='#D9A75F',sk=CH.sk[o.sk][0],hc=CH.hc[o.hc][0],sc=CH.sc[o.sc][0];
+  const arm=(sx,p)=>`<path d="M${sx} -36.5L${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="${KH}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const aL=[[-10.5,-28],[-10.5,-21]],aR=wave?[[8,-42],[5,-51]]:[[10.5,-28],[10.5,-21]],end=p=>p[p.length-1];
+  let g='';
+  if(o.hs==1)g+=`<path d="M-9.6 -48Q-10.6 -35 -7 -33.5H7Q10.6 -35 9.6 -48Z" fill="${hc}"/>`;
+  if(o.hs==2)g+=`<circle cx="0" cy="-57.5" r="4.3" fill="${hc}"/>`;
+  if(o.hs==3)g+=`<circle cx="8.4" cy="-53" r="3.4" fill="${hc}"/><path d="M9.6 -52Q15 -45 10.6 -38.5Q9.6 -44 8 -48Z" fill="${hc}"/>`;
+  g+=o.g?`<rect x="-5.5" y="-15" width="3.6" height="14" fill="${sk}"/><rect x="1.9" y="-15" width="3.6" height="14" fill="${sk}"/><path d="M-8.5 -20L-10.5 -10H10.5L8.5 -20Z" fill="#2E4F6E"/>`
+    :`<rect x="-7" y="-19.5" width="6" height="18.5" rx="1.5" fill="#3E5C3A"/><rect x="1" y="-19.5" width="6" height="18.5" rx="1.5" fill="#3E5C3A"/>`;
+  g+=`<ellipse cx="-4.3" cy="-1" rx="4.3" ry="2" fill="${K}"/><ellipse cx="4.3" cy="-1" rx="4.3" ry="2" fill="${K}"/>`
+   +`<rect x="-2.3" y="-42" width="4.6" height="3.5" fill="${sk}"/><path d="M-9 -36.5Q-9 -40 -5.5 -40H5.5Q9 -40 9 -36.5L8 -18.5H-8Z" fill="${KH}"/>`
+   +`<rect x="2.4" y="-33" width="4" height="3" rx=".6" fill="#B8864E"/><path d="M-3 -40L0 -36.8 3 -40Z" fill="#fff" opacity=".85"/>`
+   +`<circle cx="0" cy="-48" r="8.4" fill="${sk}"/><path d="M-9 -47A9 9 0 0 1 9 -47Q2.1 -52.8 -9 -47Z" fill="${hc}"/>`
+   +`<circle cx="-3" cy="-46.6" r="1.1" fill="${K}"/><circle cx="3" cy="-46.6" r="1.1" fill="${K}"/>`
+   +`<ellipse cx="-5.4" cy="-43.6" rx="1.7" ry="1.05" fill="#FF6B8B" opacity=".5"/><ellipse cx="5.4" cy="-43.6" rx="1.7" ry="1.05" fill="#FF6B8B" opacity=".5"/>`
+   +`<path d="M-2.1 -43.6q2.1 2.6 4.2 0" fill="#C0395A" stroke="${K}" stroke-width=".9" stroke-linecap="round"/>`
+   +`<path d="M-5.6 -40L0 -30.5 5.6 -40Z" fill="${sc}"/><circle cx="0" cy="-37.6" r="1.5" fill="${sc}"/><circle cx="0" cy="-37.6" r="1.5" fill="${K}" opacity=".3"/>`
+   +arm(-7,aL)+arm(7,aR)+`<circle cx="${end(aL)[0]}" cy="${end(aL)[1]}" r="2.3" fill="${sk}"/><circle cx="${end(aR)[0]}" cy="${end(aR)[1]}" r="2.3" fill="${sk}"/>`;
+  return g}
+// รูปโปรไฟล์วงกลม (ครึ่งตัว) · full = ตัวเต็มบนเวที
+const chSVG=(v,full)=>{const o=chParse(v);
+  return full?`<svg viewBox="-30 -70 60 74" aria-hidden="true"><ellipse cx="0" cy=".5" rx="17" ry="2.6" fill="#2B2F4A" opacity=".13"/>${chBody(o,1)}</svg>`
+    :`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${CH.bg[o.bg][0]}"/><circle cx="16" cy="18" r="9" fill="#fff" opacity=".35"/><circle cx="86" cy="80" r="14" fill="#fff" opacity=".25"/><g transform="translate(50 158) scale(2.45)">${chBody(o)}</g></svg>`};

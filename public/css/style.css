@@ -635,3 +635,17 @@ body.pbdrag,body.pbdrag *{cursor:grabbing!important;user-select:none}
 .zm .zau{background:#fff;color:#2B2F4A;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;width:min(420px,100%);cursor:default}.zm .zau audio{width:100%}
 .zm .zmb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.zm .zmb a{color:#fff;text-decoration:none}
 .mysub .fls,.gi .fls{margin:6px 0 2px}
+/* ---------- สร้างตัวละครเอง (ห้องลูกเสือ) ---------- */
+.chgo{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit;background:linear-gradient(120deg,#EEF0FF,#FFF1E6);border-radius:18px;padding:10px 14px;margin:0 0 14px;transition:transform .15s}
+.chgo:active{transform:scale(.98)}.chgo .avi{width:56px;height:56px;border:3px solid #fff;flex:0 0 56px}.chgo b{display:block;font-family:Mali,Mitr,sans-serif;font-size:16px}.chgo small{display:block;color:#6B7190;font-size:13px;line-height:1.4}.chgo-a{margin-left:auto;font-size:26px;color:var(--acc,#5B5FEF);font-weight:700}
+.chsh{max-width:520px}.chsh .ab h2{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.chst-b{position:relative;height:250px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 46%,#fff 0 30%,transparent 31%),linear-gradient(180deg,color-mix(in srgb,var(--chbg) 55%,#fff) 0 74%,#A8E6B8 74% 100%);display:grid;place-items:end center;margin:4px 0 12px}
+.chst-f{display:block;width:170px;height:210px;margin-bottom:12px}.chst-f svg{width:100%;height:100%;display:block}
+.chst-n{position:absolute;right:12px;top:12px;background:#fff;border-radius:12px;padding:5px 12px;font-weight:700;font-size:14px;color:var(--acc,#5B5FEF);box-shadow:0 1px 2px rgba(20,24,40,.08),0 6px 14px -6px rgba(20,24,40,.22)}
+.chst-p{position:absolute;left:12px;top:12px;display:grid;justify-items:center;gap:2px}.chst-p .avi{width:58px;height:58px;border:3px solid #fff;box-shadow:0 4px 10px -4px rgba(20,24,40,.35)}.chst-p small{font-size:11.5px;font-weight:700;color:#4A4F6E;background:rgba(255,255,255,.85);border-radius:8px;padding:0 6px}
+.chrow{margin:0 0 12px}.chrow>p{margin:0 0 6px;font-weight:700;font-size:14px;color:#4A4F6E}
+.chsws,.chpls{display:flex;flex-wrap:wrap;gap:10px}
+.chsw{width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 1px 2px rgba(20,24,40,.18);transition:transform .15s}.chsw.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--acc,#5B5FEF);transform:scale(.92)}
+.chpl{min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#EEF0FF;color:#4A4F6E;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.chpl.on{background:var(--acc,#5B5FEF);color:#fff}
+html[data-dark] .chgo{background:rgba(255,255,255,.07)}html[data-dark] .chgo small,html[data-dark] .chrow>p{color:#AEB4D6}html[data-dark] .chpl{background:rgba(255,255,255,.1);color:#DDE0F5}html[data-dark] .chpl.on{background:var(--acc,#5B5FEF);color:#fff}
+@media(max-width:600px){.chst-b{height:220px}.chst-f{width:150px;height:186px}.chsw{width:42px;height:42px}}
