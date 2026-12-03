@@ -19,7 +19,7 @@ async function run(){
 
   // ---------- API ----------
   let me=(await api('st/me',{h:SH(tok)})).j;
-  assert.deepEqual(me.cfg.fun,{games:1,ci:1,ciStars:0,adv:1});assert.equal(me.fun.prefs,null);assert.deepEqual(me.cnt,{mis:0,good:0,quiz:0,reg:0});
+  assert.deepEqual(me.cfg.fun,{games:1,ci:1,ciStars:0,adv:1,dq:1});assert.equal(me.fun.prefs,null);assert.deepEqual(me.cnt,{mis:0,good:0,quiz:0,reg:0});
   assert.equal((await api('st/fun',{m:'POST',h:SH(tok),b:{prefs:'x'}})).s,400);
   const pf=(await api('st/fun',{m:'POST',h:SH(tok),b:{prefs:{skin:'forest',fs:'l',evil:{a:1},'bad key':1,tit:'x'.repeat(99)}}})).j.prefs;
   assert.deepEqual(pf,{skin:'forest',fs:'l',tit:'x'.repeat(24)});
@@ -56,10 +56,10 @@ async function run(){
   await p.click('.funstrip');await p.waitForSelector('#cin');await p.click('.cibtn');await p.waitForSelector('.cibtn.done');
   assert.match(await p.textContent('#cin'),/5 วันติด/);assert.equal(await p.locator('.wk span.on').count(),5);
   assert.ok(await p.locator('.cfx').count()>=0);
-  assert.equal(await p.locator('.gm').count(),4);assert.equal(await p.locator('.sk').count(),24);
+  assert.equal(await p.locator('.gm').count(),6);assert.equal(await p.locator('.sk').count(),30);
   assert.match(await p.textContent('.gms'),/สถิติ 12/);
   await shot(p,'play',1);
-  log('นักเรียน: แถบลานเล่นที่หน้าแรก → เช็กอิน (ไฟ 5 วันติด ปฏิทิน 7 วัน) · รู้ไหม? · ต้นไม้ความดี · มินิเกม 4 เกม · สติกเกอร์ 24 ชิ้น');
+  log('นักเรียน: แถบลานเล่นที่หน้าแรก → เช็กอิน (ไฟ 5 วันติด ปฏิทิน 7 วัน) · รู้ไหม? · ต้นไม้ความดี · มินิเกม 6 เกม · สติกเกอร์ 30 ชิ้น');
 
   // ---------- เกม ----------
   await p.click('.g-knot');await p.waitForSelector('.mm');assert.equal(await p.locator('.mmc').count(),12);
@@ -122,7 +122,7 @@ async function run(){
   assert.equal(await t.evaluate(()=>document.documentElement.dataset.skin),'forest');await shot(t,'teacher-skin',1);
   await t.evaluate(()=>go('set',1));await t.waitForSelector('#sk1');assert.equal(await t.inputValue('#sk1'),'ocean');
   await t.selectOption('#sk1','khaki');await t.locator('#sk2').setChecked(false,{force:true});await t.fill('#sk4','3');await t.click('text=บันทึกการตั้งค่า');await t.waitForTimeout(500);
-  const cf=JSON.parse(srv.db._db.prepare("SELECT value FROM cfg WHERE key='main'").get().value);assert.equal(cf.skin,'khaki');assert.deepEqual(cf.fun,{games:0,ci:1,adv:1,ciStars:3});
+  const cf=JSON.parse(srv.db._db.prepare("SELECT value FROM cfg WHERE key='main'").get().value);assert.equal(cf.skin,'khaki');assert.deepEqual(cf.fun,{games:0,ci:1,dq:1,adv:1,ciStars:3});
   await t.evaluate(()=>go('dash',1));await t.waitForTimeout(300);await shot(t,'teacher-dash-forest');
   await p3.evaluate(()=>sgo('me'));await p3.waitForSelector('.shero');await p3.evaluate(()=>sgo('play'));await p3.waitForSelector('#cin');
   assert.equal(await p3.locator('.gm').count(),0,'ผู้ดูแลปิดมินิเกมแล้ว');assert.match(await p3.textContent('#cin'),/\+3/);assert.equal(await p3.evaluate(()=>document.documentElement.dataset.skin),'khaki');

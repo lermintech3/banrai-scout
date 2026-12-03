@@ -38,7 +38,7 @@ function skAdopt(p){if(p&&typeof p=='object'){SKP=p;try{localStorage.setItem('br
 // ---------- เสียง (สังเคราะห์ในเครื่อง ไม่ต้องโหลดไฟล์) · พลุฉลอง · สั่น ----------
 let SKA=null;
 function snd(k){if(!skOn('snd'))return;try{SKA=SKA||new(window.AudioContext||window.webkitAudioContext)();if(SKA.state=='suspended')SKA.resume();
-  const P={ok:[[660,.09],[990,.14]],win:[[523,.1],[659,.1],[784,.1],[1047,.24]],star:[[784,.08],[1175,.08],[1568,.2]],bad:[[260,.12,'square'],[180,.2,'square']],pop:[[880,.06]],tick:[[1400,.03]],flip:[[520,.05,'triangle']],fire:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.3]]}[k]||[[660,.1]];
+  const P={ok:[[660,.09],[990,.14]],win:[[523,.1],[659,.1],[784,.1],[1047,.24]],star:[[784,.08],[1175,.08],[1568,.2]],bad:[[260,.12,'square'],[180,.2,'square']],pop:[[880,.06]],tick:[[1400,.03]],flip:[[520,.05,'triangle']],fire:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.3]],stamp:[[150,.07,'triangle'],[95,.16,'triangle']]}[k]||[[660,.1]];
   let t=SKA.currentTime;P.forEach(([f,d,w])=>{const o=SKA.createOscillator(),g=SKA.createGain();o.type=w||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(w=='square'?.05:.16,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(SKA.destination);o.start(t);o.stop(t+d+.02);t+=d*.85})}catch(e){}}
 const buzz=p=>{if(skOn('vib')&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 function yay(big,sound){snd(sound||'win');buzz([30,40,60]);if(!skOn('cf')||document.documentElement.hasAttribute('data-still'))return;

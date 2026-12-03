@@ -296,3 +296,77 @@ html[data-dark] .sheet,html[data-dark] .paper,html[data-dark] #knp{--ink:#2B2F4A
 .cnr{border-top:1px dashed var(--cl);padding:10px 0}.cnr:first-of-type{border-top:0}.cnr.live{background:color-mix(in srgb,#FFC93C 12%,transparent);border-radius:12px;padding:10px}.cnmsg{display:flex;gap:6px;margin-top:6px}.cnmsg input{flex:1;min-width:0}
 @media(max-width:600px){.nemo{grid-template-columns:repeat(3,1fr)}.ckey{grid-template-columns:repeat(2,1fr)}.ahd h1{font-size:19px}.alab{font-size:11.5px;padding:2px 8px}}
 @media(prefers-reduced-motion:reduce){.apulse,.aflame,.nbub>*{animation:none}}
+
+/* ---------- ภารกิจประจำวัน · สมุดตราประทับ · คำถามประจำวัน ---------- */
+.qhd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.qhd h3{margin:0}.qhd small{color:var(--mu);font-size:13px}
+.qcnt{flex:0 0 auto;white-space:nowrap;font-family:'Mali',sans-serif;font-weight:700;font-size:20px;background:var(--soft);border-radius:14px;padding:4px 12px;color:var(--ca)}.qcnt.ok{background:#2FBF6A;color:#fff}
+.qbar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 12px}.qbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FF8A3D,#FFC93C,#2FBF6A);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.qls{display:flex;flex-direction:column;gap:8px}
+.ql{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:10px 12px;border:2px solid transparent}
+.ql .qck{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--cb);box-shadow:inset 0 -3px 0 rgba(0,0,0,.06)}
+.ql .qtx{flex:1;min-width:0;display:flex;flex-direction:column}.ql .qtx b{font-size:15px;line-height:1.3}.ql .qtx small{color:var(--mu);font-size:12.5px;line-height:1.3}
+.ql .btn{flex:0 0 auto;white-space:nowrap}
+.ql.ok{border-color:#2FBF6A;background:color-mix(in srgb,#2FBF6A 12%,var(--cb))}.ql.ok .qck{background:#2FBF6A;color:#fff;font-weight:800;animation:qin .5s cubic-bezier(.2,1.6,.4,1)}.ql.ok .qtx small{color:#1F8A4C;font-weight:700}
+html[data-dark] .ql.ok .qtx small{color:#7BE0A4}
+.qpb{display:block;height:6px;border-radius:9px;background:color-mix(in srgb,var(--cl) 60%,transparent);overflow:hidden;margin-top:4px;max-width:180px}.qpb i{display:block;height:100%;background:var(--ca)}
+.qdone{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#FFF3C4,#FFE0E6);color:#5A3A00}
+.qdone .stp{width:58px;height:58px;flex:0 0 58px}.qdone b{display:block;font-family:'Mali',sans-serif;font-size:17px}.qdone small{font-size:12.5px;opacity:.85}
+.stp{transform:rotate(var(--r,-8deg));display:block}
+.qnote{display:inline-block;margin:8px 0 0;background:var(--soft);border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px}.qnote.ok{background:#2FBF6A;color:#fff}
+.gm .gmq{position:absolute;top:8px;right:8px;z-index:1;background:#fff;color:#E5484D;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;box-shadow:0 2px 6px rgba(0,0,0,.18);animation:bob 2.4s ease-in-out infinite}
+/* ปั๊ม! */
+.stpop{position:fixed;inset:0;z-index:210;display:grid;place-items:center;pointer-events:none;background:rgba(15,23,42,.45);animation:fin .2s}
+.stpop>div{display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(160deg,#FFF8E1,#FFE4EC);border-radius:28px;padding:22px 28px;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+.stpop .stp{width:150px;height:150px;animation:thump .55s cubic-bezier(.3,1.6,.5,1) both}
+.stpop b{font-family:'Mali',sans-serif;font-size:22px;color:#B4234A}
+.stpop.out{opacity:0;transition:opacity .45s}
+@keyframes thump{0%{transform:scale(2.6) rotate(-30deg);opacity:0}60%{transform:scale(.9) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+@keyframes fin{from{opacity:0}}
+@keyframes qin{from{transform:scale(.3)}to{transform:scale(1)}}
+/* สมุดตราประทับ */
+.stbn{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}.stbn b{font-family:'Mali',sans-serif;font-size:17px;min-width:150px;text-align:center}
+.stb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--cl) 45%,transparent) 27px 28px),#FFFBEF;border-radius:18px;padding:10px;border:2px solid #F0DDB0}
+html[data-dark] .stb{background:var(--soft);border-color:var(--cl)}
+.stb>b{text-align:center;font-size:12px;color:var(--mu)}
+.stb>span{position:relative;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.75);border:1.5px dashed #E8D5A6;display:grid;place-items:center}
+html[data-dark] .stb>span{background:rgba(255,255,255,.05);border-color:var(--cl)}
+.stb>span.em{background:none;border:0}.stb>span.fu{opacity:.45}
+.stb>span i{position:absolute;top:2px;left:5px;font-style:normal;font-size:11px;font-weight:700;color:var(--mu)}
+.stb>span.td{border:2px solid var(--ca);box-shadow:0 0 0 3px color-mix(in srgb,var(--ca) 25%,transparent)}
+.stb>span .stp{width:84%;height:84%;opacity:.92}.stb>span.on{border-style:solid;border-color:transparent;background:rgba(255,255,255,.4)}
+/* คำถามประจำวัน */
+.dqh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dqh h3{margin:0}.dqh small{color:var(--mu);font-size:13px}
+.dqh .dqo{font-size:38px;line-height:1;animation:bob 3s ease-in-out infinite}
+.dqpic{max-width:220px;margin:0 auto 12px}.dqpic svg,.dqpic img{width:100%;height:auto}
+.dqr{display:flex;flex-direction:column;gap:4px;border-radius:16px;padding:12px 14px;background:var(--soft);border:2px solid var(--cl)}.dqr.ok{border-color:#2FBF6A;background:color-mix(in srgb,#2FBF6A 12%,var(--cb))}
+.dqr b{font-size:16px}.dqr span{font-size:14.5px;font-weight:600}
+.dqc.hl{animation:hlp 1.2s}@keyframes hlp{30%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ca) 45%,transparent)}}
+/* เกมแพ็กเป้ */
+.g-pack{background:linear-gradient(135deg,#2FBF6A,#0EA5A4)}.g-order{background:linear-gradient(135deg,#EC5C9A,#8B5CF6)}
+.pkst{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:206px}
+.pkit{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--cb);border:3px solid var(--cl);border-radius:26px;padding:16px 26px;min-width:200px;box-shadow:0 14px 26px -18px rgba(0,0,0,.6);animation:itin2 .3s cubic-bezier(.2,1.5,.4,1)}
+.pkit span{font-size:72px;line-height:1.05}.pkit b{font-size:19px;text-align:center}
+.pkit.in{animation:pkin .55s ease-in forwards}.pkit.out{animation:pkout .5s ease-in forwards}.pkit.no{animation:shk .35s;border-color:#FF6B8B}
+@keyframes itin2{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+@keyframes pkin{to{transform:translateY(150px) scale(.2);opacity:0}}@keyframes pkout{to{transform:translateX(260px) rotate(40deg);opacity:0}}
+.pkwhy{min-height:22px;font-weight:700;font-size:14.5px;text-align:center;border-radius:12px;padding:0 10px}.pkwhy.ok{color:#1F8A4C}.pkwhy.no{color:#D23A5A}
+html[data-dark] .pkwhy.ok{color:#7BE0A4}html[data-dark] .pkwhy.no{color:#FF9DB3}
+.pkbt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.pkbt button{border:0;border-radius:18px;padding:16px 10px;font:inherit;font-weight:800;font-size:19px;color:#fff;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.15);transition:transform .1s}
+.pkbt button:active{transform:scale(.96)}.pkbt .pky{background:linear-gradient(135deg,#2FBF6A,#1F9E57)}.pkbt .pkn{background:linear-gradient(135deg,#FF6B8B,#E5484D)}
+.pkbag{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:18px;padding:8px 12px;min-height:58px}
+.pkbag .pkb{font-size:36px}.pkin{display:flex;flex-wrap:wrap;gap:2px}.pkin i{font-style:normal;font-size:24px;animation:qin .4s cubic-bezier(.2,1.6,.4,1)}.pkin small{color:var(--mu)}
+/* เกมเรียงคำ */
+.odlb{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.odlb b{font-family:'Mali',sans-serif;font-size:18px;color:var(--ca)}.odlb small{color:var(--mu);font-size:13.5px}
+.odans{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;padding:10px;border-radius:16px;background:var(--soft);border:2px dashed var(--cl);margin-bottom:14px;align-items:center}
+.odans.done{border-style:solid;border-color:#2FBF6A;background:color-mix(in srgb,#2FBF6A 14%,var(--cb))}
+.odw{background:var(--ca);color:#fff;border-radius:12px;padding:7px 11px;font-weight:700;font-size:16px;animation:qin .35s cubic-bezier(.2,1.6,.4,1)}
+.ods{min-width:46px;height:36px;border-radius:12px;border:2px dashed var(--cl);display:grid;place-items:center;color:var(--ca);font-weight:800}
+.odpool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px}
+.odb{border:2px solid var(--cl);background:var(--cb);border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;font-size:17px;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--cl);transition:transform .1s}
+.odb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cl)}.odb.used{visibility:hidden}.odb.no{animation:shk .35s;border-color:#FF6B8B;background:#FFE3EA;color:#B4234A}
+.odok{margin:6px 0;font-family:'Mali',sans-serif;font-weight:700;font-size:19px;color:#1F8A4C}html[data-dark] .odok{color:#7BE0A4}
+/* กรอบรูป “ตราประทับ” (ปลดล็อกเมื่อสะสมตราครบ 10 ดวง) */
+.fr-stamp::before{background:repeating-conic-gradient(#E5484D 0 9deg,#FFD6D6 9deg 18deg);box-shadow:0 0 0 2px #E5484D}
+.fr-stamp::after{content:"📮";position:absolute;right:-8px;bottom:-6px;font-size:22px;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.fro .fr-stamp::after{font-size:15px;right:-6px;bottom:-4px}
