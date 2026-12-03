@@ -1,5 +1,5 @@
 // งานนักเรียน (ฝั่งครู): ตรวจงาน · ภารกิจ · แบบทดสอบ · ใบสมัครกิจกรรม · กระดานดาว — ข้อมูลจาก /api/tw/*
-let TW=null,TWT='rv',TWK='',TWU='',ME=null,QE=null,TWO={};
+let TW=null,TWT='rv',TWK='',TWU='',TWV='',TWN=24,TWQ='',ME=null,QE=null,TWO={};   // TWV: ''=รอตรวจ · 'done'=ตรวจแล้ว (ดูรูป/ข้อความที่นักเรียนส่งย้อนหลัง)
 const TWTAB=[['rv','inbox','ตรวจงาน'],['nw','kid','ลงทะเบียนใหม่'],['ms','flag','ภารกิจ'],['au','clock','ภารกิจอัตโนมัติ'],['qz','quiz','แบบทดสอบ'],['rg','ac','ใบสมัคร'],['bd','leader','บอร์ดยศ / ดาว'],['cn','fire','ค่ายหมู่']];
 const PCL=['#4D7CFE','#FF6B8B','#22C3A6','#FF8A3D','#8B5CF6','#2FBF6A','#FFB020','#0EA5E9'];
 const SST={wait:['รอตรวจ','wn'],pass:['ผ่าน','ok'],back:['ส่งกลับแก้ไข','bad']};
@@ -26,12 +26,25 @@ const unitTxt=L=>!L||!L.length?'ทุกกอง':L.map(id=>(uOf(id)||{}).name
 
 // ---------- ตรวจงาน ----------
 function twItems(){return[...TW.sb.map(x=>({k:'sub',x,m:mOf(x.mid),ms:msOf(x.mission)})),...TW.gd.map(x=>({k:'good',x,m:mOf(x.mid)}))]}
-function twRv(){const A=twItems(),W=A.filter(o=>o.x.st=='wait'),L=W.filter(o=>(!TWK||o.k==TWK)&&(!TWU||o.m.unit==TWU)).sort((a,b)=>String(a.x.at).localeCompare(String(b.x.at)));
-  const done=A.filter(o=>o.x.st!='wait'&&o.x.rat).sort((a,b)=>String(b.x.rat).localeCompare(String(a.x.rat))).slice(0,30);
-  $('#twc').innerHTML=`<div class="card fbar"><div class="uchips" style="margin:0">${[['','ทั้งหมด',W.length],['sub','ภารกิจ',W.filter(o=>o.k=='sub').length],['good','บันทึกความดี',W.filter(o=>o.k=='good').length]].map(([k,t,n])=>`<button class="btn sm ${TWK==k?'':'ghost'}" onclick="TWK='${k}';twR()">${t} (${n})</button>`).join('')}</div>
-   <select class="mini" onchange="TWU=this.value;twR()"><option value="">ทุกกอง</option>${opts(units().map(u=>[u.id,u.name]),TWU)}</select></div>
-  ${L.length?L.map(rvCard).join(''):`<div class="card empty">${art('stw',PC.tw,'ตรวจครบแล้ว!')}<p class="sub">ไม่มีงานรอตรวจ${TWK||TWU?'ในตัวกรองนี้':''}</p></div>`}
-  ${done.length?`<div class="card"><h3>${ic('hist')} ตรวจแล้วล่าสุด</h3><div class="wrap"><table class="tb"><tbody>${done.map(o=>`<tr><td><small class="mu-t">${esc(o.x.rat)}</small></td><td>${who1(o.m)}<br><small>${o.k=='sub'?ic('flag','sm')+' '+esc(o.ms?o.ms.title:'(ภารกิจถูกลบ)'):ic('heart','sm')+' ความดี '+fmt(o.x.d)}</small>${o.x.cmt?`<br><small class="mu-t">“${esc(o.x.cmt)}”</small>`:''}</td><td>${stPill(o.x.st)}</td><td style="white-space:nowrap">${o.x.st=='pass'?`<button class="btn sm ghost" data-k="${o.k}" data-id="${esc(o.x.id)}" onclick="rvBack(this)" title="ยกเลิกผ่าน (ดาวจะถูกหักคืน)">↩ ส่งกลับ</button> `:''}<button class="btn sm ghost red" data-k="${o.k}" data-id="${esc(o.x.id)}" onclick="rvDel(this)">${ic('del','sm')}</button></td></tr>`).join('')}</tbody></table></div></div>`:''}`}
+function twRv(){const A=twItems(),W=A.filter(o=>o.x.st=='wait'),R=A.filter(o=>o.x.st!='wait'),src=TWV?R:W,q=TWQ.trim().toLowerCase();
+  const F=src.filter(o=>(!TWK||o.k==TWK)&&(!TWU||o.m.unit==TWU)&&(!q||String(o.m.name).toLowerCase().includes(q)||String(o.m.code||'').includes(q)||(o.ms&&String(o.ms.title).toLowerCase().includes(q))));
+  const L=TWV?F.sort((a,b)=>String(b.x.rat||b.x.at).localeCompare(String(a.x.rat||a.x.at))):F.sort((a,b)=>String(a.x.at).localeCompare(String(b.x.at)));
+  $('#twc').innerHTML=`<div class="card fbar"><div class="seg rvseg" role="tablist"><button role="tab" class="${TWV?'':'on'}" onclick="TWV='';TWN=24;twR()">${ic('inbox','sm')} รอตรวจ (${W.length})</button><button role="tab" class="${TWV?'on':''}" onclick="TWV='done';TWN=24;twR()">${ic('ok','sm')} ตรวจแล้ว (${R.length})</button></div>
+   <div class="uchips" style="margin:0">${[['','ทั้งหมด'],['sub','ภารกิจ'],['good','บันทึกความดี']].map(([k,t])=>`<button class="btn sm ${TWK==k?'':'ghost'}" onclick="TWK='${k}';TWN=24;twR()">${t} (${src.filter(o=>!k||o.k==k).length})</button>`).join('')}</div>
+   <select class="mini" onchange="TWU=this.value;TWN=24;twR()"><option value="">ทุกกอง</option>${opts(units().map(u=>[u.id,u.name]),TWU)}</select>
+   ${TWV?`<input class="mini rvq" type="search" placeholder="ค้นชื่อ รหัส หรือภารกิจ" value="${esc(TWQ)}" oninput="TWQ=this.value;TWN=24;clearTimeout(window._rvq);window._rvq=setTimeout(()=>{twR();const e=$('.rvq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},350)">`:''}</div>
+  ${!TWV?(L.length?L.map(rvCard).join(''):`<div class="card empty">${art('stw',PC.tw,'ตรวจครบแล้ว!')}<p class="sub">ไม่มีงานรอตรวจ${TWK||TWU?'ในตัวกรองนี้':''}</p>${R.length?`<button class="btn ghost" onclick="TWV='done';twR()">${ic('ok','sm')} ดูงานที่ตรวจแล้ว (${R.length})</button>`:''}</div>`)
+   :(L.length?`<p class="sub rvdh">งานที่ตรวจแล้ว เรียงจากตรวจล่าสุด · แตะรูปเพื่อดูภาพใหญ่${TW.gd.length?' · บันทึกความดีแสดงย้อนหลัง 120 วัน':''}</p><div class="rvd">${L.slice(0,TWN).map(rvDone).join('')}</div>${L.length>TWN?`<div style="text-align:center"><button class="btn ghost" onclick="TWN+=24;twR()">ดูเพิ่ม (เหลืออีก ${L.length-TWN})</button></div>`:''}`
+     :`<div class="card empty"><p class="sub">ยังไม่มีงานที่ตรวจแล้ว${TWK||TWU||TWQ?'ในตัวกรองนี้':''}</p></div>`)}`}
+// การ์ดงานที่ตรวจแล้ว: รูป · ข้อความ · ไฟล์แนบ · ความเห็นครู · ผู้ตรวจ — ยังเปลี่ยนผลหรือลบได้
+function rvDone(o){const{k,x,m}=o;
+  return `<div class="card rvdc"><div class="rvh"><span class="rvk ${k}">${ic(k=='sub'?'flag':'heart','sm')} ${k=='sub'?'ภารกิจ':'ความดี'}</span>${stPill(x.st)}</div>
+   <h3>${k=='sub'?esc(o.ms?o.ms.title:'(ภารกิจถูกลบ)'):'ความดีวันที่ '+fmtL(x.d)}</h3><div class="rvw">${who1(m)}</div>
+   ${x.photo?`<div class="rvp sm"><img data-fid="${esc(x.photo)}" alt="รูปงานของ ${esc(m.name)}" onclick="zoom(this)"></div>`:''}
+   ${x.txt?`<p class="rvt">${esc(x.txt)}</p>`:''}${flChips(x.files)}${!x.photo&&!x.txt&&!flsOf(x.files).length?'<p class="mu-t">(ไม่มีรูปหรือข้อความ)</p>':''}
+   ${x.cmt?`<p class="note rvcm">${ic('edit','sm')} ครู: ${esc(x.cmt)}</p>`:''}
+   <small class="mu-t">ส่ง ${esc(x.at)}${x.rat?` · ตรวจ ${esc(String(x.rat).slice(0,16))}`:''}${x.rv?` โดย ${esc(x.rv)}`:''}</small>
+   <div class="acx rvda">${x.st=='pass'?`<button class="btn sm ghost" data-k="${k}" data-id="${esc(x.id)}" onclick="rvBack(this)" title="ยกเลิกผ่าน (ดาวจะถูกหักคืน)">↩ ส่งกลับแก้ไข</button>`:`<button class="btn sm ghost" data-k="${k}" data-id="${esc(x.id)}" onclick="rvPass(this)">${ic('ok','sm')} ให้ผ่าน</button>`}<button class="btn sm ghost red" data-k="${k}" data-id="${esc(x.id)}" onclick="rvDel(this)">${ic('del','sm')} ลบ</button></div></div>`}
 function rvCard(o){const{k,x,m}=o,n=k=='sub'?(o.ms?+o.ms.stars||0:0):gStars();
   return `<div class="card rvc" data-k="${k}" data-id="${esc(x.id)}"><div class="rvh"><span class="rvk ${k}">${ic(k=='sub'?'flag':'heart','sm')} ${k=='sub'?'ภารกิจ':'บันทึกความดี'}</span><small class="mu-t">ส่งเมื่อ ${esc(x.at)}</small></div>
    <h3>${k=='sub'?esc(o.ms?o.ms.title:'(ภารกิจถูกลบ)'):'ความดีวันที่ '+fmtL(x.d)}</h3><div class="rvw">${ic(uOf(m.unit)&&uOf(m.unit).ty=='c'?'cub':'scout')}<div>${who1(m)}</div></div>
@@ -43,12 +56,14 @@ function twFind(k,id){return(k=='good'?TW.gd:TW.sb).find(x=>x.id==id)}
 async function rvDo(b,ok){const c=b.closest('.rvc'),k=c.dataset.k,id=c.dataset.id,t=c.querySelector('.rvm'),cmt=t.value.trim();
   if(!ok&&!cmt){toast('เขียนความเห็นบอกนักเรียนว่าต้องแก้อะไร');t.focus();return}
   c.querySelectorAll('button').forEach(x=>x.disabled=true);
-  try{const j=await twq('POST','review',{kind:k,id,ok:!!ok,cmt});const x=twFind(k,id);if(x){x.st=ok?'pass':'back';x.cmt=cmt;x.rat=today()+' '+new Date().toTimeString().slice(0,5)}
+  try{const j=await twq('POST','review',{kind:k,id,ok:!!ok,cmt});const x=twFind(k,id);if(x){x.st=ok?'pass':'back';x.cmt=cmt;x.rv=j.rv||x.rv;x.rat=today()+' '+new Date().toTimeString().slice(0,5)}
     if(ok&&j.stars){const s=TW.st.find(z=>z.mid==x.mid);s?s.t+=j.stars:TW.st.push({mid:x.mid,t:j.stars})}
-    toast(ok?`ผ่านแล้ว${j.stars?` · ให้ ${j.stars} ดาว`:''}`:'ส่งกลับให้นักเรียนแก้ไขแล้ว');c.classList.add('gone');setTimeout(()=>{twSync();twR()},260)}
+    toast(`${ok?`ผ่านแล้ว${j.stars?` · ให้ ${j.stars} ดาว`:''}`:'ส่งกลับให้นักเรียนแก้ไขแล้ว'} · ดูย้อนหลังได้ที่ “ตรวจแล้ว”`);c.classList.add('gone');setTimeout(()=>{twSync();twR()},260)}
   catch(e){toast(e.message);c.querySelectorAll('button').forEach(x=>x.disabled=false)}}
 async function rvBack(b){const k=b.dataset.k,id=b.dataset.id,cmt=prompt('ส่งกลับให้แก้ไข (ดาวที่ให้ไปจะถูกหักคืน)\nความเห็นถึงนักเรียน:');if(!cmt||!cmt.trim())return;
   try{await twq('POST','review',{kind:k,id,ok:false,cmt:cmt.trim()});toast('ส่งกลับแล้ว');tw()}catch(e){toast(e.message)}}
+async function rvPass(b){const k=b.dataset.k,id=b.dataset.id;if(!confirm('ให้งานนี้ผ่าน? นักเรียนจะได้ดาวตามที่กำหนด'))return;
+  try{const j=await twq('POST','review',{kind:k,id,ok:true,cmt:''});toast(`ผ่านแล้ว${j.stars?` · ให้ ${j.stars} ดาว`:''}`);tw()}catch(e){toast(e.message)}}
 async function rvDel(b){const k=b.dataset.k,id=b.dataset.id;if(!confirm('ลบงานนี้? รูปใน Google Drive และดาวที่ได้จากงานนี้จะถูกลบด้วย'))return;
   try{await twq('DELETE',k+'/'+encodeURIComponent(id));toast('ลบแล้ว');tw()}catch(e){toast(e.message)}}
 

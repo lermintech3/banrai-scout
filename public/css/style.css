@@ -318,6 +318,12 @@ img[data-fid]:not([src]){background:linear-gradient(90deg,#EEF0FF 25%,#F7F8FF 50
 .rvc h3{margin:0 0 6px;font-size:17px}.rvw{display:flex;align-items:center;gap:8px;margin-bottom:10px}.rvw>.ic{width:34px;height:34px}
 .rvp{background:#F3F4FF;border-radius:14px;overflow:hidden;text-align:center;margin-bottom:10px}.rvp img{display:block;margin:0 auto;max-width:100%;max-height:62vh;min-height:200px;width:auto;object-fit:contain;cursor:zoom-in}
 .rvt{white-space:pre-line;font-size:15.5px;background:#FAFAFF;border-radius:12px;padding:10px 12px;margin:0 0 10px}.rvm{margin-bottom:2px}
+/* ตรวจแล้ว: การ์ดย้อนหลังพร้อมรูป/ข้อความที่นักเรียนส่ง */
+.rvseg button{display:inline-flex;align-items:center;gap:5px;font-size:14.5px;padding:7px 14px}.rvq{min-width:190px;flex:1;max-width:280px}
+.rvdh{margin:4px 2px 10px}.rvd{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-bottom:14px}.rvd>.card{margin:0;display:flex;flex-direction:column;gap:2px}
+.rvp.sm img{max-height:300px;min-height:150px}.rvdc .rvt{font-size:14.5px;max-height:9.6em;overflow:auto}.rvdc h3{font-size:16px}
+.rvcm{margin:4px 0 8px;font-size:14px}.rvda{margin-top:auto;padding-top:10px;gap:6px;flex-wrap:wrap}
+@media(max-width:700px){.fbar select.mini,.fbar .rvq{max-width:none;width:100%;flex:1 1 100%}}
 .btn.okb{background:#22C3A6;box-shadow:0 6px 14px -6px rgba(34,195,166,.7)}
 .msc.off{opacity:.75;background:#FBFBFE}.smp{margin:0 0 10px}
 .sbl{margin-top:10px;border-top:1px dashed #E3E5F6}.sbi{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #EEEFF8}.sbi p{margin:4px 0;white-space:pre-line}.sbi .nop{width:96px;height:96px;border-radius:10px;flex-shrink:0}
